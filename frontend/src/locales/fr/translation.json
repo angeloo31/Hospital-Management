@@ -1,0 +1,25 @@
+{
+  "nav": {
+    "dashboard": "Tableau de bord",
+    "calendar": "Calendrier",
+    "appointments": "Rendez-vous",
+    "patients": "Patients",
+    "profile": "Mon profil",
+    "logout": "Déconnexion",
+    "new_consultation": "Nouvelle consultation"
+  },
+  "header": {
+    "new_rdv": "Nouveau RDV",
+    "search": "Rechercher...",
+    "notifications": "Notifications",
+    "no_notifications": "Aucune notification récente",
+    "greeting_morning": "Bonjour",
+    "greeting_afternoon": "Bon après-midi",
+    "greeting_evening": "Bonsoir"
+  },
+  "roles": {
+    "senior": "Médecin Senior",
+    "junior": "Médecin Junior",
+    "secretaire": "Secrétaire"
+  }
+}

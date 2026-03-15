@@ -1,0 +1,57 @@
+2026-03-13 02:25:23 [error]: MongoDB connection error: MongooseServerSelectionError: connect ECONNREFUSED ::1:27017
+2026-03-13 02:31:53 [error]: MongoDB connection error: MongooseServerSelectionError: connect ECONNREFUSED ::1:27017
+2026-03-13 03:02:32 [error]: MongoServerError: E11000 duplicate key error collection: test.patients index: dossierNumber_1 dup key: { dossierNumber: "DOS-000001" }
+    at InsertOneOperation.handleOk (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\operations\insert.ts:79:13)
+    at tryOperation (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\operations\execute_operation.ts:290:26)
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async executeOperation (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\operations\execute_operation.ts:119:12)
+    at async Collection.insertOne (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\collection.ts:294:12)
+2026-03-13 03:02:51 [error]: MongoServerError: E11000 duplicate key error collection: test.patients index: dossierNumber_1 dup key: { dossierNumber: "DOS-000001" }
+    at InsertOneOperation.handleOk (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\operations\insert.ts:79:13)
+    at tryOperation (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\operations\execute_operation.ts:290:26)
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async executeOperation (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\operations\execute_operation.ts:119:12)
+    at async Collection.insertOne (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\collection.ts:294:12)
+2026-03-13 03:04:00 [error]: MongoServerError: E11000 duplicate key error collection: test.patients index: dossierNumber_1 dup key: { dossierNumber: "DOS-000001" }
+    at InsertOneOperation.handleOk (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\operations\insert.ts:79:13)
+    at tryOperation (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\operations\execute_operation.ts:290:26)
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async executeOperation (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\operations\execute_operation.ts:119:12)
+    at async Collection.insertOne (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\collection.ts:294:12)
+2026-03-13 03:04:36 [error]: MongoServerError: E11000 duplicate key error collection: test.patients index: dossierNumber_1 dup key: { dossierNumber: "DOS-000001" }
+    at InsertOneOperation.handleOk (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\operations\insert.ts:79:13)
+    at tryOperation (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\operations\execute_operation.ts:290:26)
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async executeOperation (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\operations\execute_operation.ts:119:12)
+    at async Collection.insertOne (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\collection.ts:294:12)
+2026-03-13 03:04:53 [error]: MongoServerError: E11000 duplicate key error collection: test.patients index: dossierNumber_1 dup key: { dossierNumber: "DOS-000001" }
+    at InsertOneOperation.handleOk (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\operations\insert.ts:79:13)
+    at tryOperation (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\operations\execute_operation.ts:290:26)
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async executeOperation (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\operations\execute_operation.ts:119:12)
+    at async Collection.insertOne (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\collection.ts:294:12)
+2026-03-13 03:06:02 [error]: MongoServerError: E11000 duplicate key error collection: test.patients index: dossierNumber_1 dup key: { dossierNumber: "DOS-000001" }
+    at InsertOneOperation.handleOk (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\operations\insert.ts:79:13)
+    at tryOperation (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\operations\execute_operation.ts:290:26)
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async executeOperation (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\operations\execute_operation.ts:119:12)
+    at async Collection.insertOne (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\collection.ts:294:12)
+2026-03-13 03:06:44 [error]: MongoServerError: E11000 duplicate key error collection: test.patients index: dossierNumber_1 dup key: { dossierNumber: "DOS-000001" }
+    at InsertOneOperation.handleOk (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\operations\insert.ts:79:13)
+    at tryOperation (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\operations\execute_operation.ts:290:26)
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async executeOperation (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\operations\execute_operation.ts:119:12)
+    at async Collection.insertOne (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\collection.ts:294:12)
+2026-03-13 03:07:13 [error]: MongoServerError: E11000 duplicate key error collection: test.patients index: dossierNumber_1 dup key: { dossierNumber: "DOS-000001" }
+    at InsertOneOperation.handleOk (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\operations\insert.ts:79:13)
+    at tryOperation (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\operations\execute_operation.ts:290:26)
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async executeOperation (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\operations\execute_operation.ts:119:12)
+    at async Collection.insertOne (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\collection.ts:294:12)
+2026-03-13 03:07:38 [error]: MongoServerError: E11000 duplicate key error collection: test.patients index: dossierNumber_1 dup key: { dossierNumber: "DOS-000001" }
+    at InsertOneOperation.handleOk (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\operations\insert.ts:79:13)
+    at tryOperation (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\operations\execute_operation.ts:290:26)
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async executeOperation (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\operations\execute_operation.ts:119:12)
+    at async Collection.insertOne (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\collection.ts:294:12)
+2026-03-16 00:11:18 [error]: MongoDB connection error: MongooseServerSelectionError: Could not connect to any servers in your MongoDB Atlas cluster. One common reason is that you're trying to access the database from an IP that isn't whitelisted. Make sure your current IP address is on your Atlas cluster's IP whitelist: https://www.mongodb.com/docs/atlas/security-whitelist/

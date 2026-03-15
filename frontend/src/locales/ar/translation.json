@@ -1,0 +1,25 @@
+{
+  "nav": {
+    "dashboard": "لوحة القيادة",
+    "calendar": "التقويم",
+    "appointments": "المواعيد",
+    "patients": "المرضى",
+    "profile": "ملفي الشخصي",
+    "logout": "تسجيل الخروج",
+    "new_consultation": "استشارة جديدة"
+  },
+  "header": {
+    "new_rdv": "موعد جديد",
+    "search": "بحث...",
+    "notifications": "إشعارات",
+    "no_notifications": "لا توجد إشعارات حديثة",
+    "greeting_morning": "صباح الخير",
+    "greeting_afternoon": "طاب مساؤك",
+    "greeting_evening": "مساء الخير"
+  },
+  "roles": {
+    "senior": "طبيب أول",
+    "junior": "طبيب مقيم",
+    "secretaire": "سكرتير"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "nav": {
+    "dashboard": "Dashboard",
+    "calendar": "Calendar",
+    "appointments": "Appointments",
+    "patients": "Patients",
+    "profile": "My Profile",
+    "logout": "Logout",
+    "new_consultation": "New Consultation"
+  },
+  "header": {
+    "new_rdv": "New Appt",
+    "search": "Search...",
+    "notifications": "Notifications",
+    "no_notifications": "No recent notifications",
+    "greeting_morning": "Good morning",
+    "greeting_afternoon": "Good afternoon",
+    "greeting_evening": "Good evening"
+  },
+  "roles": {
+    "senior": "Senior Doctor",
+    "junior": "Junior Doctor",
+    "secretaire": "Secretary"
+  }
+}

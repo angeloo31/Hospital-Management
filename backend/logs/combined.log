@@ -1,0 +1,125 @@
+2026-03-13 02:24:53 [info]: 🏥 Hospital RDV Backend running on port 5000
+2026-03-13 02:24:53 [info]: Environment: development
+2026-03-13 02:25:23 [warn]: MongoDB disconnected
+2026-03-13 02:30:59 [info]: 🏥 Hospital RDV Backend running on port 5000
+2026-03-13 02:30:59 [info]: Environment: development
+2026-03-13 02:31:01 [info]: 🏥 Hospital RDV Backend running on port 5000
+2026-03-13 02:31:01 [info]: Environment: development
+2026-03-13 02:31:07 [info]: 🏥 Hospital RDV Backend running on port 5000
+2026-03-13 02:31:07 [info]: Environment: development
+2026-03-13 02:31:17 [info]: 🏥 Hospital RDV Backend running on port 5000
+2026-03-13 02:31:17 [info]: Environment: development
+2026-03-13 02:31:19 [info]: 🏥 Hospital RDV Backend running on port 5000
+2026-03-13 02:31:19 [info]: Environment: development
+2026-03-13 02:31:21 [info]: 🏥 Hospital RDV Backend running on port 5000
+2026-03-13 02:31:21 [info]: Environment: development
+2026-03-13 02:31:23 [info]: 🏥 Hospital RDV Backend running on port 5000
+2026-03-13 02:31:23 [info]: Environment: development
+2026-03-13 02:31:53 [warn]: MongoDB disconnected
+2026-03-13 02:34:13 [info]: 🏥 Hospital RDV Backend running on port 5000
+2026-03-13 02:34:13 [info]: Environment: development
+2026-03-13 02:34:13 [info]: MongoDB Connected: 127.0.0.1
+2026-03-13 02:43:11 [info]: 🏥 Hospital RDV Backend running on port 5000
+2026-03-13 02:43:11 [info]: Environment: development
+2026-03-13 02:43:12 [info]: MongoDB Connected: ac-ucmyxns-shard-00-01.ri1mrg4.mongodb.net
+2026-03-13 03:02:31 [info]: Connected to MongoDB for seeding...
+2026-03-13 03:02:31 [info]: Cleared existing seed data
+2026-03-13 03:02:32 [info]: ✅ Users created
+2026-03-13 03:02:32 [error]: MongoServerError: E11000 duplicate key error collection: test.patients index: dossierNumber_1 dup key: { dossierNumber: "DOS-000001" }
+    at InsertOneOperation.handleOk (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\operations\insert.ts:79:13)
+    at tryOperation (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\operations\execute_operation.ts:290:26)
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async executeOperation (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\operations\execute_operation.ts:119:12)
+    at async Collection.insertOne (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\collection.ts:294:12)
+2026-03-13 03:02:50 [info]: Connected to MongoDB for seeding...
+2026-03-13 03:02:50 [info]: Cleared existing seed data
+2026-03-13 03:02:51 [info]: ✅ Users created
+2026-03-13 03:02:51 [error]: MongoServerError: E11000 duplicate key error collection: test.patients index: dossierNumber_1 dup key: { dossierNumber: "DOS-000001" }
+    at InsertOneOperation.handleOk (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\operations\insert.ts:79:13)
+    at tryOperation (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\operations\execute_operation.ts:290:26)
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async executeOperation (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\operations\execute_operation.ts:119:12)
+    at async Collection.insertOne (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\collection.ts:294:12)
+2026-03-13 03:02:55 [info]: Connected to MongoDB for seeding...
+2026-03-13 03:02:55 [info]: Cleared existing seed data
+2026-03-13 03:02:56 [info]: ✅ Users created
+2026-03-13 03:03:59 [info]: Connected to MongoDB for seeding...
+2026-03-13 03:04:00 [info]: Cleared existing seed data
+2026-03-13 03:04:00 [info]: ✅ Users created
+2026-03-13 03:04:00 [error]: MongoServerError: E11000 duplicate key error collection: test.patients index: dossierNumber_1 dup key: { dossierNumber: "DOS-000001" }
+    at InsertOneOperation.handleOk (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\operations\insert.ts:79:13)
+    at tryOperation (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\operations\execute_operation.ts:290:26)
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async executeOperation (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\operations\execute_operation.ts:119:12)
+    at async Collection.insertOne (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\collection.ts:294:12)
+2026-03-13 03:04:35 [info]: Connected to MongoDB for seeding...
+2026-03-13 03:04:35 [info]: Cleared existing seed data
+2026-03-13 03:04:36 [info]: ✅ Users created
+2026-03-13 03:04:36 [error]: MongoServerError: E11000 duplicate key error collection: test.patients index: dossierNumber_1 dup key: { dossierNumber: "DOS-000001" }
+    at InsertOneOperation.handleOk (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\operations\insert.ts:79:13)
+    at tryOperation (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\operations\execute_operation.ts:290:26)
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async executeOperation (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\operations\execute_operation.ts:119:12)
+    at async Collection.insertOne (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\collection.ts:294:12)
+2026-03-13 03:04:51 [info]: Connected to MongoDB for seeding...
+2026-03-13 03:04:52 [info]: Cleared existing seed data
+2026-03-13 03:04:52 [info]: ✅ Users created
+2026-03-13 03:04:53 [error]: MongoServerError: E11000 duplicate key error collection: test.patients index: dossierNumber_1 dup key: { dossierNumber: "DOS-000001" }
+    at InsertOneOperation.handleOk (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\operations\insert.ts:79:13)
+    at tryOperation (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\operations\execute_operation.ts:290:26)
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async executeOperation (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\operations\execute_operation.ts:119:12)
+    at async Collection.insertOne (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\collection.ts:294:12)
+2026-03-13 03:06:01 [info]: Connected to MongoDB for seeding...
+2026-03-13 03:06:01 [info]: Cleared existing seed data
+2026-03-13 03:06:01 [info]: ✅ Users created
+2026-03-13 03:06:02 [error]: MongoServerError: E11000 duplicate key error collection: test.patients index: dossierNumber_1 dup key: { dossierNumber: "DOS-000001" }
+    at InsertOneOperation.handleOk (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\operations\insert.ts:79:13)
+    at tryOperation (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\operations\execute_operation.ts:290:26)
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async executeOperation (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\operations\execute_operation.ts:119:12)
+    at async Collection.insertOne (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\collection.ts:294:12)
+2026-03-13 03:06:42 [info]: Connected to MongoDB for seeding...
+2026-03-13 03:06:43 [info]: Cleared existing seed data
+2026-03-13 03:06:43 [info]: ✅ Users created
+2026-03-13 03:06:44 [error]: MongoServerError: E11000 duplicate key error collection: test.patients index: dossierNumber_1 dup key: { dossierNumber: "DOS-000001" }
+    at InsertOneOperation.handleOk (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\operations\insert.ts:79:13)
+    at tryOperation (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\operations\execute_operation.ts:290:26)
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async executeOperation (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\operations\execute_operation.ts:119:12)
+    at async Collection.insertOne (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\collection.ts:294:12)
+2026-03-13 03:07:12 [info]: Connected to MongoDB for seeding...
+2026-03-13 03:07:12 [info]: Cleared existing seed data
+2026-03-13 03:07:13 [info]: ✅ Users created
+2026-03-13 03:07:13 [error]: MongoServerError: E11000 duplicate key error collection: test.patients index: dossierNumber_1 dup key: { dossierNumber: "DOS-000001" }
+    at InsertOneOperation.handleOk (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\operations\insert.ts:79:13)
+    at tryOperation (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\operations\execute_operation.ts:290:26)
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async executeOperation (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\operations\execute_operation.ts:119:12)
+    at async Collection.insertOne (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\collection.ts:294:12)
+2026-03-13 03:07:37 [info]: Connected to MongoDB for seeding...
+2026-03-13 03:07:38 [info]: Cleared existing seed data
+2026-03-13 03:07:38 [info]: ✅ Users created
+2026-03-13 03:07:38 [error]: MongoServerError: E11000 duplicate key error collection: test.patients index: dossierNumber_1 dup key: { dossierNumber: "DOS-000001" }
+    at InsertOneOperation.handleOk (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\operations\insert.ts:79:13)
+    at tryOperation (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\operations\execute_operation.ts:290:26)
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async executeOperation (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\operations\execute_operation.ts:119:12)
+    at async Collection.insertOne (C:\Users\U\.gemini\antigravity\scratch\hospital-rdv-app\backend\node_modules\mongodb\src\collection.ts:294:12)
+2026-03-13 03:08:29 [info]: 🏥 Hospital RDV Backend running on port 5000
+2026-03-13 03:08:29 [info]: Environment: development
+2026-03-13 03:08:30 [info]: MongoDB Connected: ac-ucmyxns-shard-00-02.ri1mrg4.mongodb.net
+2026-03-13 03:08:40 [info]: Connected to MongoDB for seeding...
+2026-03-13 03:08:40 [info]: Cleared existing seed data
+2026-03-13 03:08:40 [info]: ✅ Users created
+2026-03-13 03:08:41 [info]: ✅ Patients created
+2026-03-13 03:08:41 [info]: ✅ RendezVous created
+2026-03-13 03:09:15 [info]: User senior@hospital.fr logged in successfully
+2026-03-13 03:09:49 [info]: User senior@hospital.fr logged in successfully
+2026-03-13 03:19:42 [info]: 🏥 Hospital RDV Backend running on port 5000
+2026-03-13 03:19:42 [info]: Environment: development
+2026-03-13 03:19:42 [info]: MongoDB Connected: ac-ucmyxns-shard-00-01.ri1mrg4.mongodb.net
+2026-03-13 03:44:05 [info]: User senior@hospital.fr logged in successfully
+2026-03-16 00:10:48 [info]: 🏥 Hospital RDV Backend running on port 5000
+2026-03-16 00:10:48 [info]: Environment: development
+2026-03-16 00:11:18 [warn]: MongoDB disconnected

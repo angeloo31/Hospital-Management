@@ -1,0 +1,144 @@
+import axios, { AxiosInstance, AxiosError, InternalAxiosRequestConfig } from 'axios';
+
+const BASE_URL = '/api';
+
+const api: AxiosInstance = axios.create({
+  baseURL: BASE_URL,
+  withCredentials: true, // Send cookies (refresh token)
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
+
+// Request interceptor: Attach access token
+api.interceptors.request.use(
+  (config: InternalAxiosRequestConfig) => {
+    const token = localStorage.getItem('accessToken');
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
+
+let isRefreshing = false;
+let failedQueue: Array<{
+  resolve: (value: string) => void;
+  reject: (reason?: unknown) => void;
+}> = [];
+
+const processQueue = (error: unknown, token: string | null = null) => {
+  failedQueue.forEach(({ resolve, reject }) => {
+    if (error) {
+      reject(error);
+    } else if (token) {
+      resolve(token);
+    }
+  });
+  failedQueue = [];
+};
+
+// Response interceptor: Handle 401 + refresh token
+api.interceptors.response.use(
+  (response) => response,
+  async (error: AxiosError) => {
+    const originalRequest = error.config as InternalAxiosRequestConfig & { _retry?: boolean };
+
+    if (
+      error.response?.status === 401 &&
+      !originalRequest._retry &&
+      // Don't retry for login/refresh routes themselves
+      !originalRequest.url?.includes('/auth/login') &&
+      !originalRequest.url?.includes('/auth/refresh')
+    ) {
+      if (isRefreshing) {
+        return new Promise((resolve, reject) => {
+          failedQueue.push({ resolve, reject });
+        })
+          .then((token) => {
+            originalRequest.headers.Authorization = `Bearer ${token}`;
+            return api(originalRequest);
+          })
+          .catch((err) => Promise.reject(err));
+      }
+
+      originalRequest._retry = true;
+      isRefreshing = true;
+
+      try {
+        const response = await axios.post(
+          `${BASE_URL}/auth/refresh`,
+          {},
+          { withCredentials: true }
+        );
+        const { accessToken } = response.data;
+
+        localStorage.setItem('accessToken', accessToken);
+        api.defaults.headers.common['Authorization'] = `Bearer ${accessToken}`;
+        originalRequest.headers.Authorization = `Bearer ${accessToken}`;
+
+        processQueue(null, accessToken);
+        return api(originalRequest);
+      } catch (refreshError) {
+        processQueue(refreshError, null);
+        localStorage.removeItem('accessToken');
+        // Redirect to login
+        window.location.href = '/login';
+        return Promise.reject(refreshError);
+      } finally {
+        isRefreshing = false;
+      }
+    }
+
+    return Promise.reject(error);
+  }
+);
+
+export default api;
+
+// ===== Typed API functions =====
+
+// Auth
+export const authApi = {
+  login: (email: string, password: string) =>
+    api.post('/auth/login', { email, password }),
+  logout: () => api.post('/auth/logout'),
+  getProfile: () => api.get('/auth/profile'),
+  updateProfile: (data: Record<string, string>) => api.put('/auth/profile', data),
+  changePassword: (currentPassword: string, newPassword: string) =>
+    api.put('/auth/change-password', { currentPassword, newPassword }),
+  getDoctors: () => api.get('/auth/doctors'),
+};
+
+// Patients
+export const patientApi = {
+  getAll: (params?: Record<string, string | number>) =>
+    api.get('/patients', { params }),
+  getById: (id: string) => api.get(`/patients/${id}`),
+  create: (data: Record<string, unknown>) => api.post('/patients', data),
+  update: (id: string, data: Record<string, unknown>) => api.put(`/patients/${id}`, data),
+  delete: (id: string) => api.delete(`/patients/${id}`),
+};
+
+// RendezVous
+export const rdvApi = {
+  getAll: (params?: Record<string, string | number>) => api.get('/rdv', { params }),
+  getById: (id: string) => api.get(`/rdv/${id}`),
+  getToday: () => api.get('/rdv/today'),
+  getStats: () => api.get('/rdv/stats'),
+  create: (data: Record<string, unknown>) => api.post('/rdv', data),
+  update: (id: string, data: Record<string, unknown>) => api.put(`/rdv/${id}`, data),
+  cancel: (id: string, cancelReason?: string) =>
+    api.patch(`/rdv/${id}/cancel`, { cancelReason }),
+  delete: (id: string) => api.delete(`/rdv/${id}`),
+};
+
+// Consultations
+export const consultationApi = {
+  create: (data: Record<string, unknown>) => api.post('/consultations', data),
+  getById: (id: string) => api.get(`/consultations/${id}`),
+  getByRdv: (rdvId: string) => api.get(`/consultations/rdv/${rdvId}`),
+  getByPatient: (patientId: string) => api.get(`/consultations/patient/${patientId}`),
+  update: (id: string, data: Record<string, unknown>) => api.put(`/consultations/${id}`, data),
+};

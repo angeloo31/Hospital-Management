@@ -1,0 +1,232 @@
+import { Request, Response } from 'express';
+import { z } from 'zod';
+import User from '../models/User';
+import { hashPassword, comparePassword } from '../utils/password';
+import {
+  generateAccessToken,
+  generateRefreshToken,
+  verifyRefreshToken,
+  revokeRefreshToken,
+  revokeAllUserRefreshTokens,
+} from '../utils/jwt';
+import { jwtConfig } from '../config/jwt';
+import logger from '../config/logger';
+import { AuthRequest } from '../middlewares/authMiddleware';
+
+const loginSchema = z.object({
+  email: z.string().email('Email invalide'),
+  password: z.string().min(6, 'Mot de passe trop court'),
+});
+
+const changePasswordSchema = z.object({
+  currentPassword: z.string().min(6),
+  newPassword: z.string().min(8, 'Le nouveau mot de passe doit contenir au moins 8 caractères'),
+});
+
+const updateProfileSchema = z.object({
+  firstName: z.string().min(2, 'Prénom trop court').optional(),
+  lastName: z.string().min(2, 'Nom trop court').optional(),
+  phone: z.string().optional(),
+});
+
+const cookieOptions = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === 'production',
+  sameSite: 'strict' as const,
+  maxAge: jwtConfig.refreshExpiresInMs,
+  path: '/',
+};
+
+export const login = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const result = loginSchema.safeParse(req.body);
+    if (!result.success) {
+      res.status(400).json({ message: result.error.errors[0].message });
+      return;
+    }
+
+    const { email, password } = result.data;
+
+    const user = await User.findOne({ email }).select('+password');
+    if (!user) {
+      res.status(401).json({ message: 'Email ou mot de passe incorrect' });
+      return;
+    }
+
+    if (!user.isActive) {
+      res.status(403).json({ message: 'Compte désactivé. Contactez l\'administrateur.' });
+      return;
+    }
+
+    const isMatch = await comparePassword(password, user.password);
+    if (!isMatch) {
+      res.status(401).json({ message: 'Email ou mot de passe incorrect' });
+      return;
+    }
+
+    const accessToken = generateAccessToken(user);
+    const refreshToken = await generateRefreshToken(
+      user,
+      req.headers['user-agent'],
+      req.ip
+    );
+
+    res.cookie('refreshToken', refreshToken, cookieOptions);
+
+    // Remove password from response
+    const userObj = user.toObject() as unknown as Record<string, unknown>;
+    delete userObj.password;
+
+    res.json({
+      accessToken,
+      user: userObj,
+    });
+
+    logger.info(`User ${user.email} logged in successfully`);
+  } catch (error) {
+    logger.error('Login error:', error);
+    res.status(500).json({ message: 'Erreur lors de la connexion' });
+  }
+};
+
+export const refreshToken = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const token = req.cookies?.refreshToken;
+
+    if (!token) {
+      res.status(401).json({ message: 'Refresh token manquant' });
+      return;
+    }
+
+    const refreshTokenDoc = await verifyRefreshToken(token);
+    const user = refreshTokenDoc.user as unknown as InstanceType<typeof User>;
+
+    // Rotate refresh token
+    await revokeRefreshToken(token);
+    const newRefreshToken = await generateRefreshToken(
+      user as Parameters<typeof generateRefreshToken>[0],
+      req.headers['user-agent'],
+      req.ip
+    );
+
+    const accessToken = generateAccessToken(user as Parameters<typeof generateAccessToken>[0]);
+
+    res.cookie('refreshToken', newRefreshToken, cookieOptions);
+    res.json({ accessToken });
+  } catch (error) {
+    logger.error('Refresh token error:', error);
+    res.clearCookie('refreshToken');
+    res.status(401).json({ message: 'Session expirée. Veuillez vous reconnecter.' });
+  }
+};
+
+export const logout = async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    const token = req.cookies?.refreshToken;
+
+    if (token) {
+      await revokeRefreshToken(token);
+    }
+
+    if (req.user) {
+      await revokeAllUserRefreshTokens(req.user._id as string);
+    }
+
+    res.clearCookie('refreshToken');
+    res.json({ message: 'Déconnexion réussie' });
+  } catch (error) {
+    logger.error('Logout error:', error);
+    res.status(500).json({ message: 'Erreur lors de la déconnexion' });
+  }
+};
+
+export const getProfile = async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    res.json({ user: req.user });
+  } catch (error) {
+    res.status(500).json({ message: 'Erreur lors de la récupération du profil' });
+  }
+};
+
+export const changePassword = async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    const result = changePasswordSchema.safeParse(req.body);
+    if (!result.success) {
+      res.status(400).json({ message: result.error.errors[0].message });
+      return;
+    }
+
+    const { currentPassword, newPassword } = result.data;
+    const user = await User.findById(req.user?._id).select('+password');
+
+    if (!user) {
+      res.status(404).json({ message: 'Utilisateur introuvable' });
+      return;
+    }
+
+    const isMatch = await comparePassword(currentPassword, user.password);
+    if (!isMatch) {
+      res.status(400).json({ message: 'Mot de passe actuel incorrect' });
+      return;
+    }
+
+    user.password = await hashPassword(newPassword);
+    await user.save();
+
+    // Revoke all refresh tokens after password change
+    await revokeAllUserRefreshTokens(user._id as string);
+    res.clearCookie('refreshToken');
+
+    res.json({ message: 'Mot de passe modifié avec succès. Veuillez vous reconnecter.' });
+  } catch (error) {
+    logger.error('Change password error:', error);
+    res.status(500).json({ message: 'Erreur lors du changement de mot de passe' });
+  }
+};
+
+export const getDoctors = async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    const doctors = await User.find({
+      role: { $in: ['SENIOR', 'JUNIOR'] },
+      isActive: true,
+    }).select('-password');
+    res.json({ doctors });
+  } catch (error) {
+    res.status(500).json({ message: 'Erreur lors de la récupération des médecins' });
+  }
+};
+
+export const updateProfile = async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    const result = updateProfileSchema.safeParse(req.body);
+    if (!result.success) {
+      res.status(400).json({ message: result.error.errors[0].message });
+      return;
+    }
+
+    const { firstName, lastName, phone } = result.data;
+    
+    // Only update provided fields
+    const updateData: Record<string, string> = {};
+    if (firstName) updateData.firstName = firstName;
+    if (lastName) updateData.lastName = lastName;
+    if (phone !== undefined) updateData.phone = phone;
+
+    const user = await User.findByIdAndUpdate(
+      req.user?._id,
+      { $set: updateData },
+      { new: true, runValidators: true }
+    ).select('-password');
+
+    if (!user) {
+      res.status(404).json({ message: 'Utilisateur introuvable' });
+      return;
+    }
+
+    res.json({ user, message: 'Profil mis à jour avec succès' });
+  } catch (error) {
+    logger.error('Update profile error:', error);
+    res.status(500).json({ message: 'Erreur lors de la mise à jour du profil' });
+  }
+};
+
