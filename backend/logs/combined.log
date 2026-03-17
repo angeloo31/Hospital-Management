@@ -123,3 +123,8 @@
 2026-03-16 00:10:48 [info]: 🏥 Hospital RDV Backend running on port 5000
 2026-03-16 00:10:48 [info]: Environment: development
 2026-03-16 00:11:18 [warn]: MongoDB disconnected
+2026-03-16 00:13:26 [info]: 🏥 Hospital RDV Backend running on port 5000
+2026-03-16 00:13:26 [info]: Environment: development
+2026-03-16 00:13:27 [info]: MongoDB Connected: ac-ucmyxns-shard-00-00.ri1mrg4.mongodb.net
+2026-03-16 00:13:58 [info]: User senior@hospital.fr logged in successfully
+2026-03-16 00:33:37 [info]: User senior@hospital.fr logged in successfully

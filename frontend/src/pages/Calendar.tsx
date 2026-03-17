@@ -21,8 +21,11 @@ import {
   eachHourOfInterval,
   setHours,
   setMinutes,
+  addDays,
+  Locale,
 } from 'date-fns';
-import { fr } from 'date-fns/locale';
+import { ar, fr, enUS } from 'date-fns/locale';
+import { useTranslation } from 'react-i18next';
 import { rdvApi } from '../services/api';
 import { RendezVous, RdvStatus, RdvStatusColors, RdvStatusLabels, Patient } from '../types';
 
@@ -36,9 +39,13 @@ const STATUS_DOT_COLORS: Record<RdvStatus, string> = {
 
 const CalendarPage: React.FC = () => {
   const navigate = useNavigate();
+  const { t, i18n } = useTranslation();
   const [view, setView] = useState<'month' | 'week'>('month');
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedDay, setSelectedDay] = useState<Date | null>(null);
+
+  const locales: Record<string, Locale> = { fr, ar, en: enUS };
+  const currentLocale = locales[i18n.language.substring(0, 2)] || enUS;
 
   // Fetch appointments for the current view range
   const getRange = () => {
@@ -100,8 +107,8 @@ const CalendarPage: React.FC = () => {
           </button>
           <h2 className="text-lg font-bold text-gray-900 min-w-[12rem] text-center capitalize">
             {view === 'month'
-              ? format(currentDate, 'MMMM yyyy', { locale: fr })
-              : `Semaine du ${format(startWk(currentDate, { weekStartsOn: 1 }), 'd MMM', { locale: fr })}`
+              ? format(currentDate, 'MMMM yyyy', { locale: currentLocale })
+              : `${t('common.week', 'Week')} ${format(startWk(currentDate, { weekStartsOn: 1 }), 'd MMM', { locale: currentLocale })}`
             }
           </h2>
           <button onClick={() => navigate_period('next')} className="btn-secondary p-2">
@@ -111,7 +118,7 @@ const CalendarPage: React.FC = () => {
             onClick={() => setCurrentDate(new Date())}
             className="btn-ghost text-xs py-2 px-3 text-primary-600"
           >
-            Aujourd'hui
+            {t('dashboard.today_rdv')}
           </button>
         </div>
 
@@ -128,13 +135,13 @@ const CalendarPage: React.FC = () => {
                     : 'text-gray-500 hover:text-gray-700'
                 }`}
               >
-                {v === 'month' ? 'Mois' : 'Semaine'}
+                {v === 'month' ? t('calendar.month') : t('calendar.week')}
               </button>
             ))}
           </div>
 
           <button onClick={() => navigate('/appointments/new')} className="btn-primary">
-            <Plus className="w-4 h-4" /> Nouveau RDV
+            <Plus className="w-4 h-4" /> {t('appointments.new_rdv_title')}
           </button>
         </div>
       </div>
@@ -144,9 +151,9 @@ const CalendarPage: React.FC = () => {
         <div className="card p-0 overflow-hidden">
           {/* Day headers */}
           <div className="grid grid-cols-7 border-b border-gray-100">
-            {['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'].map((d) => (
-              <div key={d} className="py-2.5 text-center text-xs font-semibold text-gray-500">
-                {d}
+            {['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'].map((d, idx) => (
+              <div key={idx} className="py-2.5 text-center text-xs font-semibold text-gray-500">
+                {format(addDays(startOfWeek(new Date(), { weekStartsOn: 1 }), idx), 'EEE', { locale: currentLocale })}
               </div>
             ))}
           </div>
@@ -186,7 +193,7 @@ const CalendarPage: React.FC = () => {
                       );
                     })}
                     {dayRdvs.length > 3 && (
-                      <p className="text-[10px] text-gray-400 pl-1">+{dayRdvs.length - 3} autres</p>
+                      <p className="text-[10px] text-gray-400 pl-1">+{dayRdvs.length - 3} {t('calendar.others')}</p>
                     )}
                   </div>
                 </div>
@@ -210,7 +217,7 @@ const CalendarPage: React.FC = () => {
                     className="py-2.5 px-2 text-center border-b border-r border-gray-100 last:border-r-0"
                   >
                     <p className="text-xs font-semibold text-gray-500 capitalize">
-                      {format(day, 'EEE', { locale: fr })}
+                      {format(day, 'EEE', { locale: currentLocale })}
                     </p>
                     <p className={`text-lg font-bold mt-0.5 w-8 h-8 flex items-center justify-center mx-auto rounded-full ${
                       isToday(day) ? 'bg-primary-600 text-white' : 'text-gray-800'
@@ -262,10 +269,10 @@ const CalendarPage: React.FC = () => {
       {selectedDay && view === 'month' && (
         <div className="card">
           <h3 className="section-title mb-4 capitalize">
-            {format(selectedDay, 'EEEE d MMMM yyyy', { locale: fr })}
+            {format(selectedDay, 'EEEE d MMMM yyyy', { locale: currentLocale })}
           </h3>
           {getRdvsForDay(selectedDay).length === 0 ? (
-            <p className="text-gray-400 text-sm">Aucun rendez-vous ce jour</p>
+            <p className="text-gray-400 text-sm">{t('calendar.no_rdv_this_day')}</p>
           ) : (
             <div className="space-y-3">
               {getRdvsForDay(selectedDay).map((rdv) => {

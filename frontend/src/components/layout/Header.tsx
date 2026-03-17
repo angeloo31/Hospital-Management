@@ -36,10 +36,10 @@ const Header: React.FC<HeaderProps> = ({ setMobileOpen }) => {
 
   const getTitle = () => {
     if (location.pathname.startsWith('/patients/') && location.pathname !== '/patients/new') {
-      return 'Fiche Patient';
+      return t('nav.patient_file', 'Patient File');
     }
     if (location.pathname.startsWith('/appointments/') && location.pathname !== '/appointments/new') {
-      return 'Détail du rendez-vous';
+      return t('nav.rdv_detail', 'Appointment Detail');
     }
     
     // Extract path key for translation (e.g. /dashboard -> dashboard)
@@ -52,9 +52,9 @@ const Header: React.FC<HeaderProps> = ({ setMobileOpen }) => {
 
   const getGreeting = () => {
     const hour = new Date().getHours();
-    if (hour < 12) return 'Bonjour';
-    if (hour < 18) return 'Bon après-midi';
-    return 'Bonsoir';
+    if (hour < 12) return t('header.greeting_morning');
+    if (hour < 18) return t('header.greeting_afternoon');
+    return t('header.greeting_evening');
   };
 
   return (
@@ -100,7 +100,7 @@ const Header: React.FC<HeaderProps> = ({ setMobileOpen }) => {
         <button
           onClick={toggleTheme}
           className="btn-ghost p-2 text-gray-500 dark:text-gray-400"
-          title="Thème clair/sombre"
+          title={t('header.theme_toggle', { defaultValue: 'Toggle theme' })}
         >
           {theme === 'light' ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
         </button>

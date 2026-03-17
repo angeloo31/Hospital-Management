@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
+import { Cross, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { useNavigate, Navigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
-import { Cross, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { AxiosError } from 'axios';
+import { useTranslation } from 'react-i18next';
 
 interface LoginForm {
   email: string;
@@ -13,6 +14,7 @@ interface LoginForm {
 const LoginPage: React.FC = () => {
   const { login, isAuthenticated, isLoading } = useAuth();
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [showPassword, setShowPassword] = useState(false);
   const [apiError, setApiError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -35,7 +37,7 @@ const LoginPage: React.FC = () => {
       navigate('/dashboard');
     } catch (err) {
       const error = err as AxiosError<{ message: string }>;
-      setApiError(error.response?.data?.message || 'Erreur de connexion. Vérifiez vos identifiants.');
+      setApiError(error.response?.data?.message || t('login.invalid_credentials'));
     } finally {
       setIsSubmitting(false);
     }
@@ -59,13 +61,13 @@ const LoginPage: React.FC = () => {
               <Cross className="w-8 h-8 text-white" />
             </div>
             <h1 className="text-2xl font-bold text-white">Hospital RDV</h1>
-            <p className="text-white/80 text-sm mt-1">Système de gestion des rendez-vous</p>
+            <p className="text-white/80 text-sm mt-1">{t('login.system_desc')}</p>
           </div>
 
           {/* Form */}
           <div className="p-8">
-            <h2 className="text-xl font-semibold text-gray-900 mb-2">Connexion</h2>
-            <p className="text-gray-500 text-sm mb-6">Entrez vos identifiants pour accéder au système</p>
+            <h2 className="text-xl font-semibold text-gray-900 mb-2">{t('login.title')}</h2>
+            <p className="text-gray-500 text-sm mb-6">{t('login.subtitle')}</p>
 
             {apiError && (
               <div className="bg-red-50 border border-red-200 rounded-xl p-3 mb-4 flex items-start gap-2">
@@ -77,7 +79,7 @@ const LoginPage: React.FC = () => {
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
               {/* Email */}
               <div>
-                <label className="label" htmlFor="email">Adresse email</label>
+                <label className="label" htmlFor="email">{t('login.email_label')}</label>
                 <input
                   id="email"
                   type="email"
@@ -85,8 +87,8 @@ const LoginPage: React.FC = () => {
                   placeholder="votre@email.fr"
                   className={`input-field ${errors.email ? 'input-error' : ''}`}
                   {...register('email', {
-                    required: 'Email requis',
-                    pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Email invalide' },
+                    required: t('login.email_label'),
+                    pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: t('common.invalid_email') },
                   })}
                 />
                 {errors.email && (
@@ -94,9 +96,9 @@ const LoginPage: React.FC = () => {
                 )}
               </div>
 
-              {/* Password */}
+               {/* Password */}
               <div>
-                <label className="label" htmlFor="password">Mot de passe</label>
+                <label className="label" htmlFor="password">{t('login.password_label')}</label>
                 <div className="relative">
                   <input
                     id="password"
@@ -104,7 +106,7 @@ const LoginPage: React.FC = () => {
                     autoComplete="current-password"
                     placeholder="••••••••"
                     className={`input-field pr-12 ${errors.password ? 'input-error' : ''}`}
-                    {...register('password', { required: 'Mot de passe requis' })}
+                    {...register('password', { required: t('login.password_label') })}
                   />
                   <button
                     type="button"
@@ -119,7 +121,7 @@ const LoginPage: React.FC = () => {
                 )}
               </div>
 
-              <button
+               <button
                 type="submit"
                 disabled={isSubmitting}
                 className="btn-primary w-full justify-center py-3 text-base"
@@ -127,29 +129,29 @@ const LoginPage: React.FC = () => {
                 {isSubmitting ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" />
-                    Connexion en cours...
+                    {t('login.logging_in')}
                   </>
                 ) : (
-                  'Se connecter'
+                  t('login.login_button')
                 )}
               </button>
             </form>
 
-            {/* Demo credentials */}
+             {/* Demo credentials */}
             <div className="mt-6 pt-6 border-t border-gray-100">
-              <p className="text-xs text-gray-400 text-center mb-3 font-medium uppercase tracking-wide">Comptes de démonstration</p>
+              <p className="text-xs text-gray-400 text-center mb-3 font-medium uppercase tracking-wide">{t('login.demo_accounts')}</p>
               <div className="space-y-2 text-xs">
                 {[
-                  { role: 'Senior', email: 'senior@hospital.fr', color: 'bg-purple-50 border-purple-200 text-purple-700' },
-                  { role: 'Junior', email: 'junior@hospital.fr', color: 'bg-blue-50 border-blue-200 text-blue-700' },
-                  { role: 'Secrétaire', email: 'secretaire@hospital.fr', color: 'bg-orange-50 border-orange-200 text-orange-700' },
+                  { role: t('roles.senior'), email: 'senior@hospital.fr', color: 'bg-purple-50 border-purple-200 text-purple-700' },
+                  { role: t('roles.junior'), email: 'junior@hospital.fr', color: 'bg-blue-50 border-blue-200 text-blue-700' },
+                  { role: t('roles.secretaire'), email: 'secretaire@hospital.fr', color: 'bg-orange-50 border-orange-200 text-orange-700' },
                 ].map((demo) => (
                   <div key={demo.role} className={`flex justify-between items-center p-2.5 rounded-lg border ${demo.color}`}>
                     <span className="font-semibold">{demo.role}</span>
                     <span className="font-mono">{demo.email}</span>
                   </div>
                 ))}
-                <p className="text-center text-gray-400 mt-1">Mot de passe: <code className="bg-gray-100 px-1.5 py-0.5 rounded">Password123!</code></p>
+                 <p className="text-center text-gray-400 mt-1">{t('login.password_tip')}: <code className="bg-gray-100 px-1.5 py-0.5 rounded">Password123!</code></p>
               </div>
             </div>
           </div>

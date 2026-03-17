@@ -15,23 +15,28 @@ import {
 import { rdvApi, patientApi, authApi } from '../services/api';
 import { RendezVous, RdvStatus, RdvStatusLabels, RdvStatusColors, Patient, User as UserType } from '../types';
 import { format } from 'date-fns';
-import { fr } from 'date-fns/locale';
+import { fr, enUS, arSA } from 'date-fns/locale';
+import { useTranslation } from 'react-i18next';
+
+const dateLocales: Record<string, any> = { fr, en: enUS, ar: arSA };
 import { useAuth } from '../hooks/useAuth';
 import { usePermissions } from '../hooks/usePermissions';
-
-const statusOptions: { value: RdvStatus | ''; label: string }[] = [
-  { value: '', label: 'Tous les statuts' },
-  { value: 'PLANIFIE', label: 'Planifié' },
-  { value: 'CONFIRME', label: 'Confirmé' },
-  { value: 'EN_COURS', label: 'En cours' },
-  { value: 'TERMINE', label: 'Terminé' },
-  { value: 'ANNULE', label: 'Annulé' },
-];
 
 const AppointmentsPage: React.FC = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { isSenior } = usePermissions();
+  const { t, i18n } = useTranslation();
+  const currentLocale = dateLocales[i18n.language] || fr;
+
+  const statusOptions: { value: RdvStatus | ''; label: string }[] = [
+    { value: '', label: t('appointments.all_statuses') },
+    { value: 'PLANIFIE', label: t('appointments.planifie') },
+    { value: 'CONFIRME', label: t('appointments.confirme') },
+    { value: 'EN_COURS', label: t('appointments.en_cours') },
+    { value: 'TERMINE', label: t('appointments.termine') },
+    { value: 'ANNULE', label: t('appointments.annule') },
+  ];
 
   const [statusFilter, setStatusFilter] = useState<RdvStatus | ''>('');
   const [dateFrom, setDateFrom] = useState('');
@@ -90,14 +95,14 @@ const AppointmentsPage: React.FC = () => {
             className="input-field py-2.5 text-sm w-40"
             value={dateFrom}
             onChange={(e) => setDateFrom(e.target.value)}
-            placeholder="Date de début"
+            placeholder={t('appointments.date_from')}
           />
           <input
             type="date"
             className="input-field py-2.5 text-sm w-40"
             value={dateTo}
             onChange={(e) => setDateTo(e.target.value)}
-            placeholder="Date de fin"
+            placeholder={t('appointments.date_to')}
           />
 
           {(statusFilter || dateFrom || dateTo) && (
@@ -105,21 +110,21 @@ const AppointmentsPage: React.FC = () => {
               onClick={() => { setStatusFilter(''); setDateFrom(''); setDateTo(''); }}
               className="btn-ghost text-xs py-2"
             >
-              <X className="w-3 h-3" /> Réinitialiser
+              <X className="w-3 h-3" /> {t('common.reset')}
             </button>
           )}
         </div>
 
         <button onClick={() => navigate('/appointments/new')} className="btn-primary flex-shrink-0">
           <Plus className="w-4 h-4" />
-          Nouveau RDV
+          {t('dashboard.new_rdv')}
         </button>
       </div>
 
       {/* List */}
       <div className="card p-0 overflow-hidden">
         <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
-          <h3 className="section-title">Rendez-vous ({rdvs.length})</h3>
+          <h3 className="section-title">{t('appointments.title')} ({rdvs.length})</h3>
         </div>
 
         {isLoading ? (
@@ -129,7 +134,7 @@ const AppointmentsPage: React.FC = () => {
         ) : rdvs.length === 0 ? (
           <div className="text-center py-16">
             <Calendar className="w-12 h-12 text-gray-200 mx-auto mb-3" />
-            <p className="text-gray-400">Aucun rendez-vous trouvé</p>
+            <p className="text-gray-400">{t('appointments.no_rdv_found')}</p>
           </div>
         ) : (
           <div className="divide-y divide-gray-50">
@@ -145,7 +150,7 @@ const AppointmentsPage: React.FC = () => {
                   {/* Date/Time */}
                   <div className="min-w-[5rem] text-center">
                     <p className="text-xs text-gray-400 font-medium">
-                      {format(new Date(rdv.dateTime), 'dd MMM', { locale: fr })}
+                      {format(new Date(rdv.dateTime), 'dd MMM', { locale: currentLocale })}
                     </p>
                     <p className="text-base font-bold text-primary-600">
                       {format(new Date(rdv.dateTime), 'HH:mm')}
@@ -165,14 +170,14 @@ const AppointmentsPage: React.FC = () => {
                       </span>
                       <span className="flex items-center gap-1">
                         <Clock className="w-3 h-3" />
-                        {rdv.duration} min
+                        {rdv.duration} {t('common.minutes')}
                       </span>
                     </div>
                   </div>
 
                   {/* Status */}
                   <span className={`badge ${RdvStatusColors[rdv.status]}`}>
-                    {RdvStatusLabels[rdv.status]}
+                    {t(`appointments.${rdv.status.toLowerCase()}`)}
                   </span>
 
                   {/* Actions */}
@@ -182,7 +187,7 @@ const AppointmentsPage: React.FC = () => {
                         onClick={(e) => { e.stopPropagation(); setCancelId(rdv._id); }}
                         className="text-red-400 hover:text-red-600 text-xs px-2 py-1 rounded-lg hover:bg-red-50 transition-colors"
                       >
-                        Annuler
+                        {t('common.cancel')}
                       </button>
                     )}
                     <button
@@ -203,14 +208,14 @@ const AppointmentsPage: React.FC = () => {
       {cancelId && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-2xl shadow-xl max-w-md w-full p-6">
-            <h3 className="text-lg font-bold text-gray-900 mb-2">Annuler le rendez-vous</h3>
+            <h3 className="text-lg font-bold text-gray-900 mb-2">{t('appointments.cancel_rdv_title')}</h3>
             <p className="text-gray-500 text-sm mb-4">
-              Veuillez indiquer la raison de l'annulation.
+              {t('appointments.cancel_rdv_msg')}
             </p>
             <textarea
               className="input-field resize-none"
               rows={3}
-              placeholder="Raison de l'annulation..."
+              placeholder={t('appointments.cancel_reason_placeholder')}
               value={cancelReason}
               onChange={(e) => setCancelReason(e.target.value)}
             />
@@ -219,7 +224,7 @@ const AppointmentsPage: React.FC = () => {
                 onClick={() => { setCancelId(null); setCancelReason(''); }}
                 className="btn-secondary flex-1"
               >
-                Retour
+                {t('common.back')}
               </button>
               <button
                 onClick={() => cancelMutation.mutate({ id: cancelId, reason: cancelReason })}
@@ -227,7 +232,7 @@ const AppointmentsPage: React.FC = () => {
                 className="btn-danger flex-1"
               >
                 {cancelMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
-                Confirmer l'annulation
+                {t('appointments.confirm_cancel')}
               </button>
             </div>
           </div>

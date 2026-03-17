@@ -31,7 +31,6 @@ const RefreshTokenSchema = new Schema<IRefreshToken>(
 // Auto-delete expired tokens via TTL index
 RefreshTokenSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 RefreshTokenSchema.index({ user: 1 });
-RefreshTokenSchema.index({ token: 1 });
 
 const RefreshToken = mongoose.model<IRefreshToken>('RefreshToken', RefreshTokenSchema);
 export default RefreshToken;

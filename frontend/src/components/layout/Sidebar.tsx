@@ -69,7 +69,7 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, setCollapsed, mobileOpen, 
             </div>
             <div>
               <p className="text-white font-bold text-sm leading-tight">Hospital RDV</p>
-              <p className="text-medical-sidebarText text-[10px]">Gestion des RDV</p>
+              <p className="text-medical-sidebarText text-[10px]">{t('common.rdv_management', { defaultValue: 'RDV Management' })}</p>
             </div>
           </div>
         )}
@@ -108,7 +108,7 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, setCollapsed, mobileOpen, 
               <span
                 className={`inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full mt-0.5 ${RoleColors[user.role as keyof typeof RoleColors]}`}
               >
-                {RoleLabels[user.role as keyof typeof RoleLabels]}
+                {t(`roles.${user.role.toLowerCase()}`)}
               </span>
             </div>
           </div>

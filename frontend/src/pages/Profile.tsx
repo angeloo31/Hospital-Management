@@ -3,6 +3,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { User, Lock, CheckCircle, Loader2, Eye, EyeOff, AlertCircle, Edit2, X, Save } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
+import { useTranslation } from 'react-i18next';
 import { authApi } from '../services/api';
 import { RoleLabels, RoleColors } from '../types';
 import { AxiosError } from 'axios';
@@ -21,6 +22,7 @@ interface PasswordForm {
 
 const ProfilePage: React.FC = () => {
   const { user, updateUser } = useAuth();
+  const { t } = useTranslation();
   
   // Profile State
   const [isEditingProfile, setIsEditingProfile] = useState(false);
@@ -55,7 +57,7 @@ const ProfilePage: React.FC = () => {
       setTimeout(() => setProfileSuccess(false), 4000);
     },
     onError: (err: AxiosError<{ message: string }>) => {
-      setProfileError(err.response?.data?.message || 'Erreur lors de la mise à jour');
+      setProfileError(err.response?.data?.message || t('profile.update_error'));
     },
   });
 
@@ -70,7 +72,7 @@ const ProfilePage: React.FC = () => {
       setTimeout(() => setPwSuccess(false), 4000);
     },
     onError: (err: AxiosError<{ message: string }>) => {
-      setPwError(err.response?.data?.message || 'Erreur lors du changement de mot de passe');
+      setPwError(err.response?.data?.message || t('profile.pw_update_error'));
     },
   });
 
@@ -91,7 +93,7 @@ const ProfilePage: React.FC = () => {
               {user.role !== 'SECRETAIRE' ? 'Dr.' : ''} {user.firstName} {user.lastName}
             </h2>
             <span className={`badge ${RoleColors[user.role as keyof typeof RoleColors]} mt-1`}>
-              {RoleLabels[user.role as keyof typeof RoleLabels]}
+              {t(`roles.${user.role.toLowerCase()}`)}
             </span>
             <p className="text-sm text-gray-500 mt-2 flex items-center gap-1.5">
               <span>✉</span> {user.email}
@@ -112,7 +114,7 @@ const ProfilePage: React.FC = () => {
             <div className="w-8 h-8 bg-primary-100 rounded-lg flex items-center justify-center">
               <User className="w-4 h-4 text-primary-600" />
             </div>
-            <h3 className="section-title">Informations du compte</h3>
+            <h3 className="section-title">{t('profile.title')}</h3>
           </div>
           {!isEditingProfile && (
             <button onClick={() => {
@@ -120,7 +122,7 @@ const ProfilePage: React.FC = () => {
               setIsEditingProfile(true); 
             }} className="btn-ghost text-primary-600 hover:bg-primary-50">
               <Edit2 className="w-4 h-4 mr-2" />
-              Modifier
+              {t('common.edit')}
             </button>
           )}
         </div>
@@ -128,7 +130,7 @@ const ProfilePage: React.FC = () => {
         {profileSuccess && (
           <div className="flex items-center gap-2 bg-green-50 border border-green-200 rounded-xl p-3 mb-4">
             <CheckCircle className="w-4 h-4 text-green-500" />
-            <p className="text-green-600 text-sm">Profil mis à jour avec succès.</p>
+            <p className="text-green-600 text-sm">{t('profile.profile_updated')}</p>
           </div>
         )}
 
@@ -142,25 +144,25 @@ const ProfilePage: React.FC = () => {
             )}
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="label">Prénom</label>
+                <label className="label">{t('patients.first_name')}</label>
                 <input
                   className={`input-field ${profileErrors.firstName ? 'input-error' : ''}`}
-                  {...registerProfile('firstName', { required: 'Prénom requis', minLength: { value: 2, message: 'Minimum 2 caractères' } })}
+                  {...registerProfile('firstName', { required: t('profile.first_name_req'), minLength: { value: 2, message: t('profile.min_chars', { count: 2 }) } })}
                 />
                 {profileErrors.firstName && <p className="text-red-500 text-xs mt-1">{profileErrors.firstName.message}</p>}
               </div>
               <div>
-                <label className="label">Nom</label>
+                <label className="label">{t('patients.last_name')}</label>
                 <input
                   className={`input-field ${profileErrors.lastName ? 'input-error' : ''}`}
-                  {...registerProfile('lastName', { required: 'Nom requis', minLength: { value: 2, message: 'Minimum 2 caractères' } })}
+                  {...registerProfile('lastName', { required: t('profile.last_name_req'), minLength: { value: 2, message: t('profile.min_chars', { count: 2 }) } })}
                 />
                 {profileErrors.lastName && <p className="text-red-500 text-xs mt-1">{profileErrors.lastName.message}</p>}
               </div>
             </div>
             
             <div>
-              <label className="label">Téléphone</label>
+              <label className="label">{t('patients.phone')}</label>
               <input
                 className="input-field"
                 placeholder="+33 6 12 34 56 78"
@@ -174,31 +176,31 @@ const ProfilePage: React.FC = () => {
                 <input className="input-field" value={user.email} disabled />
               </div>
               <div>
-                <label className="label">Rôle</label>
-                <input className="input-field" value={RoleLabels[user.role as keyof typeof RoleLabels]} disabled />
+                <label className="label">{t('profile.status_label')}</label>
+                <input className="input-field" value={t(`roles.${user.role.toLowerCase()}`)} disabled />
               </div>
             </div>
 
             <div className="flex gap-3 pt-3">
               <button type="button" onClick={() => setIsEditingProfile(false)} className="btn-secondary flex-1">
                 <X className="w-4 h-4 mr-2" />
-                Annuler
+                {t('common.cancel')}
               </button>
               <button type="submit" className="btn-primary flex-1" disabled={profileMutation.isPending}>
                 {profileMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Save className="w-4 h-4 mr-2" />}
-                Enregistrer
+                {t('common.save')}
               </button>
             </div>
           </form>
         ) : (
           <div className="grid grid-cols-2 gap-4">
             {[
-              { label: 'Prénom', value: user.firstName },
-              { label: 'Nom', value: user.lastName },
-              { label: 'Email', value: user.email },
-              { label: 'Rôle', value: RoleLabels[user.role as keyof typeof RoleLabels] },
-              { label: 'Téléphone', value: user.phone || '—' },
-              { label: 'Statut', value: user.isActive ? 'Actif' : 'Inactif' },
+              { label: t('patients.first_name'), value: user.firstName },
+              { label: t('patients.last_name'), value: user.lastName },
+              { label: t('patients.email'), value: user.email },
+              { label: t('common.rdv_management'), value: t(`roles.${user.role.toLowerCase()}`) },
+              { label: t('patients.phone'), value: user.phone || '—' },
+              { label: t('profile.status_label'), value: user.isActive ? t('profile.active') : t('profile.inactive') },
             ].map((field) => (
               <div key={field.label}>
                 <p className="text-xs font-medium text-gray-400 uppercase tracking-wide mb-1">{field.label}</p>
@@ -216,11 +218,11 @@ const ProfilePage: React.FC = () => {
             <div className="w-8 h-8 bg-primary-100 rounded-lg flex items-center justify-center">
               <Lock className="w-4 h-4 text-primary-600" />
             </div>
-            <h3 className="section-title">Sécurité</h3>
+            <h3 className="section-title">{t('profile.security')}</h3>
           </div>
           {!showPwForm && (
             <button onClick={() => setShowPwForm(true)} className="btn-secondary text-sm">
-              Changer le mot de passe
+              {t('profile.change_password')}
             </button>
           )}
         </div>
@@ -228,7 +230,7 @@ const ProfilePage: React.FC = () => {
         {pwSuccess && (
           <div className="flex items-center gap-2 bg-green-50 border border-green-200 rounded-xl p-3 mb-4">
             <CheckCircle className="w-4 h-4 text-green-500" />
-            <p className="text-green-600 text-sm">Mot de passe modifié avec succès.</p>
+            <p className="text-green-600 text-sm">{t('profile.password_updated')}</p>
           </div>
         )}
 
@@ -245,12 +247,12 @@ const ProfilePage: React.FC = () => {
             )}
 
             <div>
-              <label className="label">Mot de passe actuel</label>
+              <label className="label">{t('profile.current_password')}</label>
               <div className="relative">
                 <input
                   type={showCurrent ? 'text' : 'password'}
                   className={`input-field pr-12 ${pwErrors.currentPassword ? 'input-error' : ''}`}
-                  {...registerPw('currentPassword', { required: 'Requis' })}
+                  {...registerPw('currentPassword', { required: t('common.loading') })}
                 />
                 <button type="button" onClick={() => setShowCurrent(!showCurrent)}
                   className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
@@ -261,14 +263,14 @@ const ProfilePage: React.FC = () => {
             </div>
 
             <div>
-              <label className="label">Nouveau mot de passe</label>
+              <label className="label">{t('profile.new_password')}</label>
               <div className="relative">
                 <input
                   type={showNew ? 'text' : 'password'}
                   className={`input-field pr-12 ${pwErrors.newPassword ? 'input-error' : ''}`}
                   {...registerPw('newPassword', {
-                    required: 'Requis',
-                    minLength: { value: 8, message: 'Minimum 8 caractères' },
+                    required: t('common.loading'),
+                    minLength: { value: 8, message: t('profile.pw_min_chars') },
                   })}
                 />
                 <button type="button" onClick={() => setShowNew(!showNew)}
@@ -280,13 +282,13 @@ const ProfilePage: React.FC = () => {
             </div>
 
             <div>
-              <label className="label">Confirmer le nouveau mot de passe</label>
+              <label className="label">{t('profile.confirm_new_password')}</label>
               <input
                 type="password"
                 className={`input-field ${pwErrors.confirmPassword ? 'input-error' : ''}`}
                 {...registerPw('confirmPassword', {
-                  required: 'Requis',
-                  validate: (v) => v === newPw || 'Les mots de passe ne correspondent pas',
+                  required: t('common.loading'),
+                  validate: (v) => v === newPw || t('profile.pw_mismatch'),
                 })}
               />
               {pwErrors.confirmPassword && <p className="text-red-500 text-xs mt-1">{pwErrors.confirmPassword.message}</p>}
@@ -294,11 +296,11 @@ const ProfilePage: React.FC = () => {
 
             <div className="flex gap-3">
               <button type="button" onClick={() => { setShowPwForm(false); resetPw(); setPwError(''); }} className="btn-secondary flex-1">
-                Annuler
+                {t('common.cancel')}
               </button>
               <button type="submit" className="btn-primary flex-1" disabled={passwordMutation.isPending}>
                 {passwordMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Lock className="w-4 h-4" />}
-                Changer le mot de passe
+                {t('profile.change_password')}
               </button>
             </div>
           </form>
@@ -306,7 +308,7 @@ const ProfilePage: React.FC = () => {
 
         {!showPwForm && (
           <p className="text-sm text-gray-500">
-            Modifiez votre mot de passe pour sécuriser votre compte.
+            {t('profile.security_desc')}
           </p>
         )}
       </div>

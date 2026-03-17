@@ -14,7 +14,10 @@ import { rdvApi } from '../services/api';
 import { useAuth } from '../hooks/useAuth';
 import { RendezVous, RdvStatusLabels, RdvStatusColors, Patient, User } from '../types';
 import { format } from 'date-fns';
-import { fr } from 'date-fns/locale';
+import { fr, enUS, arSA } from 'date-fns/locale';
+import { useTranslation } from 'react-i18next';
+
+const dateLocales: Record<string, any> = { fr, en: enUS, ar: arSA };
 
 const StatCard: React.FC<{
   title: string;
@@ -38,6 +41,8 @@ const StatCard: React.FC<{
 const Dashboard: React.FC = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const { t, i18n } = useTranslation();
+  const currentLocale = dateLocales[i18n.language] || fr;
 
   const { data: statsData } = useQuery({
     queryKey: ['dashboard-stats'],
@@ -63,9 +68,9 @@ const Dashboard: React.FC = () => {
 
   const getGreeting = () => {
     const h = new Date().getHours();
-    if (h < 12) return 'Bonjour';
-    if (h < 18) return 'Bon après-midi';
-    return 'Bonsoir';
+    if (h < 12) return t('header.greeting_morning');
+    if (h < 18) return t('header.greeting_afternoon');
+    return t('header.greeting_evening');
   };
 
   return (
@@ -78,13 +83,13 @@ const Dashboard: React.FC = () => {
               {getGreeting()}, Dr. {user?.firstName} 👋
             </h2>
             <p className="text-white/80 mt-1 text-sm">
-              {format(new Date(), "EEEE d MMMM yyyy", { locale: fr })} •{' '}
-              {stats.todayTotal} rendez-vous aujourd'hui
+              {format(new Date(), "EEEE d MMMM yyyy", { locale: currentLocale })} •{' '}
+              {stats.todayTotal} {t('dashboard.today_rdv')}
             </p>
           </div>
           <div className="hidden lg:flex items-center gap-2 bg-white/10 backdrop-blur-sm px-4 py-2 rounded-xl">
             <Activity className="w-4 h-4 text-white" />
-            <span className="text-white text-sm font-medium">Système opérationnel</span>
+            <span className="text-white text-sm font-medium">{t('dashboard.system_operational')}</span>
           </div>
         </div>
       </div>
@@ -92,32 +97,32 @@ const Dashboard: React.FC = () => {
       {/* Stats grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
-          title="RDV aujourd'hui"
+          title={t('dashboard.today_rdv')}
           value={stats.todayTotal}
           icon={<Calendar className="w-6 h-6 text-blue-600" />}
           color="bg-blue-100"
-          subtitle="Total du jour"
+          subtitle={t('dashboard.total_day')}
         />
         <StatCard
-          title="En cours"
+          title={t('dashboard.in_progress')}
           value={stats.todayInProgress}
           icon={<Clock className="w-6 h-6 text-amber-600" />}
           color="bg-amber-100"
-          subtitle="En ce moment"
+          subtitle={t('dashboard.at_moment')}
         />
         <StatCard
-          title="Terminés"
+          title={t('dashboard.completed')}
           value={stats.todayCompleted}
           icon={<CheckCircle className="w-6 h-6 text-green-600" />}
           color="bg-green-100"
-          subtitle="Consultations finies"
+          subtitle={t('dashboard.finished_consults')}
         />
         <StatCard
-          title="Patients total"
+          title={t('dashboard.total_patients')}
           value={stats.totalPatients}
           icon={<Users className="w-6 h-6 text-purple-600" />}
           color="bg-purple-100"
-          subtitle="Dans le système"
+          subtitle={t('dashboard.in_system')}
         />
       </div>
 
@@ -128,13 +133,13 @@ const Dashboard: React.FC = () => {
             <div className="w-8 h-8 bg-primary-100 rounded-lg flex items-center justify-center">
               <Calendar className="w-4 h-4 text-primary-600" />
             </div>
-            <h3 className="section-title">Rendez-vous du jour</h3>
+            <h3 className="section-title">{t('dashboard.today_rdv_list')}</h3>
           </div>
           <button
             onClick={() => navigate('/appointments')}
             className="text-primary-600 text-sm font-medium flex items-center gap-1 hover:gap-2 transition-all"
           >
-            Voir tout <ChevronRight className="w-4 h-4" />
+            {t('dashboard.view_all')} <ChevronRight className="w-4 h-4" />
           </button>
         </div>
 
@@ -143,12 +148,12 @@ const Dashboard: React.FC = () => {
             <div className="w-14 h-14 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-3">
               <Calendar className="w-6 h-6 text-gray-400" />
             </div>
-            <p className="text-gray-500 font-medium">Aucun rendez-vous aujourd'hui</p>
+            <p className="text-gray-500 font-medium">{t('dashboard.no_rdv_today')}</p>
             <button
               onClick={() => navigate('/appointments/new')}
               className="btn-primary mt-4"
             >
-              Créer un rendez-vous
+              {t('dashboard.create_rdv')}
             </button>
           </div>
         ) : (
@@ -166,7 +171,7 @@ const Dashboard: React.FC = () => {
                     <p className="text-lg font-bold text-primary-600">
                       {format(new Date(rdv.dateTime), 'HH:mm')}
                     </p>
-                    <p className="text-[10px] text-gray-400">{rdv.duration} min</p>
+                    <p className="text-[10px] text-gray-400">{rdv.duration} {t('common.minutes')}</p>
                   </div>
 
                   <div className="flex-1 min-w-0">
@@ -196,9 +201,9 @@ const Dashboard: React.FC = () => {
       {/* Quick actions */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {[
-          { label: 'Nouveau RDV', icon: Calendar, path: '/appointments/new', color: 'bg-primary-600 hover:bg-primary-700' },
-          { label: 'Nouveau patient', icon: Users, path: '/patients/new', color: 'bg-teal-600 hover:bg-teal-700' },
-          { label: 'Voir le calendrier', icon: TrendingUp, path: '/calendar', color: 'bg-purple-600 hover:bg-purple-700' },
+          { label: t('dashboard.new_rdv'), icon: Calendar, path: '/appointments/new', color: 'bg-primary-600 hover:bg-primary-700' },
+          { label: t('dashboard.new_patient'), icon: Users, path: '/patients/new', color: 'bg-teal-600 hover:bg-teal-700' },
+          { label: t('dashboard.view_calendar'), icon: TrendingUp, path: '/calendar', color: 'bg-purple-600 hover:bg-purple-700' },
         ].map((action) => (
           <button
             key={action.path}

@@ -6,13 +6,18 @@ import { Plus, Search, ChevronLeft, Loader2, Edit2, Trash2, User } from 'lucide-
 import { patientApi } from '../services/api';
 import { Patient } from '../types';
 import { format, differenceInYears } from 'date-fns';
-import { fr } from 'date-fns/locale';
+import { fr, enUS, arSA } from 'date-fns/locale';
+import { useTranslation } from 'react-i18next';
 import { usePermissions } from '../hooks/usePermissions';
+
+const dateLocales: Record<string, any> = { fr, en: enUS, ar: arSA };
 
 const PatientsPage: React.FC = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { canDeletePatient } = usePermissions();
+  const { t, i18n } = useTranslation();
+  const currentLocale = dateLocales[i18n.language] || fr;
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [deleteId, setDeleteId] = useState<string | null>(null);
@@ -43,7 +48,7 @@ const PatientsPage: React.FC = () => {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
           <input
             type="text"
-            placeholder="Rechercher un patient..."
+            placeholder={t('patients.search_placeholder')}
             className="input-field pl-9 py-2.5 text-sm"
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(1); }}
@@ -51,7 +56,7 @@ const PatientsPage: React.FC = () => {
         </div>
         <button onClick={() => navigate('/patients/new')} className="btn-primary flex-shrink-0">
           <Plus className="w-4 h-4" />
-          Nouveau patient
+          {t('patients.new_patient_title')}
         </button>
       </div>
 
@@ -59,7 +64,7 @@ const PatientsPage: React.FC = () => {
       <div className="card p-0 overflow-hidden">
         <div className="px-6 py-4 border-b border-gray-100">
           <h3 className="section-title">
-            Patients {pagination ? `(${pagination.total})` : ''}
+            {t('patients.title')} {pagination ? `(${pagination.total})` : ''}
           </h3>
         </div>
 
@@ -70,7 +75,7 @@ const PatientsPage: React.FC = () => {
         ) : patients.length === 0 ? (
           <div className="text-center py-16">
             <User className="w-12 h-12 text-gray-200 mx-auto mb-3" />
-            <p className="text-gray-400">Aucun patient trouvé</p>
+            <p className="text-gray-400">{t('patients.no_patient_found')}</p>
           </div>
         ) : (
           <>
@@ -78,7 +83,15 @@ const PatientsPage: React.FC = () => {
               <table className="w-full">
                 <thead className="bg-gray-50 border-b border-gray-100">
                   <tr>
-                    {['N° Dossier', 'Patient', 'Âge', 'Téléphone', 'Genre', 'Groupe sg.', 'Actions'].map((h) => (
+                    {[
+                      t('patients.dossier_number'),
+                      t('common.patient'),
+                      t('patients.age'),
+                      t('patients.phone'),
+                      t('patients.gender'),
+                      t('patients.blood_group'),
+                      t('common.actions')
+                    ].map((h) => (
                       <th key={h} className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">
                         {h}
                       </th>
@@ -111,12 +124,12 @@ const PatientsPage: React.FC = () => {
                         </div>
                       </td>
                       <td className="px-6 py-4 text-sm text-gray-600">
-                        {differenceInYears(new Date(), new Date(patient.birthDate))} ans
+                        {differenceInYears(new Date(), new Date(patient.birthDate))} {t('patients.years')}
                       </td>
                       <td className="px-6 py-4 text-sm text-gray-600">{patient.phone}</td>
                       <td className="px-6 py-4">
                         <span className={`badge ${patient.gender === 'M' ? 'bg-blue-100 text-blue-700' : 'bg-pink-100 text-pink-700'}`}>
-                          {patient.gender === 'M' ? 'Homme' : 'Femme'}
+                          {patient.gender === 'M' ? t('patients.male') : t('patients.female')}
                         </span>
                       </td>
                       <td className="px-6 py-4 text-sm text-gray-500">
@@ -127,7 +140,7 @@ const PatientsPage: React.FC = () => {
                           <button
                             onClick={() => navigate(`/patients/${patient._id}`)}
                             className="btn-ghost p-1.5 text-xs"
-                            title="Voir la fiche"
+                            title={t('common.edit')}
                           >
                             <Edit2 className="w-3.5 h-3.5" />
                           </button>
@@ -135,7 +148,7 @@ const PatientsPage: React.FC = () => {
                             <button
                               onClick={() => setDeleteId(patient._id)}
                               className="text-red-400 hover:text-red-600 p-1.5 rounded-lg hover:bg-red-50 transition-colors"
-                              title="Supprimer"
+                              title={t('common.delete')}
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -148,11 +161,11 @@ const PatientsPage: React.FC = () => {
               </table>
             </div>
 
-            {/* Pagination */}
+             {/* Pagination */}
             {pagination && pagination.pages > 1 && (
               <div className="px-6 py-4 border-t border-gray-100 flex items-center justify-between">
                 <p className="text-sm text-gray-500">
-                  Page {pagination.page} sur {pagination.pages} ({pagination.total} patients)
+                  {t('patients.page_info', { page: pagination.page, pages: pagination.pages, total: pagination.total })}
                 </p>
                 <div className="flex gap-2">
                   <button
@@ -160,14 +173,14 @@ const PatientsPage: React.FC = () => {
                     disabled={page === 1}
                     className="btn-secondary py-1.5 px-3 text-xs disabled:opacity-40"
                   >
-                    Précédent
+                    {t('patients.prev')}
                   </button>
                   <button
                     onClick={() => setPage((p) => Math.min(pagination.pages, p + 1))}
                     disabled={page === pagination.pages}
                     className="btn-secondary py-1.5 px-3 text-xs disabled:opacity-40"
                   >
-                    Suivant
+                    {t('patients.next')}
                   </button>
                 </div>
               </div>
@@ -183,19 +196,19 @@ const PatientsPage: React.FC = () => {
             <div className="w-14 h-14 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
               <Trash2 className="w-6 h-6 text-red-500" />
             </div>
-            <h3 className="text-lg font-bold text-gray-900 mb-2">Supprimer le patient?</h3>
+            <h3 className="text-lg font-bold text-gray-900 mb-2">{t('patients.delete_title')}</h3>
             <p className="text-gray-500 text-sm mb-5">
-              Cette action est irréversible. Toutes les données du patient seront supprimées.
+              {t('patients.delete_msg')}
             </p>
             <div className="flex gap-3">
-              <button onClick={() => setDeleteId(null)} className="btn-secondary flex-1">Annuler</button>
+              <button onClick={() => setDeleteId(null)} className="btn-secondary flex-1">{t('common.cancel')}</button>
               <button
                 onClick={() => deleteMutation.mutate(deleteId)}
                 disabled={deleteMutation.isPending}
                 className="btn-danger flex-1"
               >
                 {deleteMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
-                Supprimer
+                {t('common.delete')}
               </button>
             </div>
           </div>
