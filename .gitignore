@@ -32,3 +32,4 @@ out/
 *.ntvs*
 *.njsproj
 *.sln
+backend/logs/*.log
