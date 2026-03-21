@@ -1,20 +1,5 @@
-﻿src/controllers/authController.ts(71,21): error TS2352: Conversion of type 'IUser & Required<{ _id: string; }> & { __v: number; }' to type 'Record<string, unknown>' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
-  Index signature for type 'string' is missing in type 'IUser & Required<{ _id: string; }> & { __v: number; }'.
-src/controllers/authController.ts(96,18): error TS2352: Conversion of type 'string' to type 'Document<unknown, {}, IUser, {}, {}> & IUser & Required<{ _id: string; }> & { __v: number; }' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
-  Type 'string' is not comparable to type 'Document<unknown, {}, IUser, {}, {}>'.
-src/controllers/patientController.ts(116,37): error TS2322: Type 'Date' is not assignable to type 'string'.
-src/models/Consultation.ts(4,18): error TS2430: Interface 'IConsultation' incorrectly extends interface 'Document<ObjectId, any, any, Record<string, any>, {}>'.
-  Types of property '_id' are incompatible.
-    Type 'string' is not assignable to type 'ObjectId'.
-src/models/Patient.ts(4,18): error TS2430: Interface 'IPatient' incorrectly extends interface 'Document<ObjectId, any, any, Record<string, any>, {}>'.
-  Types of property '_id' are incompatible.
-    Type 'string' is not assignable to type 'ObjectId'.
-src/models/RefreshToken.ts(4,18): error TS2430: Interface 'IRefreshToken' incorrectly extends interface 'Document<ObjectId, any, any, Record<string, any>, {}>'.
-  Types of property '_id' are incompatible.
-    Type 'string' is not assignable to type 'ObjectId'.
-src/models/RendezVous.ts(12,18): error TS2430: Interface 'IRendezVous' incorrectly extends interface 'Document<ObjectId, any, any, Record<string, any>, {}>'.
-  Types of property '_id' are incompatible.
-    Type 'string' is not assignable to type 'ObjectId'.
-src/models/User.ts(10,18): error TS2430: Interface 'IUser' incorrectly extends interface 'Document<ObjectId, any, any, Record<string, any>, {}>'.
-  Types of property '_id' are incompatible.
-    Type 'string' is not assignable to type 'ObjectId'.
+﻿src/middlewares/roleGuard.ts(26,43): error TS2339: Property 'SENIOR' does not exist on type 'typeof Role'.
+src/middlewares/roleGuard.ts(27,43): error TS2339: Property 'SENIOR' does not exist on type 'typeof Role'.
+src/middlewares/roleGuard.ts(27,56): error TS2339: Property 'JUNIOR' does not exist on type 'typeof Role'.
+src/middlewares/roleGuard.ts(29,44): error TS2339: Property 'SENIOR' does not exist on type 'typeof Role'.
+src/middlewares/roleGuard.ts(29,57): error TS2339: Property 'JUNIOR' does not exist on type 'typeof Role'.

@@ -1,0 +1,24 @@
+import User, { Medecin, Secretaire, Infirmier } from './User';
+import Patient from './Patient';
+import RendezVous from './RendezVous';
+import Consultation from './Consultation';
+import DossierMedical from './DossierMedical';
+import Service from './Service';
+import AuditLog from './AuditLog';
+import RefreshToken from './RefreshToken';
+import Permission from './Permission';
+
+export {
+    User,
+    Medecin,
+    Secretaire,
+    Infirmier,
+    Patient,
+    RendezVous,
+    Consultation,
+    DossierMedical,
+    Service,
+    AuditLog,
+    RefreshToken,
+    Permission,
+};

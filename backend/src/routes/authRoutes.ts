@@ -8,6 +8,7 @@ import {
   updateProfile,
   changePassword,
   getDoctors,
+  signup,
 } from '../controllers/authController';
 import { authenticate } from '../middlewares/authMiddleware';
 
@@ -27,6 +28,7 @@ const refreshLimiter = rateLimit({
   message: { message: 'Trop de requêtes de rafraîchissement.' },
 });
 
+router.post('/signup', signup);
 router.post('/login', loginLimiter, login);
 router.post('/refresh', refreshLimiter, refreshToken);
 router.post('/logout', authenticate, logout);

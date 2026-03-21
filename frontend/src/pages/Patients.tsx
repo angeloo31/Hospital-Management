@@ -45,7 +45,7 @@ const PatientsPage: React.FC = () => {
       {/* Toolbar */}
       <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between">
         <div className="relative w-full sm:w-72">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 dark:text-slate-500" />
           <input
             type="text"
             placeholder={t('patients.search_placeholder')}
@@ -54,15 +54,11 @@ const PatientsPage: React.FC = () => {
             onChange={(e) => { setSearch(e.target.value); setPage(1); }}
           />
         </div>
-        <button onClick={() => navigate('/patients/new')} className="btn-primary flex-shrink-0">
-          <Plus className="w-4 h-4" />
-          {t('patients.new_patient_title')}
-        </button>
       </div>
 
       {/* Table */}
       <div className="card p-0 overflow-hidden">
-        <div className="px-6 py-4 border-b border-gray-100">
+        <div className="px-6 py-4 border-b border-gray-100 dark:border-slate-700">
           <h3 className="section-title">
             {t('patients.title')} {pagination ? `(${pagination.total})` : ''}
           </h3>
@@ -74,14 +70,14 @@ const PatientsPage: React.FC = () => {
           </div>
         ) : patients.length === 0 ? (
           <div className="text-center py-16">
-            <User className="w-12 h-12 text-gray-200 mx-auto mb-3" />
-            <p className="text-gray-400">{t('patients.no_patient_found')}</p>
+            <User className="w-12 h-12 text-gray-200 dark:text-slate-600 mx-auto mb-3" />
+            <p className="text-gray-400 dark:text-slate-500">{t('patients.no_patient_found')}</p>
           </div>
         ) : (
           <>
             <div className="overflow-x-auto">
               <table className="w-full">
-                <thead className="bg-gray-50 border-b border-gray-100">
+                <thead className="bg-gray-50 dark:bg-slate-800/50 border-b border-gray-100 dark:border-slate-700">
                   <tr>
                     {[
                       t('patients.dossier_number'),
@@ -90,17 +86,18 @@ const PatientsPage: React.FC = () => {
                       t('patients.phone'),
                       t('patients.gender'),
                       t('patients.blood_group'),
+                      t('common.created_by', { defaultValue: 'Créateur' }),
                       t('common.actions')
                     ].map((h) => (
-                      <th key={h} className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                      <th key={h} className="px-6 py-3 text-left text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wide">
                         {h}
                       </th>
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-50">
+                <tbody className="divide-y divide-gray-50 dark:divide-slate-700/50">
                   {patients.map((patient) => (
-                    <tr key={patient._id} className="hover:bg-gray-50/60 transition-colors group">
+                    <tr key={patient._id} className="hover:bg-gray-50/60 dark:hover:bg-slate-700/50 transition-colors group">
                       <td className="px-6 py-4">
                         <span className="text-xs font-mono text-teal-700 bg-teal-50 px-2 py-0.5 rounded">
                           {patient.dossierNumber}
@@ -114,7 +111,7 @@ const PatientsPage: React.FC = () => {
                             </span>
                           </div>
                           <div>
-                            <p className="font-semibold text-gray-900 text-sm">
+                            <p className="font-semibold text-gray-900 dark:text-gray-100 text-sm">
                               {patient.firstName} {patient.lastName}
                             </p>
                             {patient.email && (
@@ -123,10 +120,10 @@ const PatientsPage: React.FC = () => {
                           </div>
                         </div>
                       </td>
-                      <td className="px-6 py-4 text-sm text-gray-600">
+                      <td className="px-6 py-4 text-sm text-gray-600 dark:text-gray-300">
                         {differenceInYears(new Date(), new Date(patient.birthDate))} {t('patients.years')}
                       </td>
-                      <td className="px-6 py-4 text-sm text-gray-600">{patient.phone}</td>
+                      <td className="px-6 py-4 text-sm text-gray-600 dark:text-gray-300">{patient.phone}</td>
                       <td className="px-6 py-4">
                         <span className={`badge ${patient.gender === 'M' ? 'bg-blue-100 text-blue-700' : 'bg-pink-100 text-pink-700'}`}>
                           {patient.gender === 'M' ? t('patients.male') : t('patients.female')}
@@ -134,6 +131,14 @@ const PatientsPage: React.FC = () => {
                       </td>
                       <td className="px-6 py-4 text-sm text-gray-500">
                         {patient.bloodGroup || '—'}
+                      </td>
+                      <td className="px-6 py-4 text-xs text-gray-500 dark:text-slate-400 whitespace-nowrap">
+                        {patient.createdBy && typeof patient.createdBy !== 'string' ? (
+                          <span className="flex items-center gap-1.5 bg-gray-100 dark:bg-slate-700/50 px-2 py-1 rounded-md w-max">
+                            <User className="w-3 h-3 text-gray-400 dark:text-slate-500" />
+                            {patient.createdBy.firstName} {patient.createdBy.lastName}
+                          </span>
+                        ) : '—'}
                       </td>
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -161,10 +166,10 @@ const PatientsPage: React.FC = () => {
               </table>
             </div>
 
-             {/* Pagination */}
+            {/* Pagination */}
             {pagination && pagination.pages > 1 && (
-              <div className="px-6 py-4 border-t border-gray-100 flex items-center justify-between">
-                <p className="text-sm text-gray-500">
+              <div className="px-6 py-4 border-t border-gray-100 dark:border-slate-700 flex items-center justify-between">
+                <p className="text-sm text-gray-500 dark:text-gray-400">
                   {t('patients.page_info', { page: pagination.page, pages: pagination.pages, total: pagination.total })}
                 </p>
                 <div className="flex gap-2">
@@ -192,12 +197,12 @@ const PatientsPage: React.FC = () => {
       {/* Delete modal */}
       {deleteId && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 text-center">
-            <div className="w-14 h-14 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Trash2 className="w-6 h-6 text-red-500" />
+          <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-xl max-w-sm w-full p-6 text-center border border-gray-100 dark:border-slate-700">
+            <div className="w-14 h-14 bg-red-100 dark:bg-red-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
+              <Trash2 className="w-6 h-6 text-red-500 dark:text-red-400" />
             </div>
-            <h3 className="text-lg font-bold text-gray-900 mb-2">{t('patients.delete_title')}</h3>
-            <p className="text-gray-500 text-sm mb-5">
+            <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">{t('patients.delete_title')}</h3>
+            <p className="text-gray-500 dark:text-gray-400 text-sm mb-5">
               {t('patients.delete_msg')}
             </p>
             <div className="flex gap-3">

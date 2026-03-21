@@ -103,7 +103,7 @@ const PatientDetailPage: React.FC = () => {
           <div className="flex-1 min-w-0">
             <div className="flex items-start justify-between gap-4 flex-wrap">
               <div>
-                <h2 className="text-2xl font-bold text-gray-900">
+                <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
                   {p.firstName} {p.lastName}
                 </h2>
                 <div className="flex items-center gap-3 mt-1 flex-wrap">
@@ -136,6 +136,11 @@ const PatientDetailPage: React.FC = () => {
               <span className="flex items-center gap-1.5"><Phone className="w-3.5 h-3.5" /> {p.phone}</span>
               {p.email && <span className="flex items-center gap-1.5"><Mail className="w-3.5 h-3.5" /> {p.email}</span>}
               {p.address && <span className="flex items-center gap-1.5"><MapPin className="w-3.5 h-3.5" /> {p.address}</span>}
+              {p.createdBy && typeof p.createdBy !== 'string' && (
+                <span className="flex items-center gap-1.5 bg-gray-50 dark:bg-slate-700/50 text-gray-600 dark:text-gray-300 px-2 py-0.5 rounded-md text-xs font-medium border border-gray-100 dark:border-slate-600">
+                  <User className="w-3 h-3 text-gray-400 dark:text-gray-500" /> {t('common.created_by', { defaultValue: 'Créé par' })}: <b>{p.createdBy.firstName} {p.createdBy.lastName}</b>
+                </span>
+              )}
             </div>
           </div>
         </div>
@@ -184,7 +189,7 @@ const PatientDetailPage: React.FC = () => {
       )}
 
       {/* Tabs */}
-      <div className="flex border-b border-gray-200">
+      <div className="flex border-b border-gray-200 dark:border-slate-700">
         {[
           { key: 'rdv', label: `${t('nav.appointments')} (${rdvData?.length || 0})` },
           ...(!isSecretaire ? [{ key: 'consultations', label: `${t('consultations.title')} (${consultationData?.length || 0})` }] : []),
@@ -192,11 +197,10 @@ const PatientDetailPage: React.FC = () => {
           <button
             key={tab.key}
             onClick={() => setActiveTab(tab.key as 'info' | 'rdv' | 'consultations')}
-            className={`px-5 py-3 text-sm font-medium border-b-2 transition-colors ${
-              activeTab === tab.key
-                ? 'border-primary-500 text-primary-600'
-                : 'border-transparent text-gray-500 hover:text-gray-700'
-            }`}
+            className={`px-5 py-3 text-sm font-medium border-b-2 transition-colors ${activeTab === tab.key
+              ? 'border-primary-500 text-primary-600 dark:text-primary-400'
+              : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'
+              }`}
           >
             {tab.label}
           </button>
@@ -212,12 +216,12 @@ const PatientDetailPage: React.FC = () => {
               <p className="text-gray-400">{t('appointments.no_rdv_found')}</p>
             </div>
           ) : (
-            <div className="divide-y divide-gray-50">
+            <div className="divide-y divide-gray-50 dark:divide-slate-700/50">
               {rdvData.map((rdv) => (
                 <div
                   key={rdv._id}
                   onClick={() => navigate(`/appointments/${rdv._id}`)}
-                  className="px-6 py-4 flex items-center gap-4 hover:bg-gray-50 cursor-pointer transition-colors"
+                  className="px-6 py-4 flex items-center gap-4 hover:bg-gray-50 dark:hover:bg-slate-700/50 cursor-pointer transition-colors"
                 >
                   <div className="text-center min-w-[4rem]">
                     <p className="text-sm font-bold text-primary-600">
@@ -228,7 +232,7 @@ const PatientDetailPage: React.FC = () => {
                     </p>
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-gray-900 text-sm truncate">{rdv.motif}</p>
+                    <p className="font-semibold text-gray-900 dark:text-white text-sm truncate">{rdv.motif}</p>
                   </div>
                   <span className={`badge ${RdvStatusColors[rdv.status]}`}>
                     {RdvStatusLabels[rdv.status]}
@@ -257,17 +261,17 @@ const PatientDetailPage: React.FC = () => {
                 </div>
                 <div className="space-y-3">
                   <div>
-                    <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">{t('consultations.diagnostic')}</p>
-                    <p className="text-gray-800 text-sm">{c.diagnosticPrincipal}</p>
+                    <p className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wide mb-1">{t('consultations.diagnostic')}</p>
+                    <p className="text-gray-800 dark:text-gray-200 text-sm">{c.diagnosticPrincipal}</p>
                   </div>
                   <div>
-                    <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">{t('consultations.conclusion')}</p>
-                    <p className="text-gray-800 text-sm">{c.conclusion}</p>
+                    <p className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wide mb-1">{t('consultations.conclusion')}</p>
+                    <p className="text-gray-800 dark:text-gray-200 text-sm">{c.conclusion}</p>
                   </div>
                   {c.traitementPrescrit && (
                     <div>
-                      <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">{t('consultations.treatment')}</p>
-                      <p className="text-gray-800 text-sm">{c.traitementPrescrit}</p>
+                      <p className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wide mb-1">{t('consultations.treatment')}</p>
+                      <p className="text-gray-800 dark:text-gray-200 text-sm">{c.traitementPrescrit}</p>
                     </div>
                   )}
                 </div>

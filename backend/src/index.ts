@@ -10,10 +10,13 @@ import authRoutes from './routes/authRoutes';
 import patientRoutes from './routes/patientRoutes';
 import rdvRoutes from './routes/rdvRoutes';
 import consultationRoutes from './routes/consultationRoutes';
+import userRoutes from './routes/userRoutes';
+import serviceRoutes from './routes/serviceRoutes';
 import { errorHandler, notFound } from './middlewares/errorHandler';
+import './models'; // Register all models
 
 const app = express();
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 5005;
 
 // Connect to MongoDB
 connectDB();
@@ -55,6 +58,8 @@ app.use('/api/auth', authRoutes);
 app.use('/api/patients', patientRoutes);
 app.use('/api/rdv', rdvRoutes);
 app.use('/api/consultations', consultationRoutes);
+app.use('/api/users', userRoutes);
+app.use('/api/services', serviceRoutes);
 
 // Error handling
 app.use(notFound);

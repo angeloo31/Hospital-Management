@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import { z } from 'zod';
-import User from '../models/User';
+import User, { Role, Grade } from '../models/User';
 import { hashPassword, comparePassword } from '../utils/password';
 import {
   generateAccessToken,
@@ -21,6 +21,22 @@ const loginSchema = z.object({
 const changePasswordSchema = z.object({
   currentPassword: z.string().min(6),
   newPassword: z.string().min(8, 'Le nouveau mot de passe doit contenir au moins 8 caractères'),
+});
+
+const signupSchema = z.object({
+  email: z.string().email('Email invalide'),
+  password: z.string().min(6, 'Le mot de passe doit contenir au moins 6 caractères'),
+  firstName: z.string().min(2, 'Prénom trop court'),
+  lastName: z.string().min(2, 'Nom trop court'),
+  role: z.nativeEnum(Role),
+  phone: z.string().optional(),
+  // Role specific fields
+  grade: z.nativeEnum(Grade).optional(),
+  specialite: z.string().optional(),
+  numeroOrdre: z.string().optional(),
+  service: z.string().optional(),
+  codePoste: z.string().optional(),
+  matricule: z.string().optional(),
 });
 
 const updateProfileSchema = z.object({
@@ -49,17 +65,20 @@ export const login = async (req: Request, res: Response): Promise<void> => {
 
     const user = await User.findOne({ email }).select('+password');
     if (!user) {
+      logger.warn(`Login failed: User not found for ${email}`);
       res.status(401).json({ message: 'Email ou mot de passe incorrect' });
       return;
     }
 
     if (!user.isActive) {
+      logger.warn(`Login failed: User ${email} is inactive`);
       res.status(403).json({ message: 'Compte désactivé. Contactez l\'administrateur.' });
       return;
     }
 
     const isMatch = await comparePassword(password, user.password);
     if (!isMatch) {
+      logger.warn(`Login failed: Password mismatch for ${email}`);
       res.status(401).json({ message: 'Email ou mot de passe incorrect' });
       return;
     }
@@ -187,7 +206,7 @@ export const changePassword = async (req: AuthRequest, res: Response): Promise<v
 export const getDoctors = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const doctors = await User.find({
-      role: { $in: ['SENIOR', 'JUNIOR'] },
+      role: Role.MEDECIN,
       isActive: true,
     }).select('-password');
     res.json({ doctors });
@@ -205,7 +224,7 @@ export const updateProfile = async (req: AuthRequest, res: Response): Promise<vo
     }
 
     const { firstName, lastName, phone } = result.data;
-    
+
     // Only update provided fields
     const updateData: Record<string, string> = {};
     if (firstName) updateData.firstName = firstName;
@@ -230,3 +249,83 @@ export const updateProfile = async (req: AuthRequest, res: Response): Promise<vo
   }
 };
 
+export const signup = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const result = signupSchema.safeParse(req.body);
+    if (!result.success) {
+      res.status(400).json({ message: result.error.errors[0].message, errors: result.error.errors });
+      return;
+    }
+
+    const { email, password, role, ...details } = result.data;
+
+    // Check if user already exists
+    const existing = await User.findOne({ email });
+    if (existing) {
+      res.status(409).json({ message: 'Un utilisateur avec cet email existe déjà' });
+      return;
+    }
+
+    const hashedPassword = await hashPassword(password);
+
+    let newUser;
+    const commonData = {
+      email,
+      password: hashedPassword,
+      firstName: details.firstName,
+      lastName: details.lastName,
+      role,
+      phone: details.phone,
+      isActive: false, // Must be validated by Admin
+    };
+
+    if (role === Role.MEDECIN) {
+      if (!details.grade || !details.specialite || !details.numeroOrdre) {
+        res.status(400).json({ message: 'Informations médicales manquantes' });
+        return;
+      }
+      newUser = await require('../models/User').Medecin.create({
+        ...commonData,
+        grade: details.grade,
+        specialite: details.specialite,
+        numeroOrdre: details.numeroOrdre,
+        service: details.service,
+      });
+    } else if (role === Role.SECRETAIRE) {
+      if (!details.codePoste) {
+        res.status(400).json({ message: 'Code poste manquant' });
+        return;
+      }
+      newUser = await require('../models/User').Secretaire.create({
+        ...commonData,
+        codePoste: details.codePoste,
+        service: details.service,
+      });
+    } else if (role === Role.INFIRMIER) {
+      if (!details.matricule) {
+        res.status(400).json({ message: 'Matricule manquant' });
+        return;
+      }
+      newUser = await require('../models/User').Infirmier.create({
+        ...commonData,
+        matricule: details.matricule,
+      });
+    } else {
+      newUser = await User.create(commonData);
+    }
+
+    res.status(201).json({
+      message: 'Inscription réussie. Votre compte est en attente de validation par l\'administrateur.',
+      user: {
+        id: newUser._id as string,
+        email: newUser.email,
+        role: newUser.role,
+      },
+    });
+
+    logger.info(`New user registration: ${email} as ${role}`);
+  } catch (error) {
+    logger.error('Signup error:', error);
+    res.status(500).json({ message: 'Erreur lors de l\'inscription' });
+  }
+};

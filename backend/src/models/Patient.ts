@@ -12,6 +12,7 @@ export interface IPatient extends Document<string> {
   address?: string;
   gender: 'M' | 'F';
   bloodGroup?: string;
+  numSecu?: string;
   notes?: string;
   createdBy: string;
   createdAt: Date;
@@ -35,12 +36,12 @@ const PatientSchema = new Schema<IPatient>(
     address: { type: String, trim: true },
     gender: { type: String, enum: ['M', 'F'], required: true },
     bloodGroup: { type: String, trim: true },
+    numSecu: { type: String, unique: true, sparse: true, trim: true }, // Sparse because it might be added later
     notes: { type: String },
     createdBy: { type: String, ref: 'User', required: true },
   },
   {
     timestamps: true,
-    _id: false,
   }
 );
 
@@ -49,10 +50,10 @@ PatientSchema.pre('validate', async function (next) {
   if (!this.dossierNumber) {
     const lastPatient = await mongoose.model('Patient').findOne({}, {}, { sort: { 'createdAt': -1 } });
     const lastNumber = lastPatient ? parseInt((lastPatient.dossierNumber as string).split('-')[1]) : 0;
-    
+
     // Check if the current list of unsaved docs has our number
     const count = await mongoose.model('Patient').countDocuments();
-    
+
     // Generate a timestamp based random number as fallback for bulk imports
     this.dossierNumber = `DOS-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
   }

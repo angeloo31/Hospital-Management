@@ -37,9 +37,16 @@ export default {
           bg: '#f0f7ff',
           card: '#ffffff',
           border: '#e2edf9',
-          sidebar: '#0f2d57',
+          sidebar: '#0f1f3d',
+          sidebarDark: '#090f1e',
           sidebarText: '#94b3d6',
           sidebarActive: '#1a3f6f',
+        },
+        dark: {
+          bg: '#0d1117',
+          surface: '#111827',
+          card: '#1a2235',
+          border: '#1e2d45',
         },
       },
       fontFamily: {

@@ -23,7 +23,7 @@ interface PasswordForm {
 const ProfilePage: React.FC = () => {
   const { user, updateUser } = useAuth();
   const { t } = useTranslation();
-  
+
   // Profile State
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const [profileSuccess, setProfileSuccess] = useState(false);
@@ -89,17 +89,17 @@ const ProfilePage: React.FC = () => {
             </span>
           </div>
           <div>
-            <h2 className="text-2xl font-bold text-gray-900">
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
               {user.role !== 'SECRETAIRE' ? 'Dr.' : ''} {user.firstName} {user.lastName}
             </h2>
             <span className={`badge ${RoleColors[user.role as keyof typeof RoleColors]} mt-1`}>
               {t(`roles.${user.role.toLowerCase()}`)}
             </span>
-            <p className="text-sm text-gray-500 mt-2 flex items-center gap-1.5">
+            <p className="text-sm text-gray-500 dark:text-slate-400 mt-2 flex items-center gap-1.5">
               <span>✉</span> {user.email}
             </p>
             {user.phone && (
-              <p className="text-sm text-gray-500 flex items-center gap-1.5">
+              <p className="text-sm text-gray-500 dark:text-slate-400 flex items-center gap-1.5">
                 <span>📞</span> {user.phone}
               </p>
             )}
@@ -119,7 +119,7 @@ const ProfilePage: React.FC = () => {
           {!isEditingProfile && (
             <button onClick={() => {
               resetProfile({ firstName: user.firstName, lastName: user.lastName, phone: user.phone || '' });
-              setIsEditingProfile(true); 
+              setIsEditingProfile(true);
             }} className="btn-ghost text-primary-600 hover:bg-primary-50">
               <Edit2 className="w-4 h-4 mr-2" />
               {t('common.edit')}
@@ -160,7 +160,7 @@ const ProfilePage: React.FC = () => {
                 {profileErrors.lastName && <p className="text-red-500 text-xs mt-1">{profileErrors.lastName.message}</p>}
               </div>
             </div>
-            
+
             <div>
               <label className="label">{t('patients.phone')}</label>
               <input
@@ -169,7 +169,7 @@ const ProfilePage: React.FC = () => {
                 {...registerProfile('phone')}
               />
             </div>
-            
+
             <div className="grid grid-cols-2 gap-4 mt-4 opacity-60 pointer-events-none">
               <div>
                 <label className="label">Email</label>
@@ -203,8 +203,8 @@ const ProfilePage: React.FC = () => {
               { label: t('profile.status_label'), value: user.isActive ? t('profile.active') : t('profile.inactive') },
             ].map((field) => (
               <div key={field.label}>
-                <p className="text-xs font-medium text-gray-400 uppercase tracking-wide mb-1">{field.label}</p>
-                <p className="text-gray-800 font-medium">{field.value}</p>
+                <p className="text-xs font-medium text-gray-400 dark:text-slate-500 uppercase tracking-wide mb-1">{field.label}</p>
+                <p className="text-gray-800 dark:text-slate-200 font-medium">{field.value}</p>
               </div>
             ))}
           </div>
@@ -307,7 +307,7 @@ const ProfilePage: React.FC = () => {
         )}
 
         {!showPwForm && (
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-gray-500 dark:text-slate-400">
             {t('profile.security_desc')}
           </p>
         )}

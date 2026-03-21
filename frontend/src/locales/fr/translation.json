@@ -4,11 +4,13 @@
     "calendar": "Calendrier",
     "appointments": "Rendez-vous",
     "patients": "Patients",
+    "users": "Gestion des utilisateurs",
     "profile": "Mon Profil",
     "logout": "Déconnexion",
     "new_consultation": "Nouvelle Consultation",
     "patient_file": "Fiche Patient",
-    "rdv_detail": "Détail du rendez-vous"
+    "rdv_detail": "Détail du rendez-vous",
+    "consultations": "Consultations"
   },
   "header": {
     "new_rdv": "Nouveau RDV",
@@ -20,9 +22,12 @@
     "greeting_evening": "Bonsoir"
   },
   "roles": {
+    "admin": "Administrateur",
+    "medecin": "Médecin",
     "senior": "Médecin Senior",
     "junior": "Médecin Junior",
-    "secretaire": "Secrétaire"
+    "secretaire": "Secrétaire",
+    "infirmier": "Infirmier"
   },
   "common": {
     "cancel": "Annuler",
@@ -51,7 +56,23 @@
     "doctor": "Médecin",
     "optional": "optionnel",
     "select": "Sélectionner...",
-    "invalid_email": "Email invalide"
+    "invalid_email": "Email invalide",
+    "service": "Service",
+    "back_to_patients": "Retour aux patients",
+    "back_to_dashboard": "Retour au Tableau de bord",
+    "retry": "Réessayer",
+    "error_occurred": "Une erreur est survenue",
+    "first_name": "Prénom",
+    "last_name": "Nom",
+    "email": "Email",
+    "password": "Mot de passe",
+    "grade": "Grade",
+    "specialite": "Spécialité",
+    "order_number": "Numéro d'ordre",
+    "code_poste": "Code Poste",
+    "matricule": "Matricule",
+    "period": "Période",
+    "created_by": "Créé par"
   },
   "dashboard": {
     "system_operational": "Système opérationnel",
@@ -68,8 +89,46 @@
     "view_calendar": "Voir le calendrier",
     "total_day": "Total du jour",
     "at_moment": "En ce moment",
-    "finished_consults": "Consultations finies",
-    "in_system": "Dans le système"
+    "finished_consults": "Consultations terminées",
+    "in_system": "Enregistrés dans le système",
+    "pending_requests": "Demandes en attente",
+    "click_to_validate": "Cliquez pour valider",
+    "total_rdv": "rendez-vous au total"
+  },
+  "user_management": {
+    "title": "Gestion des Utilisateurs",
+    "description": "Validez les nouveaux comptes et gérez les permissions du personnel.",
+    "pending_validation": "En attente de validation",
+    "total_staff": "Personnel Total",
+    "error_loading_users": "Erreur lors du chargement des utilisateurs",
+    "check_connection": "Vérifiez votre connexion au serveur.",
+    "search_placeholder": "Rechercher un utilisateur...",
+    "all_roles": "Tous les rôles",
+    "no_users_found": "Aucun utilisateur trouvé.",
+    "change_role": "Changer le rôle",
+    "table": {
+      "user": "Utilisateur",
+      "role_grade": "Rôle & Grade",
+      "status": "Statut",
+      "registration_date": "Date Inscription",
+      "actions": "Actions"
+    },
+    "status": {
+      "approved": "Validé",
+      "pending": "En attente"
+    },
+    "action": {
+      "approve": "Approuver",
+      "revoke_access": "Révoquer l'accès"
+    },
+    "messages": {
+      "approved_success": "Utilisateur approuvé avec succès",
+      "approved_error": "Erreur lors de l'approbation",
+      "terminated_success": "Compte désactivé",
+      "terminated_error": "Erreur lors de la désactivation",
+      "role_updated_success": "Rôle mis à jour",
+      "role_updated_error": "Erreur lors du changement de rôle"
+    }
   },
   "appointments": {
     "title": "Rendez-vous",
@@ -78,6 +137,10 @@
     "cancel_rdv_title": "Annuler le rendez-vous",
     "cancel_rdv_msg": "Veuillez indiquer la raison de l'annulation.",
     "cancel_reason_placeholder": "Raison de l'annulation...",
+    "actions": "Actions",
+    "period": "Période",
+    "access_denied": "Accès Refusé",
+    "back_to_dashboard": "Tableau de Bord",
     "confirm_cancel": "Confirmer l'annulation",
     "date_from": "Date de début",
     "date_to": "Date de fin",
@@ -85,6 +148,7 @@
     "edit_rdv_title": "Modifier le rendez-vous",
     "select_patient": "Sélectionner un patient...",
     "select_doctor": "Sélectionner un médecin...",
+    "select_service": "Sélectionner un service...",
     "date_time": "Date et heure",
     "motif_placeholder": "Ex: Consultation de routine, Suivi...",
     "notes_placeholder": "Informations complémentaires...",
@@ -120,7 +184,8 @@
     "not_filled": "Non renseigné"
   },
   "consultations": {
-    "title": "Consultations",
+    "title": "Consultations Médicales",
+    "subtitle": "Liste des consultations enregistrées ({{count}})",
     "new_title": "Nouvelle consultation",
     "select_rdv": "Sélectionner un rendez-vous...",
     "diagnostic": "Diagnostic principal",
@@ -128,12 +193,15 @@
     "conclusion": "Conclusion",
     "treatment": "Traitement prescrit (optionnel)",
     "recommendations": "Recommandations (optionnel)",
-    "doctors_only": "Accès réservé aux médecins.",
+    "doctors_only": "Seul le personnel médical est autorisé à accéder à cette section.",
+    "no_consultations_found": "Aucune consultation trouvée",
+    "clear_filters": "Essayez de modifier vos filtres ou effectuez une nouvelle consultation",
     "exam_placeholder": "Résultats de l'examen clinique...",
     "conclusion_placeholder": "Conclusion médicale...",
     "treatment_placeholder": "Médicaments, posologie...",
     "rec_placeholder": "Conseils post-consultation...",
-    "save_consult": "Enregistrer la consultation"
+    "save_consult": "Enregistrer la consultation",
+    "no_rdv_this_day": "Aucun rendez-vous ce jour"
   },
   "login": {
     "title": "Connexion",
@@ -145,7 +213,9 @@
     "invalid_credentials": "Erreur de connexion. Vérifiez vos identifiants.",
     "demo_accounts": "Comptes de démonstration",
     "password_tip": "Mot de passe",
-    "system_desc": "Système de gestion des rendez-vous"
+    "system_desc": "Système de gestion des rendez-vous",
+    "no_account": "Nouveau personnel ?",
+    "create_account": "Demander un accès"
   },
   "profile": {
     "title": "Informations du compte",
@@ -168,5 +238,11 @@
     "update_error": "Erreur lors de la mise à jour",
     "pw_update_error": "Erreur lors du changement de mot de passe",
     "security_desc": "Modifiez votre mot de passe pour sécuriser votre compte."
+  },
+  "calendar": {
+    "month": "Mois",
+    "week": "Semaine",
+    "others": "autres",
+    "no_rdv_this_day": "Aucun rendez-vous ce jour"
   }
 }

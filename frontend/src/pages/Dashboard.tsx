@@ -10,8 +10,9 @@ import {
   ChevronRight,
   Activity,
 } from 'lucide-react';
-import { rdvApi } from '../services/api';
+import { rdvApi, userApi } from '../services/api';
 import { useAuth } from '../hooks/useAuth';
+import { usePermissions } from '../hooks/usePermissions';
 import { RendezVous, RdvStatusLabels, RdvStatusColors, Patient, User } from '../types';
 import { format } from 'date-fns';
 import { fr, enUS, arSA } from 'date-fns/locale';
@@ -31,15 +32,16 @@ const StatCard: React.FC<{
       {icon}
     </div>
     <div>
-      <p className="text-gray-500 text-sm">{title}</p>
-      <p className="text-2xl font-bold text-gray-900">{value}</p>
-      {subtitle && <p className="text-xs text-gray-400 mt-0.5">{subtitle}</p>}
+      <p className="text-gray-500 dark:text-gray-400 text-sm">{title}</p>
+      <p className="text-2xl font-bold text-gray-900 dark:text-white">{value}</p>
+      {subtitle && <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">{subtitle}</p>}
     </div>
   </div>
 );
 
 const Dashboard: React.FC = () => {
   const { user } = useAuth();
+  const { isAdmin } = usePermissions();
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
   const currentLocale = dateLocales[i18n.language] || fr;
@@ -56,6 +58,13 @@ const Dashboard: React.FC = () => {
     refetchInterval: 30000,
   });
 
+  const { data: pendingUsersData } = useQuery({
+    queryKey: ['pending-users'],
+    queryFn: () => userApi.getPending().then((r) => r.data.users),
+    enabled: !!isAdmin,
+    refetchInterval: 60000,
+  });
+
   const stats = statsData || {
     todayTotal: 0,
     todayInProgress: 0,
@@ -65,6 +74,7 @@ const Dashboard: React.FC = () => {
   };
 
   const todayRdvs: RendezVous[] = todayData || [];
+  const pendingCount = pendingUsersData?.length || 0;
 
   const getGreeting = () => {
     const h = new Date().getHours();
@@ -124,6 +134,21 @@ const Dashboard: React.FC = () => {
           color="bg-purple-100"
           subtitle={t('dashboard.in_system')}
         />
+        {isAdmin && pendingCount > 0 && (
+          <div
+            onClick={() => navigate('/admin/users')}
+            className="stat-card cursor-pointer border-2 border-amber-200 hover:border-amber-400 bg-amber-50 group transition-all"
+          >
+            <div className="w-12 h-12 bg-amber-100 rounded-xl flex items-center justify-center flex-shrink-0 group-hover:bg-amber-200 transition-colors">
+              <Users className="w-6 h-6 text-amber-600" />
+            </div>
+            <div>
+              <p className="text-amber-700 text-sm font-medium">{t('dashboard.pending_requests', { defaultValue: 'Demandes en attente' })}</p>
+              <p className="text-2xl font-bold text-amber-900">{pendingCount}</p>
+              <p className="text-xs text-amber-600 mt-0.5">{t('dashboard.click_to_validate', { defaultValue: 'Cliquez pour valider' })}</p>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Today's RDV list */}
@@ -145,16 +170,10 @@ const Dashboard: React.FC = () => {
 
         {todayRdvs.length === 0 ? (
           <div className="text-center py-10">
-            <div className="w-14 h-14 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-3">
-              <Calendar className="w-6 h-6 text-gray-400" />
+            <div className="w-14 h-14 bg-gray-100 dark:bg-slate-700/50 rounded-full flex items-center justify-center mx-auto mb-3">
+              <Calendar className="w-6 h-6 text-gray-400 dark:text-gray-500" />
             </div>
-            <p className="text-gray-500 font-medium">{t('dashboard.no_rdv_today')}</p>
-            <button
-              onClick={() => navigate('/appointments/new')}
-              className="btn-primary mt-4"
-            >
-              {t('dashboard.create_rdv')}
-            </button>
+            <p className="text-gray-500 dark:text-gray-400 font-medium">{t('dashboard.no_rdv_today')}</p>
           </div>
         ) : (
           <div className="space-y-3">
@@ -165,7 +184,7 @@ const Dashboard: React.FC = () => {
                 <div
                   key={rdv._id}
                   onClick={() => navigate(`/appointments/${rdv._id}`)}
-                  className="flex items-center gap-4 p-4 rounded-xl border border-gray-100 hover:border-primary-200 hover:bg-primary-50/50 cursor-pointer transition-all group"
+                  className="flex items-center gap-4 p-4 rounded-xl border border-gray-100 dark:border-slate-700 hover:border-primary-200 dark:hover:border-primary-400 hover:bg-primary-50/50 dark:hover:bg-slate-700/50 cursor-pointer transition-all group"
                 >
                   <div className="text-center min-w-[3.5rem]">
                     <p className="text-lg font-bold text-primary-600">
@@ -175,12 +194,12 @@ const Dashboard: React.FC = () => {
                   </div>
 
                   <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-gray-900 truncate">
+                    <p className="font-semibold text-gray-900 dark:text-white truncate">
                       {patient?.firstName} {patient?.lastName}
                     </p>
-                    <p className="text-sm text-gray-500 truncate">{rdv.motif}</p>
+                    <p className="text-sm text-gray-500 dark:text-gray-400 truncate">{rdv.motif}</p>
                     {medecin && (
-                      <p className="text-xs text-gray-400 mt-0.5">
+                      <p className="text-xs text-gray-400 dark:text-slate-500 mt-0.5">
                         Dr. {medecin.firstName} {medecin.lastName}
                       </p>
                     )}
@@ -190,7 +209,7 @@ const Dashboard: React.FC = () => {
                     {RdvStatusLabels[rdv.status]}
                   </span>
 
-                  <ChevronRight className="w-4 h-4 text-gray-300 group-hover:text-primary-400 transition-colors" />
+                  <ChevronRight className="w-4 h-4 text-gray-300 dark:text-slate-500 group-hover:text-primary-400 transition-colors" />
                 </div>
               );
             })}

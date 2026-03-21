@@ -4,11 +4,13 @@
     "calendar": "Calendar",
     "appointments": "Appointments",
     "patients": "Patients",
+    "users": "User Management",
     "profile": "My Profile",
     "logout": "Logout",
     "new_consultation": "New Consultation",
     "patient_file": "Patient File",
-    "rdv_detail": "Appointment Detail"
+    "rdv_detail": "Appointment Detail",
+    "consultations": "Consultations"
   },
   "header": {
     "new_rdv": "New Appt",
@@ -20,9 +22,12 @@
     "greeting_evening": "Good evening"
   },
   "roles": {
+    "admin": "Administrator",
+    "medecin": "Doctor",
     "senior": "Senior Doctor",
     "junior": "Junior Doctor",
-    "secretaire": "Secretary"
+    "secretaire": "Secretary",
+    "infirmier": "Nurse"
   },
   "common": {
     "cancel": "Cancel",
@@ -51,7 +56,23 @@
     "doctor": "Doctor",
     "optional": "optional",
     "select": "Select...",
-    "invalid_email": "Invalid email"
+    "invalid_email": "Invalid email",
+    "service": "Service",
+    "back_to_patients": "Back to patients",
+    "back_to_dashboard": "Back to Dashboard",
+    "retry": "Retry",
+    "error_occurred": "An error occurred",
+    "first_name": "First Name",
+    "last_name": "Last Name",
+    "email": "Email",
+    "password": "Password",
+    "grade": "Grade",
+    "specialite": "Specialty",
+    "order_number": "Order Number",
+    "code_poste": "Postal Code",
+    "matricule": "Registration Number",
+    "period": "Period",
+    "created_by": "Created by"
   },
   "dashboard": {
     "system_operational": "System operational",
@@ -69,7 +90,45 @@
     "total_day": "Total for the day",
     "at_moment": "Currently",
     "finished_consults": "Consultations finished",
-    "in_system": "In the system"
+    "in_system": "In the system",
+    "pending_requests": "Pending requests",
+    "click_to_validate": "Click to validate",
+    "total_rdv": "appointments in total"
+  },
+  "user_management": {
+    "title": "User Management",
+    "description": "Validate new accounts and manage staff permissions.",
+    "pending_validation": "Pending Validation",
+    "total_staff": "Total Staff",
+    "error_loading_users": "Error loading users",
+    "check_connection": "Check your server connection.",
+    "search_placeholder": "Search for a user...",
+    "all_roles": "All Roles",
+    "no_users_found": "No users found.",
+    "change_role": "Change Role",
+    "table": {
+      "user": "User",
+      "role_grade": "Role & Grade",
+      "status": "Status",
+      "registration_date": "Registration Date",
+      "actions": "Actions"
+    },
+    "status": {
+      "approved": "Approved",
+      "pending": "Pending"
+    },
+    "action": {
+      "approve": "Approve",
+      "revoke_access": "Revoke Access"
+    },
+    "messages": {
+      "approved_success": "User approved successfully",
+      "approved_error": "Error during approval",
+      "terminated_success": "Account deactivated",
+      "terminated_error": "Error during deactivation",
+      "role_updated_success": "Role updated",
+      "role_updated_error": "Error changing role"
+    }
   },
   "appointments": {
     "title": "Appointments",
@@ -85,7 +144,8 @@
     "edit_rdv_title": "Edit Appointment",
     "select_patient": "Select a patient...",
     "select_doctor": "Select a doctor...",
-    "date_time": "Date & Time",
+    "select_service": "Select a service...",
+    "date_time": "Date and Time",
     "motif_placeholder": "Ex: Routine checkup, Follow-up...",
     "notes_placeholder": "Additional information...",
     "planifie": "Planned",
@@ -120,15 +180,18 @@
     "not_filled": "Not filled"
   },
   "consultations": {
-    "title": "Consultations",
+    "title": "Medical Consultations",
+    "subtitle": "List of recorded consultations ({{count}})",
     "new_title": "New Consultation",
     "select_rdv": "Select an appointment...",
-    "diagnostic": "Primary Diagnostic",
+    "diagnostic": "Principal Diagnostic",
     "clinical_exam": "Clinical Exam",
     "conclusion": "Medical Conclusion",
     "treatment": "Prescribed Treatment (optional)",
     "recommendations": "Recommendations (optional)",
-    "doctors_only": "Access restricted to doctors.",
+    "doctors_only": "Only medical staff are authorized to access this section.",
+    "no_consultations_found": "No consultations found",
+    "clear_filters": "Try modifying your filters or start a new consultation",
     "exam_placeholder": "Clinical exam results...",
     "conclusion_placeholder": "Medical conclusion...",
     "treatment_placeholder": "Medications, dosage...",
@@ -145,7 +208,9 @@
     "invalid_credentials": "Login error. Check your credentials.",
     "demo_accounts": "Demo Accounts",
     "password_tip": "Password",
-    "system_desc": "Appointment Management System"
+    "system_desc": "Appointment Management System",
+    "no_account": "New staff?",
+    "create_account": "Request access"
   },
   "profile": {
     "title": "Account Information",
@@ -168,5 +233,11 @@
     "update_error": "Error updating profile",
     "pw_update_error": "Error changing password",
     "security_desc": "Change your password to secure your account."
+  },
+  "calendar": {
+    "month": "Month",
+    "week": "Week",
+    "others": "others",
+    "no_rdv_this_day": "No appointments this day"
   }
 }

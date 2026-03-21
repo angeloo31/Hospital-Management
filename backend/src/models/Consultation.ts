@@ -6,12 +6,18 @@ export interface IConsultation extends Document<string> {
   rendezvous: string;
   patient: string;
   medecin: string;
+  dossierMedical: string; // Ref to DossierMedical
+  dateConsultation: Date;
   diagnosticPrincipal: string;
   examenClinique: string;
   conclusion: string;
   traitementPrescrit?: string;
   recommendations?: string;
   notes?: string;
+  isValidatedBySenior: boolean;
+  validatorId?: string; // ID of the Senior who validated
+  digitalSignature?: string; // Security hash/signature
+  createdBy: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -27,16 +33,21 @@ const ConsultationSchema = new Schema<IConsultation>(
     },
     patient: { type: String, ref: 'Patient', required: true },
     medecin: { type: String, ref: 'User', required: true },
+    dossierMedical: { type: String, ref: 'DossierMedical', required: true },
+    dateConsultation: { type: Date, default: Date.now },
     diagnosticPrincipal: { type: String, required: true, trim: true },
     examenClinique: { type: String, required: true },
     conclusion: { type: String, required: true },
     traitementPrescrit: { type: String },
     recommendations: { type: String },
     notes: { type: String },
+    isValidatedBySenior: { type: Boolean, default: false },
+    validatorId: { type: String, ref: 'User' },
+    digitalSignature: { type: String },
+    createdBy: { type: String, ref: 'User', required: true },
   },
   {
     timestamps: true,
-    _id: false,
   }
 );
 

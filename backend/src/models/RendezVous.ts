@@ -7,12 +7,14 @@ export enum RdvStatus {
   EN_COURS = 'EN_COURS',
   TERMINE = 'TERMINE',
   ANNULE = 'ANNULE',
+  ABSENT = 'ABSENT',
 }
 
 export interface IRendezVous extends Document<string> {
   _id: string;
   patient: string;
   medecin: string;
+  service: string; // Ref to Service
   dateTime: Date;
   duration: number; // in minutes
   status: RdvStatus;
@@ -29,6 +31,7 @@ const RendezVousSchema = new Schema<IRendezVous>(
     _id: { type: String, default: () => uuidv4() },
     patient: { type: String, ref: 'Patient', required: true },
     medecin: { type: String, ref: 'User', required: true },
+    service: { type: String, ref: 'Service', required: true },
     dateTime: { type: Date, required: true },
     duration: { type: Number, default: 30 },
     status: {
@@ -43,7 +46,6 @@ const RendezVousSchema = new Schema<IRendezVous>(
   },
   {
     timestamps: true,
-    _id: false,
   }
 );
 

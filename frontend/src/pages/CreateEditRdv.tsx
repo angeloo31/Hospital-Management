@@ -3,8 +3,8 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { ChevronLeft, Save, Loader2, AlertCircle } from 'lucide-react';
-import { rdvApi, patientApi, authApi, consultationApi } from '../services/api';
-import { RendezVous, Patient, User, CreateRdvDto, CreateConsultationDto } from '../types';
+import { rdvApi, patientApi, authApi, consultationApi, serviceApi } from '../services/api';
+import { RendezVous, Patient, User, CreateRdvDto, CreateConsultationDto, Service } from '../types';
 import { useAuth } from '../hooks/useAuth';
 import { usePermissions } from '../hooks/usePermissions';
 import { AxiosError } from 'axios';
@@ -39,6 +39,11 @@ export const CreateEditRdvPage: React.FC = () => {
     queryFn: () => authApi.getDoctors().then((r) => r.data.doctors as User[]),
   });
 
+  const { data: servicesData } = useQuery({
+    queryKey: ['services'],
+    queryFn: () => serviceApi.getAll().then((r) => r.data.services as Service[]),
+  });
+
   const mutation = useMutation({
     mutationFn: (data: CreateRdvDto) =>
       isEdit
@@ -58,6 +63,7 @@ export const CreateEditRdvPage: React.FC = () => {
     defaultValues: existingRdv ? {
       patient: typeof existingRdv.patient === 'string' ? existingRdv.patient : (existingRdv.patient as Patient)._id,
       medecin: typeof existingRdv.medecin === 'string' ? existingRdv.medecin : (existingRdv.medecin as User)._id,
+      service: typeof existingRdv.service === 'string' ? existingRdv.service : (existingRdv.service as Service)._id,
       dateTime: existingRdv.dateTime?.slice(0, 16),
       duration: existingRdv.duration,
       motif: existingRdv.motif,
@@ -134,7 +140,7 @@ export const CreateEditRdvPage: React.FC = () => {
                 <option value="">{t('appointments.select_doctor')}</option>
                 {doctorsData?.map((d) => (
                   <option key={d._id} value={d._id}>
-                    Dr. {d.firstName} {d.lastName} — {d.role === 'SENIOR' ? t('roles.senior') : t('roles.junior')}
+                    Dr. {d.firstName} {d.lastName} — {d.grade === 'SENIOR' ? t('roles.senior') : t('roles.junior')}
                   </option>
                 ))}
               </select>
@@ -146,6 +152,23 @@ export const CreateEditRdvPage: React.FC = () => {
               />
             )}
             {errors.medecin && <p className="text-red-500 text-xs mt-1">{errors.medecin.message}</p>}
+          </div>
+
+          {/* Service */}
+          <div>
+            <label className="label">{t('common.service')} *</label>
+            <select
+              className={`input-field ${errors.service ? 'input-error' : ''}`}
+              {...register('service', { required: t('appointments.select_service') })}
+            >
+              <option value="">{t('appointments.select_service')}</option>
+              {servicesData?.map((s) => (
+                <option key={s._id} value={s._id}>
+                  {s.nomService}
+                </option>
+              ))}
+            </select>
+            {errors.service && <p className="text-red-500 text-xs mt-1">{errors.service.message}</p>}
           </div>
 
           {/* Date Time + Duration */}

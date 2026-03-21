@@ -2,12 +2,13 @@ import { Response } from 'express';
 import { z } from 'zod';
 import RendezVous, { RdvStatus } from '../models/RendezVous';
 import { AuthRequest } from '../middlewares/authMiddleware';
-import { Role } from '../models/User';
+import { Role, Grade } from '../models/User';
 import logger from '../config/logger';
 
 const createRdvSchema = z.object({
   patient: z.string().min(1, 'Patient requis'),
   medecin: z.string().min(1, 'Médecin requis'),
+  service: z.string().min(1, 'Service requis'),
   dateTime: z.string().refine((d) => !isNaN(Date.parse(d)), 'Date/heure invalide'),
   duration: z.number().min(15).max(240).default(30),
   motif: z.string().min(3, 'Motif requis'),
@@ -27,6 +28,7 @@ export const getAllRdv = async (req: AuthRequest, res: Response): Promise<void> 
       status,
       medecin,
       patient,
+      service,
       dateFrom,
       dateTo,
       search,
@@ -38,8 +40,8 @@ export const getAllRdv = async (req: AuthRequest, res: Response): Promise<void> 
 
     const filter: Record<string, unknown> = {};
 
-    // JUNIOR only sees their own RDV
-    if (req.user?.role === Role.JUNIOR) {
+    // MEDECIN (JUNIOR) only sees their own RDV
+    if (req.user?.role === Role.MEDECIN && (req.user as any).grade === Grade.JUNIOR) {
       filter.medecin = req.user._id;
     } else if (medecin) {
       filter.medecin = medecin;
@@ -47,6 +49,7 @@ export const getAllRdv = async (req: AuthRequest, res: Response): Promise<void> 
 
     if (status) filter.status = status;
     if (patient) filter.patient = patient;
+    if (service) filter.service = service;
     if (dateFrom || dateTo) {
       filter.dateTime = {};
       if (dateFrom) (filter.dateTime as Record<string, unknown>).$gte = new Date(dateFrom);
@@ -57,6 +60,7 @@ export const getAllRdv = async (req: AuthRequest, res: Response): Promise<void> 
       RendezVous.find(filter)
         .populate('patient', 'firstName lastName dossierNumber phone')
         .populate('medecin', 'firstName lastName role')
+        .populate('service', 'nomService')
         .populate('createdBy', 'firstName lastName')
         .sort({ dateTime: 1 })
         .skip(skip)
@@ -84,6 +88,7 @@ export const getRdvById = async (req: AuthRequest, res: Response): Promise<void>
     const rdv = await RendezVous.findById(req.params.id)
       .populate('patient', 'firstName lastName dossierNumber phone birthDate gender')
       .populate('medecin', 'firstName lastName role phone')
+      .populate('service', 'nomService')
       .populate('createdBy', 'firstName lastName');
 
     if (!rdv) {
@@ -92,7 +97,7 @@ export const getRdvById = async (req: AuthRequest, res: Response): Promise<void>
     }
 
     // JUNIOR can only see their own
-    if (req.user?.role === Role.JUNIOR && rdv.medecin.toString() !== req.user._id.toString()) {
+    if (req.user?.role === Role.MEDECIN && (req.user as any).grade === Grade.JUNIOR && rdv.medecin.toString() !== req.user._id.toString()) {
       res.status(403).json({ message: 'Accès refusé' });
       return;
     }
@@ -113,7 +118,7 @@ export const createRdv = async (req: AuthRequest, res: Response): Promise<void> 
 
     // JUNIOR can only create RDV for themselves
     let medecinId = result.data.medecin;
-    if (req.user?.role === Role.JUNIOR) {
+    if (req.user?.role === Role.MEDECIN && (req.user as any).grade === Grade.JUNIOR) {
       medecinId = req.user._id as string;
     }
 
@@ -127,6 +132,7 @@ export const createRdv = async (req: AuthRequest, res: Response): Promise<void> 
     const populated = await rdv.populate([
       { path: 'patient', select: 'firstName lastName dossierNumber' },
       { path: 'medecin', select: 'firstName lastName role' },
+      { path: 'service', select: 'nomService' },
     ]);
 
     res.status(201).json({ rdv: populated, message: 'Rendez-vous créé avec succès' });
@@ -150,8 +156,8 @@ export const updateRdv = async (req: AuthRequest, res: Response): Promise<void> 
       return;
     }
 
-    // JUNIOR can only modify their own
-    if (req.user?.role === Role.JUNIOR && rdv.medecin.toString() !== req.user._id.toString()) {
+    // MEDECIN (JUNIOR) can only modify their own
+    if (req.user?.role === Role.MEDECIN && (req.user as any).grade === Grade.JUNIOR && rdv.medecin.toString() !== req.user._id.toString()) {
       res.status(403).json({ message: 'Vous ne pouvez modifier que vos propres rendez-vous' });
       return;
     }
@@ -236,7 +242,7 @@ export const getTodayRdv = async (req: AuthRequest, res: Response): Promise<void
       dateTime: { $gte: today, $lt: tomorrow },
     };
 
-    if (req.user?.role === Role.JUNIOR) {
+    if (req.user?.role === Role.MEDECIN && (req.user as any).grade === Grade.JUNIOR) {
       filter.medecin = req.user._id;
     }
 
@@ -259,8 +265,8 @@ export const getDashboardStats = async (req: AuthRequest, res: Response): Promis
     tomorrow.setDate(tomorrow.getDate() + 1);
 
     const baseFilter: Record<string, unknown> = {};
-    if (req.user?.role === Role.JUNIOR) {
-      baseFilter.medecin = req.user._id;
+    if (req.user?.role === Role.MEDECIN && (req.user as any).grade === Grade.JUNIOR) {
+      baseFilter.medecin = req.user?._id;
     }
 
     const [todayTotal, todayInProgress, todayCompleted, todayPlanned, totalPatients] = await Promise.all([

@@ -3,41 +3,42 @@ import { useAuth } from './useAuth';
 import { Role } from '../types';
 
 export const usePermissions = () => {
-  const { user, hasRole, isDoctor, isSenior, isSecretaire } = useAuth();
+  const { user, hasRole, isDoctor, isSenior, isSecretaire, isAdmin } = useAuth();
 
-  const canCreateRdv = useCallback(() => hasRole('SENIOR', 'JUNIOR', 'SECRETAIRE'), [hasRole]);
-  const canDeleteRdv = useCallback(() => hasRole('SENIOR'), [hasRole]);
-  const canAssignRdvToDoctor = useCallback(() => hasRole('SENIOR', 'SECRETAIRE'), [hasRole]);
-  const canViewConsultations = useCallback(() => hasRole('SENIOR', 'JUNIOR'), [hasRole]);
-  const canCreateConsultations = useCallback(() => hasRole('SENIOR', 'JUNIOR'), [hasRole]);
-  const canDeletePatient = useCallback(() => hasRole('SENIOR'), [hasRole]);
-  const canViewMedicalNotes = useCallback(() => hasRole('SENIOR', 'JUNIOR'), [hasRole]);
-  const canManageUsers = useCallback(() => hasRole('SENIOR'), [hasRole]);
+  const canCreateRdv = useCallback(() => hasRole(Role.MEDECIN, Role.SECRETAIRE, Role.ADMIN), [hasRole]);
+  const canDeleteRdv = useCallback(() => isSenior || isAdmin, [isSenior, isAdmin]);
+  const canAssignRdvToDoctor = useCallback(() => isSenior || isSecretaire || isAdmin, [isSenior, isSecretaire, isAdmin]);
+  const canViewConsultations = useCallback(() => isDoctor || isAdmin || isSecretaire, [isDoctor, isAdmin, isSecretaire]);
+  const canCreateConsultations = useCallback(() => isDoctor, [isDoctor]);
+  const canDeletePatient = useCallback(() => isSenior || isAdmin, [isSenior, isAdmin]);
+  const canViewMedicalNotes = useCallback(() => isDoctor || isAdmin, [isDoctor, isAdmin]);
+  const canManageUsers = useCallback(() => isAdmin, [isAdmin]);
 
   const canEditRdv = useCallback(
     (medecinId?: string) => {
-      if (hasRole('SENIOR', 'SECRETAIRE')) return true;
-      // JUNIOR can edit only their own
-      if (hasRole('JUNIOR') && medecinId && user?._id === medecinId) return true;
+      if (isSenior || isSecretaire || isAdmin) return true;
+      // MEDECIN JUNIOR can edit only their own
+      if (isDoctor && !isSenior && medecinId && user?._id === medecinId) return true;
       return false;
     },
-    [hasRole, user]
+    [isSenior, isSecretaire, isAdmin, isDoctor, user]
   );
 
   const canEditConsultation = useCallback(
     (medecinId?: string) => {
-      if (hasRole('SENIOR')) return true;
-      if (hasRole('JUNIOR') && medecinId && user?._id === medecinId) return true;
+      if (isSenior || isAdmin) return true;
+      if (isDoctor && medecinId && user?._id === medecinId) return true;
       return false;
     },
-    [hasRole, user]
+    [isSenior, isAdmin, isDoctor, user]
   );
 
   const getRoleLabel = useCallback((role: Role): string => {
     const labels: Record<Role, string> = {
-      SENIOR: 'Médecin Senior',
-      JUNIOR: 'Médecin Junior',
+      ADMIN: 'Administrateur',
+      MEDECIN: 'Médecin',
       SECRETAIRE: 'Secrétaire',
+      INFIRMIER: 'Infirmier',
     };
     return labels[role] || role;
   }, []);
@@ -46,6 +47,7 @@ export const usePermissions = () => {
     isDoctor,
     isSenior,
     isSecretaire,
+    isAdmin,
     hasRole,
     canCreateRdv,
     canDeleteRdv,

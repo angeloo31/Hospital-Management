@@ -1,4 +1,5 @@
 import axios, { AxiosInstance, AxiosError, InternalAxiosRequestConfig } from 'axios';
+import { CreateConsultationDto } from '../types';
 
 const BASE_URL = '/api';
 
@@ -140,5 +141,22 @@ export const consultationApi = {
   getById: (id: string) => api.get(`/consultations/${id}`),
   getByRdv: (rdvId: string) => api.get(`/consultations/rdv/${rdvId}`),
   getByPatient: (patientId: string) => api.get(`/consultations/patient/${patientId}`),
-  update: (id: string, data: Record<string, unknown>) => api.put(`/consultations/${id}`, data),
+  getAll: (params?: { page?: number; limit?: number; patient?: string; medecin?: string }) =>
+    api.get('/consultations', { params }),
+  update: (id: string, data: Partial<CreateConsultationDto>) => api.put(`/consultations/${id}`, data),
+};
+
+// Users (Admin)
+export const userApi = {
+  getAll: () => api.get('/users'),
+  getPending: () => api.get('/users/pending'),
+  approve: (id: string) => api.patch(`/users/${id}/approve`),
+  updateRole: (id: string, role: string) => api.patch(`/users/${id}/role`, { role }),
+  terminate: (id: string) => api.patch(`/users/${id}/terminate`),
+};
+
+// Services
+export const serviceApi = {
+  getAll: () => api.get('/services'),
+  getById: (id: string) => api.get(`/services/${id}`),
 };

@@ -1,5 +1,5 @@
 import { Response, NextFunction } from 'express';
-import { Role } from '../models/User';
+import { Role, Grade } from '../models/User';
 import { AuthRequest } from './authMiddleware';
 
 export const requireRoles = (...roles: Role[]) => {
@@ -22,11 +22,19 @@ export const requireRoles = (...roles: Role[]) => {
   };
 };
 
+// Senior Doctor check
+export const isSenior = (req: AuthRequest, res: Response, next: NextFunction): void => {
+  if (req.user?.role === Role.MEDECIN && (req.user as any).grade === Grade.SENIOR) {
+    next();
+    return;
+  }
+  res.status(403).json({ message: 'Accès réservé aux médecins seniors' });
+};
+
 // Shorthand guards
-export const isSenior = requireRoles(Role.SENIOR);
-export const isDoctor = requireRoles(Role.SENIOR, Role.JUNIOR);
+export const isDoctor = requireRoles(Role.MEDECIN);
 export const isSecretaire = requireRoles(Role.SECRETAIRE);
-export const isAnyRole = requireRoles(Role.SENIOR, Role.JUNIOR, Role.SECRETAIRE);
+export const isAnyRole = requireRoles(Role.MEDECIN, Role.SECRETAIRE, Role.ADMIN, Role.INFIRMIER);
 
 // Block medical data access for SECRETAIRE
 export const blockSecretaire = (req: AuthRequest, res: Response, next: NextFunction): void => {

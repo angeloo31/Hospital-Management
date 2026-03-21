@@ -2,8 +2,9 @@ import { Response } from 'express';
 import { z } from 'zod';
 import Consultation from '../models/Consultation';
 import RendezVous, { RdvStatus } from '../models/RendezVous';
+import DossierMedical from '../models/DossierMedical';
 import { AuthRequest } from '../middlewares/authMiddleware';
-import { Role } from '../models/User';
+import { Role, Grade } from '../models/User';
 import logger from '../config/logger';
 
 const createConsultationSchema = z.object({
@@ -14,7 +15,66 @@ const createConsultationSchema = z.object({
   traitementPrescrit: z.string().optional(),
   recommendations: z.string().optional(),
   notes: z.string().optional(),
+  digitalSignature: z.string().optional(),
 });
+
+export const getAllConsultations = async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    const {
+      page = '1',
+      limit = '50',
+      medecin,
+      patient,
+      dateFrom,
+      dateTo,
+    } = req.query as Record<string, string>;
+
+    const pageNum = parseInt(page);
+    const limitNum = parseInt(limit);
+    const skip = (pageNum - 1) * limitNum;
+
+    const filter: Record<string, unknown> = {};
+
+    // MEDECIN (JUNIOR) only sees their own
+    if (req.user?.role === Role.MEDECIN && (req.user as any).grade === Grade.JUNIOR) {
+      filter.medecin = req.user._id;
+    } else if (medecin) {
+      filter.medecin = medecin;
+    }
+
+    if (patient) filter.patient = patient;
+    if (dateFrom || dateTo) {
+      filter.createdAt = {};
+      if (dateFrom) (filter.createdAt as Record<string, unknown>).$gte = new Date(dateFrom);
+      if (dateTo) (filter.createdAt as Record<string, unknown>).$lte = new Date(dateTo);
+    }
+
+    const [consultations, total] = await Promise.all([
+      Consultation.find(filter)
+        .populate('patient', 'firstName lastName dossierNumber')
+        .populate('medecin', 'firstName lastName role')
+        .populate('rendezvous', 'dateTime motif')
+        .populate('createdBy', 'firstName lastName role')
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limitNum),
+      Consultation.countDocuments(filter),
+    ]);
+
+    res.json({
+      consultations,
+      pagination: {
+        page: pageNum,
+        limit: limitNum,
+        total,
+        pages: Math.ceil(total / limitNum),
+      },
+    });
+  } catch (error) {
+    logger.error('Get consultations error:', error);
+    res.status(500).json({ message: 'Erreur lors de la récupération des consultations' });
+  }
+};
 
 export const createConsultation = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
@@ -31,8 +91,8 @@ export const createConsultation = async (req: AuthRequest, res: Response): Promi
       return;
     }
 
-    // JUNIOR can only create consultation for own RDV
-    if (req.user?.role === Role.JUNIOR && rdv.medecin.toString() !== req.user._id.toString()) {
+    // MEDECIN (JUNIOR) can only create consultation for own RDV
+    if (req.user?.role === Role.MEDECIN && (req.user as any).grade === Grade.JUNIOR && rdv.medecin.toString() !== req.user._id.toString()) {
       res.status(403).json({ message: 'Vous ne pouvez créer des consultations que pour vos propres patients' });
       return;
     }
@@ -44,20 +104,41 @@ export const createConsultation = async (req: AuthRequest, res: Response): Promi
       return;
     }
 
+    // Find DossierMedical
+    const dossier = await DossierMedical.findOne({ patientId: rdv.patient });
+    if (!dossier) {
+      res.status(404).json({ message: 'Dossier médical introuvable pour ce patient' });
+      return;
+    }
+
+    // Validation logic
+    const isSenior = req.user?.role === Role.MEDECIN && (req.user as any).grade === Grade.SENIOR;
+
     const consultation = await Consultation.create({
       ...result.data,
       patient: rdv.patient,
       medecin: rdv.medecin,
+      dossierMedical: dossier._id,
+      isValidatedBySenior: isSenior,
+      validatorId: isSenior ? req.user?._id : undefined,
+      dateConsultation: new Date(),
+      createdBy: req.user!._id,
     });
 
     // Update RDV status to TERMINE
     rdv.status = RdvStatus.TERMINE;
     await rdv.save();
 
+    // Update DossierMedical with last consultation
+    dossier.derniereConsultationId = consultation._id;
+    await dossier.save();
+
     const populated = await consultation.populate([
       { path: 'patient', select: 'firstName lastName dossierNumber' },
       { path: 'medecin', select: 'firstName lastName role' },
       { path: 'rendezvous', select: 'dateTime motif' },
+      { path: 'dossierMedical', select: 'statut' },
+      { path: 'createdBy', select: 'firstName lastName role' },
     ]);
 
     res.status(201).json({ consultation: populated, message: 'Consultation créée avec succès' });
@@ -72,16 +153,18 @@ export const getConsultationById = async (req: AuthRequest, res: Response): Prom
     const consultation = await Consultation.findById(req.params.id)
       .populate('patient', 'firstName lastName dossierNumber birthDate gender phone')
       .populate('medecin', 'firstName lastName role')
-      .populate('rendezvous', 'dateTime motif');
+      .populate('rendezvous', 'dateTime motif')
+      .populate('createdBy', 'firstName lastName role');
 
     if (!consultation) {
       res.status(404).json({ message: 'Consultation introuvable' });
       return;
     }
 
-    // JUNIOR can only view own consultations
+    // MEDECIN (JUNIOR) can only view own consultations
     if (
-      req.user?.role === Role.JUNIOR &&
+      req.user?.role === Role.MEDECIN &&
+      (req.user as any).grade === Grade.JUNIOR &&
       consultation.medecin.toString() !== req.user._id.toString()
     ) {
       res.status(403).json({ message: 'Accès refusé' });
@@ -99,7 +182,9 @@ export const getConsultationByRdv = async (req: AuthRequest, res: Response): Pro
     const consultation = await Consultation.findOne({ rendezvous: req.params.rdvId })
       .populate('patient', 'firstName lastName dossierNumber birthDate gender phone')
       .populate('medecin', 'firstName lastName role')
-      .populate('rendezvous', 'dateTime motif');
+      .populate('rendezvous', 'dateTime motif')
+      .populate('dossierMedical')
+      .populate('createdBy', 'firstName lastName role');
 
     if (!consultation) {
       res.status(404).json({ message: 'Aucune consultation pour ce rendez-vous' });
@@ -117,6 +202,8 @@ export const getPatientConsultations = async (req: AuthRequest, res: Response): 
     const consultations = await Consultation.find({ patient: req.params.patientId })
       .populate('medecin', 'firstName lastName role')
       .populate('rendezvous', 'dateTime motif')
+      .populate('dossierMedical')
+      .populate('createdBy', 'firstName lastName role')
       .sort({ createdAt: -1 });
 
     res.json({ consultations });
@@ -140,9 +227,10 @@ export const updateConsultation = async (req: AuthRequest, res: Response): Promi
       return;
     }
 
-    // JUNIOR can only update own consultations
+    // MEDECIN (JUNIOR) can only update own consultations
     if (
-      req.user?.role === Role.JUNIOR &&
+      req.user?.role === Role.MEDECIN &&
+      (req.user as any).grade === Grade.JUNIOR &&
       consultation.medecin.toString() !== req.user._id.toString()
     ) {
       res.status(403).json({ message: 'Vous ne pouvez modifier que vos propres consultations' });
@@ -156,7 +244,8 @@ export const updateConsultation = async (req: AuthRequest, res: Response): Promi
     )
       .populate('patient', 'firstName lastName dossierNumber')
       .populate('medecin', 'firstName lastName role')
-      .populate('rendezvous', 'dateTime motif');
+      .populate('rendezvous', 'dateTime motif')
+      .populate('createdBy', 'firstName lastName role');
 
     res.json({ consultation: updated, message: 'Consultation mise à jour avec succès' });
   } catch (error) {

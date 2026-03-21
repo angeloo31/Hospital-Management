@@ -1,5 +1,15 @@
 // ===== USER / AUTH TYPES =====
-export type Role = 'SENIOR' | 'JUNIOR' | 'SECRETAIRE';
+export enum Role {
+  ADMIN = 'ADMIN',
+  MEDECIN = 'MEDECIN',
+  SECRETAIRE = 'SECRETAIRE',
+  INFIRMIER = 'INFIRMIER',
+}
+
+export enum Grade {
+  SENIOR = 'SENIOR',
+  JUNIOR = 'JUNIOR',
+}
 
 export interface User {
   _id: string;
@@ -9,6 +19,13 @@ export interface User {
   role: Role;
   phone?: string;
   isActive: boolean;
+  // Medical/Staff specific fields
+  grade?: Grade;
+  specialite?: string;
+  numeroOrdre?: string;
+  service?: string;
+  codePoste?: string;
+  matricule?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -33,7 +50,7 @@ export interface Patient {
   gender: 'M' | 'F';
   bloodGroup?: string;
   notes?: string;
-  createdBy: string;
+  createdBy: User | string;
   createdAt: string;
   updatedAt: string;
 }
@@ -50,13 +67,24 @@ export interface CreatePatientDto {
   notes?: string;
 }
 
+// ===== SERVICE TYPES =====
+export interface Service {
+  _id: string;
+  nomService: string;
+  chefDeServiceId: string | User;
+  createdBy?: User | string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 // ===== RENDEZVOUS TYPES =====
-export type RdvStatus = 'PLANIFIE' | 'CONFIRME' | 'EN_COURS' | 'TERMINE' | 'ANNULE';
+export type RdvStatus = 'PLANIFIE' | 'CONFIRME' | 'EN_COURS' | 'TERMINE' | 'ANNULE' | 'ABSENT';
 
 export interface RendezVous {
   _id: string;
   patient: Patient | string;
   medecin: User | string;
+  service: Service | string;
   dateTime: string;
   duration: number;
   status: RdvStatus;
@@ -71,6 +99,7 @@ export interface RendezVous {
 export interface CreateRdvDto {
   patient: string;
   medecin: string;
+  service: string;
   dateTime: string;
   duration?: number;
   motif: string;
@@ -89,6 +118,7 @@ export interface Consultation {
   traitementPrescrit?: string;
   recommendations?: string;
   notes?: string;
+  createdBy: User | string;
   createdAt: string;
   updatedAt: string;
 }
@@ -135,6 +165,7 @@ export const RdvStatusLabels: Record<RdvStatus, string> = {
   EN_COURS: 'En cours',
   TERMINE: 'Terminé',
   ANNULE: 'Annulé',
+  ABSENT: 'Absent',
 };
 
 export const RdvStatusColors: Record<RdvStatus, string> = {
@@ -143,16 +174,19 @@ export const RdvStatusColors: Record<RdvStatus, string> = {
   EN_COURS: 'bg-amber-100 text-amber-700',
   TERMINE: 'bg-green-100 text-green-700',
   ANNULE: 'bg-red-100 text-red-700',
+  ABSENT: 'bg-gray-100 text-gray-700',
 };
 
 export const RoleLabels: Record<Role, string> = {
-  SENIOR: 'Médecin Senior',
-  JUNIOR: 'Médecin Junior',
+  ADMIN: 'Administrateur',
+  MEDECIN: 'Médecin',
   SECRETAIRE: 'Secrétaire',
+  INFIRMIER: 'Infirmier',
 };
 
 export const RoleColors: Record<Role, string> = {
-  SENIOR: 'bg-purple-100 text-purple-700',
-  JUNIOR: 'bg-blue-100 text-blue-700',
+  ADMIN: 'bg-red-100 text-red-700',
+  MEDECIN: 'bg-blue-100 text-blue-700',
   SECRETAIRE: 'bg-orange-100 text-orange-700',
+  INFIRMIER: 'bg-teal-100 text-teal-700',
 };

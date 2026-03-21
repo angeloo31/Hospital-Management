@@ -12,20 +12,18 @@ import {
   X,
   Loader2,
 } from 'lucide-react';
-import { rdvApi, patientApi, authApi } from '../services/api';
+import { rdvApi } from '../services/api';
 import { RendezVous, RdvStatus, RdvStatusLabels, RdvStatusColors, Patient, User as UserType } from '../types';
 import { format } from 'date-fns';
 import { fr, enUS, arSA } from 'date-fns/locale';
 import { useTranslation } from 'react-i18next';
+import { usePermissions } from '../hooks/usePermissions';
 
 const dateLocales: Record<string, any> = { fr, en: enUS, ar: arSA };
-import { useAuth } from '../hooks/useAuth';
-import { usePermissions } from '../hooks/usePermissions';
 
 const AppointmentsPage: React.FC = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { isSenior } = usePermissions();
   const { t, i18n } = useTranslation();
   const currentLocale = dateLocales[i18n.language] || fr;
 
@@ -114,16 +112,11 @@ const AppointmentsPage: React.FC = () => {
             </button>
           )}
         </div>
-
-        <button onClick={() => navigate('/appointments/new')} className="btn-primary flex-shrink-0">
-          <Plus className="w-4 h-4" />
-          {t('dashboard.new_rdv')}
-        </button>
       </div>
 
       {/* List */}
       <div className="card p-0 overflow-hidden">
-        <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+        <div className="px-6 py-4 border-b border-gray-100 dark:border-slate-700/60 flex items-center justify-between">
           <h3 className="section-title">{t('appointments.title')} ({rdvs.length})</h3>
         </div>
 
@@ -133,11 +126,13 @@ const AppointmentsPage: React.FC = () => {
           </div>
         ) : rdvs.length === 0 ? (
           <div className="text-center py-16">
-            <Calendar className="w-12 h-12 text-gray-200 mx-auto mb-3" />
-            <p className="text-gray-400">{t('appointments.no_rdv_found')}</p>
+            <div className="w-16 h-16 bg-gray-50 dark:bg-slate-800/60 rounded-2xl flex items-center justify-center mx-auto mb-3 border border-gray-100 dark:border-slate-700">
+              <Calendar className="w-7 h-7 text-gray-300 dark:text-slate-600" />
+            </div>
+            <p className="text-gray-400 dark:text-slate-500 font-medium">{t('appointments.no_rdv_found')}</p>
           </div>
         ) : (
-          <div className="divide-y divide-gray-50">
+          <div className="divide-y divide-gray-50 dark:divide-slate-700/40">
             {rdvs.map((rdv) => {
               const patient = rdv.patient as Patient;
               const medecin = rdv.medecin as UserType;
@@ -145,7 +140,7 @@ const AppointmentsPage: React.FC = () => {
               return (
                 <div
                   key={rdv._id}
-                  className="px-6 py-4 flex items-center gap-4 hover:bg-gray-50/60 transition-colors group"
+                  className="px-6 py-4 flex items-center gap-4 hover:bg-slate-50/80 dark:hover:bg-slate-700/30 transition-colors group"
                 >
                   {/* Date/Time */}
                   <div className="min-w-[5rem] text-center">
@@ -159,11 +154,11 @@ const AppointmentsPage: React.FC = () => {
 
                   {/* Patient info */}
                   <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-gray-900 truncate">
+                    <p className="font-semibold text-gray-900 dark:text-slate-100 truncate">
                       {patient?.firstName} {patient?.lastName}
                     </p>
-                    <p className="text-sm text-gray-500 truncate">{rdv.motif}</p>
-                    <div className="flex items-center gap-3 mt-1 text-xs text-gray-400">
+                    <p className="text-sm text-gray-500 dark:text-slate-400 truncate">{rdv.motif}</p>
+                    <div className="flex items-center gap-3 mt-1 text-xs text-gray-400 dark:text-slate-500">
                       <span className="flex items-center gap-1">
                         <User className="w-3 h-3" />
                         Dr. {medecin?.firstName} {medecin?.lastName}
@@ -206,10 +201,10 @@ const AppointmentsPage: React.FC = () => {
 
       {/* Cancel modal */}
       {cancelId && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl shadow-xl max-w-md w-full p-6">
-            <h3 className="text-lg font-bold text-gray-900 mb-2">{t('appointments.cancel_rdv_title')}</h3>
-            <p className="text-gray-500 text-sm mb-4">
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border border-gray-100 dark:border-slate-700 max-w-md w-full p-6">
+            <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">{t('appointments.cancel_rdv_title')}</h3>
+            <p className="text-gray-500 dark:text-slate-400 text-sm mb-4">
               {t('appointments.cancel_rdv_msg')}
             </p>
             <textarea

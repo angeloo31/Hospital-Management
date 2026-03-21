@@ -6,9 +6,11 @@ import { AuthProvider } from './contexts/AuthContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 import ProtectedRoute from './routes/ProtectedRoute';
 import MainLayout from './components/layout/MainLayout';
+import { Role } from './types';
 
 // Pages
 import LoginPage from './pages/Login';
+import SignupPage from './pages/Signup';
 import Dashboard from './pages/Dashboard';
 import CalendarPage from './pages/Calendar';
 import AppointmentsPage from './pages/Appointments';
@@ -16,7 +18,9 @@ import { CreateEditRdvPage, ConsultationCreatePage } from './pages/CreateEditRdv
 import PatientsPage from './pages/Patients';
 import PatientDetailPage from './pages/PatientDetail';
 import CreatePatientPage from './pages/CreatePatient';
+import ConsultationsPage from './pages/Consultations';
 import ProfilePage from './pages/Profile';
+import UserManagementPage from './pages/UserManagement';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -45,37 +49,45 @@ const App: React.FC = () => {
         <AuthProvider>
           <BrowserRouter>
             <Routes>
-            {/* Public routes */}
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/" element={<Navigate to="/dashboard" replace />} />
+              {/* Public routes */}
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/signup" element={<SignupPage />} />
+              <Route path="/" element={<Navigate to="/dashboard" replace />} />
 
-            {/* Protected routes with layout */}
-            <Route element={<ProtectedRoute />}>
-              <Route element={<MainLayout />}>
-                <Route path="/dashboard" element={<Dashboard />} />
-                <Route path="/calendar" element={<CalendarPage />} />
-                <Route path="/appointments" element={<AppointmentsPage />} />
-                <Route path="/appointments/new" element={<CreateEditRdvPage />} />
-                <Route path="/appointments/:id" element={<CreateEditRdvPage />} />
-                <Route path="/patients" element={<PatientsPage />} />
-                <Route path="/patients/new" element={<CreatePatientPage />} />
-                <Route path="/patients/:id" element={<PatientDetailPage />} />
-                <Route path="/profile" element={<ProfilePage />} />
+              {/* Protected routes with layout */}
+              <Route element={<ProtectedRoute />}>
+                <Route element={<MainLayout />}>
+                  <Route path="/dashboard" element={<Dashboard />} />
+                  <Route path="/calendar" element={<CalendarPage />} />
+                  <Route path="/appointments" element={<AppointmentsPage />} />
+                  <Route path="/appointments/new" element={<CreateEditRdvPage />} />
+                  <Route path="/appointments/:id" element={<CreateEditRdvPage />} />
+                  <Route path="/patients" element={<PatientsPage />} />
+                  <Route path="/patients/new" element={<CreatePatientPage />} />
+                  <Route path="/patients/:id" element={<PatientDetailPage />} />
+                  <Route path="/consultations" element={<ConsultationsPage />} />
+                  <Route path="/profile" element={<ProfilePage />} />
 
-                {/* Doctor-only routes */}
-                <Route
-                  element={<ProtectedRoute allowedRoles={['SENIOR', 'JUNIOR']} />}
-                >
-                  <Route path="/consultations/new" element={<ConsultationCreatePage />} />
+                  {/* Admin-only routes */}
+                  <Route
+                    element={<ProtectedRoute allowedRoles={[Role.ADMIN]} />}
+                  >
+                    <Route path="/admin/users" element={<UserManagementPage />} />
+                  </Route>
+
+                  <Route
+                    element={<ProtectedRoute allowedRoles={[Role.MEDECIN]} />}
+                  >
+                    <Route path="/consultations/new" element={<ConsultationCreatePage />} />
+                  </Route>
                 </Route>
               </Route>
-            </Route>
 
-            {/* Catch all */}
-            <Route path="*" element={<Navigate to="/dashboard" replace />} />
-          </Routes>
-        </BrowserRouter>
-      </AuthProvider>
+              {/* Catch all */}
+              <Route path="*" element={<Navigate to="/dashboard" replace />} />
+            </Routes>
+          </BrowserRouter>
+        </AuthProvider>
       </ThemeProvider>
     </QueryClientProvider>
   );

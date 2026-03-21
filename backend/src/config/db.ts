@@ -5,7 +5,9 @@ const connectDB = async (): Promise<void> => {
   const mongoUri = process.env.MONGODB_URI || 'mongodb://localhost:27017/hospital_rdv';
 
   try {
-    const conn = await mongoose.connect(mongoUri);
+    const conn = await mongoose.connect(mongoUri, {
+      serverSelectionTimeoutMS: 5000, // Timeout after 5s instead of infinite buffering
+    });
     logger.info(`MongoDB Connected: ${conn.connection.host}`);
   } catch (error) {
     logger.error(`MongoDB connection error: ${error}`);

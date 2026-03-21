@@ -54,9 +54,11 @@ interface AuthContextType extends AuthState {
   logout: () => Promise<void>;
   updateUser: (user: User) => void;
   hasRole: (...roles: Role[]) => boolean;
+  isAdmin: boolean;
   isDoctor: boolean;
   isSenior: boolean;
   isSecretaire: boolean;
+  isInfirmier: boolean;
 }
 
 export const AuthContext = createContext<AuthContextType | null>(null);
@@ -122,9 +124,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     logout,
     updateUser: (user: User) => dispatch({ type: 'UPDATE_USER', payload: user }),
     hasRole,
-    isDoctor: hasRole('SENIOR', 'JUNIOR'),
-    isSenior: hasRole('SENIOR'),
-    isSecretaire: hasRole('SECRETAIRE'),
+    isAdmin: state.user?.role === 'ADMIN',
+    isDoctor: state.user?.role === 'MEDECIN',
+    isSenior: state.user?.role === 'MEDECIN' && state.user?.grade === 'SENIOR',
+    isSecretaire: state.user?.role === 'SECRETAIRE',
+    isInfirmier: state.user?.role === 'INFIRMIER',
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

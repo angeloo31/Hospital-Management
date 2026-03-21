@@ -4,11 +4,48 @@
     "calendar": "التقويم",
     "appointments": "المواعيد",
     "patients": "المرضى",
+    "users": "إدارة المستخدمين",
     "profile": "ملفي الشخصي",
     "logout": "تسجيل الخروج",
     "new_consultation": "استشارة جديدة",
     "patient_file": "ملف المريض",
-    "rdv_detail": "تفاصيل الموعد"
+    "rdv_detail": "تفاصيل الموعد",
+    "consultations": "الاستشارات"
+  },
+  "user_management": {
+    "title": "إدارة المستخدمين",
+    "description": "التحقق من الحسابات الجديدة وإدارة أذونات الموظفين.",
+    "pending_validation": "في انتظار التحقق",
+    "total_staff": "إجمالي الموظفين",
+    "error_loading_users": "خطأ في تحميل المستخدمين",
+    "check_connection": "تحقق من اتصالك بالخادم.",
+    "search_placeholder": "البحث عن مستخدم...",
+    "all_roles": "جميع الأدوار",
+    "no_users_found": "لم يتم العثور على مستخدمين.",
+    "change_role": "تغيير الدور",
+    "table": {
+      "user": "المستخدم",
+      "role_grade": "الدور والدرجة",
+      "status": "الحالة",
+      "registration_date": "تاريخ التسجيل",
+      "actions": "الإجراءات"
+    },
+    "status": {
+      "approved": "تمت الموافقة",
+      "pending": "قيد الانتظار"
+    },
+    "action": {
+      "approve": "موافقة",
+      "revoke_access": "إلغاء الوصول"
+    },
+    "messages": {
+      "approved_success": "تمت الموافقة على المستخدم بنجاح",
+      "approved_error": "خطأ أثناء الموافقة",
+      "terminated_success": "تم إلغاء تنشيط الحساب",
+      "terminated_error": "خطأ أثناء إلغاء التنشيط",
+      "role_updated_success": "تم تحديث الدور",
+      "role_updated_error": "خطأ في تغيير الدور"
+    }
   },
   "header": {
     "new_rdv": "موعد جديد",
@@ -20,9 +57,12 @@
     "greeting_evening": "مساء الخير"
   },
   "roles": {
+    "admin": "مسؤول",
+    "medecin": "طبيب",
     "senior": "طبيب أول",
     "junior": "طبيب ناشئ",
-    "secretaire": "سكرتارية"
+    "secretaire": "سكرتارية",
+    "infirmier": "ممرض"
   },
   "common": {
     "cancel": "إلغاء",
@@ -51,7 +91,23 @@
     "doctor": "طبيب",
     "optional": "اختياري",
     "select": "اختر...",
-    "invalid_email": "بريد إلكتروني غير صالح"
+    "invalid_email": "بريد إلكتروني غير صالح",
+    "service": "القسم",
+    "back_to_patients": "العودة إلى المرضى",
+    "back_to_dashboard": "العودة إلى لوحة القيادة",
+    "retry": "إعادة المحاولة",
+    "error_occurred": "حدث خطأ ما",
+    "first_name": "الاسم الأول",
+    "last_name": "اسم العائلة",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "grade": "الرتبة",
+    "specialite": "التخصص",
+    "order_number": "رقم التسجيل",
+    "code_poste": "الرمز البريدي",
+    "matricule": "رقم القيد",
+    "period": "الفترة",
+    "created_by": "تم الإنشاء بواسطة"
   },
   "dashboard": {
     "system_operational": "النظام يعمل",
@@ -67,9 +123,12 @@
     "new_patient": "مريض جديد",
     "view_calendar": "عرض التقويم",
     "total_day": "إجمالي اليوم",
-    "at_moment": "في هذه اللحظة",
+    "at_moment": "حاليا",
     "finished_consults": "الاستشارات المنتهية",
-    "in_system": "في النظام"
+    "in_system": "مسجل في النظام",
+    "pending_requests": "طلبات في الانتظار",
+    "click_to_validate": "انقر للتحقق",
+    "total_rdv": "إجمالي المواعيد"
   },
   "appointments": {
     "title": "المواعيد",
@@ -85,6 +144,7 @@
     "edit_rdv_title": "تعديل الموعد",
     "select_patient": "اختر مريضاً...",
     "select_doctor": "اختر طبيباً...",
+    "select_service": "اختر قسماً...",
     "date_time": "التاريخ والوقت",
     "motif_placeholder": "مثال: فحص روتيني، متابعة...",
     "notes_placeholder": "معلومات إضافية...",
@@ -120,19 +180,21 @@
     "not_filled": "غير محدد"
   },
   "consultations": {
-    "title": "الاستشارات",
+    "title": "الاستشارات الطبية",
+    "subtitle": "قائمة الاستشارات المسجلة",
     "new_title": "استشارة جديدة",
-    "select_rdv": "اختر موعداً...",
+    "select_rdv": "اختر موعدًا...",
     "diagnostic": "التشخيص الرئيسي",
     "clinical_exam": "الفحص السريري",
-    "conclusion": "الخلاصة",
+    "conclusion": "الاستنتاج",
     "treatment": "العلاج الموصوف (اختياري)",
-    "recommendations": "توصيات (اختياري)",
-    "doctors_only": "الوصول مقتصر على الأطباء.",
+    "recommendations": "التوصيات (اختياري)",
+    "doctors_only": "يسمح فقط للطاقم الطبي بالوصول إلى هذا القسم.",
+    "no_consultations_found": "لم يتم العثور على استشارات",
     "exam_placeholder": "نتائج الفحص السريري...",
-    "conclusion_placeholder": "الخلاصة الطبية...",
+    "conclusion_placeholder": "الاستنتاج الطبي...",
     "treatment_placeholder": "الأدوية، الجرعة...",
-    "rec_placeholder": "نصائح بعد الاستشارة...",
+    "rec_placeholder": "نصائح ما بعد الاستشارة...",
     "save_consult": "حفظ الاستشارة"
   },
   "login": {
@@ -145,7 +207,9 @@
     "invalid_credentials": "خطأ في تسجيل الدخول. تحقق من بيانات الاعتماد الخاصة بك.",
     "demo_accounts": "حسابات تجريبية",
     "password_tip": "كلمة المرور",
-    "system_desc": "نظام إدارة المواعيد"
+    "system_desc": "نظام إدارة المواعيد",
+    "no_account": "موظف جديد؟",
+    "create_account": "طلب وصول"
   },
   "profile": {
     "title": "معلومات الحساب",
@@ -168,5 +232,11 @@
     "update_error": "خطأ في تحديث الملف الشخصي",
     "pw_update_error": "خطأ في تغيير كلمة المرور",
     "security_desc": "قم بتغيير كلمة المرور لتأمين حسابك."
+  },
+  "calendar": {
+    "month": "شهر",
+    "week": "أسبوع",
+    "others": "آخرون",
+    "no_rdv_this_day": "لا توجد مواعيد هذا اليوم"
   }
 }

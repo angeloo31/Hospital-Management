@@ -1,6 +1,7 @@
 import { Response } from 'express';
 import { z } from 'zod';
 import Patient from '../models/Patient';
+import DossierMedical from '../models/DossierMedical';
 import { AuthRequest } from '../middlewares/authMiddleware';
 import { Role } from '../models/User';
 import logger from '../config/logger';
@@ -14,6 +15,7 @@ const createPatientSchema = z.object({
   email: z.string().email('Email invalide').optional().or(z.literal('')),
   address: z.string().optional(),
   bloodGroup: z.string().optional(),
+  numSecu: z.string().optional(),
   dossierNumber: z.string().optional(),
   notes: z.string().optional(),
 });
@@ -35,11 +37,16 @@ export const getAllPatients = async (req: AuthRequest, res: Response): Promise<v
         { lastName: { $regex: search, $options: 'i' } },
         { dossierNumber: { $regex: search, $options: 'i' } },
         { phone: { $regex: search, $options: 'i' } },
+        { numSecu: { $regex: search, $options: 'i' } },
       ];
     }
 
     const [patients, total] = await Promise.all([
-      Patient.find(filter).skip(skip).limit(limitNum).sort({ createdAt: -1 }),
+      Patient.find(filter)
+        .populate('createdBy', 'firstName lastName role')
+        .skip(skip)
+        .limit(limitNum)
+        .sort({ createdAt: -1 }),
       Patient.countDocuments(filter),
     ]);
 
@@ -60,12 +67,14 @@ export const getAllPatients = async (req: AuthRequest, res: Response): Promise<v
 
 export const getPatientById = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    const patient = await Patient.findById(req.params.id);
+    const patient = await Patient.findById(req.params.id).populate('createdBy', 'firstName lastName role');
     if (!patient) {
       res.status(404).json({ message: 'Patient introuvable' });
       return;
     }
-    res.json({ patient });
+    // Also fetch DossierMedical
+    const dossier = await DossierMedical.findOne({ patientId: patient._id });
+    res.json({ patient, dossier });
   } catch (error) {
     res.status(500).json({ message: 'Erreur lors de la récupération du patient' });
   }
@@ -86,10 +95,17 @@ export const createPatient = async (req: AuthRequest, res: Response): Promise<vo
     };
 
     const patient = await Patient.create(patientData);
+
+    // Automatically create DossierMedical
+    await DossierMedical.create({
+      patientId: patient._id,
+      createdBy: req.user!._id,
+    });
+
     res.status(201).json({ patient, message: 'Patient créé avec succès' });
   } catch (error: unknown) {
-    if ((error as {code?: number}).code === 11000) {
-      res.status(409).json({ message: 'Un patient avec ce numéro de dossier existe déjà' });
+    if ((error as { code?: number }).code === 11000) {
+      res.status(409).json({ message: 'Un patient avec ce numéro de dossier ou numéro de sécu existe déjà' });
       return;
     }
     logger.error('Create patient error:', error);

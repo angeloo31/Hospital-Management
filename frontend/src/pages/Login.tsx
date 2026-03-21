@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Cross, Eye, EyeOff, Loader2 } from 'lucide-react';
-import { useNavigate, Navigate } from 'react-router-dom';
+import { useNavigate, Navigate, Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { useAuth } from '../hooks/useAuth';
 import { AxiosError } from 'axios';
@@ -96,7 +96,7 @@ const LoginPage: React.FC = () => {
                 )}
               </div>
 
-               {/* Password */}
+              {/* Password */}
               <div>
                 <label className="label" htmlFor="password">{t('login.password_label')}</label>
                 <div className="relative">
@@ -121,7 +121,7 @@ const LoginPage: React.FC = () => {
                 )}
               </div>
 
-               <button
+              <button
                 type="submit"
                 disabled={isSubmitting}
                 className="btn-primary w-full justify-center py-3 text-base"
@@ -137,21 +137,31 @@ const LoginPage: React.FC = () => {
               </button>
             </form>
 
-             {/* Demo credentials */}
+            <div className="mt-6 text-center">
+              <p className="text-sm text-gray-500">
+                {t('login.no_account') || 'Nouveau personnel ?'}{' '}
+                <Link to="/signup" className="text-primary-600 font-semibold hover:underline">
+                  {t('login.create_account') || 'Demander un accès'}
+                </Link>
+              </p>
+            </div>
+
+            {/* Demo credentials */}
             <div className="mt-6 pt-6 border-t border-gray-100">
               <p className="text-xs text-gray-400 text-center mb-3 font-medium uppercase tracking-wide">{t('login.demo_accounts')}</p>
               <div className="space-y-2 text-xs">
                 {[
+                  { role: t('roles.admin'), email: 'admin@hospital.fr', color: 'bg-red-50 border-red-200 text-red-700' },
                   { role: t('roles.senior'), email: 'senior@hospital.fr', color: 'bg-purple-50 border-purple-200 text-purple-700' },
                   { role: t('roles.junior'), email: 'junior@hospital.fr', color: 'bg-blue-50 border-blue-200 text-blue-700' },
                   { role: t('roles.secretaire'), email: 'secretaire@hospital.fr', color: 'bg-orange-50 border-orange-200 text-orange-700' },
                 ].map((demo) => (
-                  <div key={demo.role} className={`flex justify-between items-center p-2.5 rounded-lg border ${demo.color}`}>
+                  <div key={demo.email} className={`flex justify-between items-center p-2.5 rounded-lg border ${demo.color}`}>
                     <span className="font-semibold">{demo.role}</span>
                     <span className="font-mono">{demo.email}</span>
                   </div>
                 ))}
-                 <p className="text-center text-gray-400 mt-1">{t('login.password_tip')}: <code className="bg-gray-100 px-1.5 py-0.5 rounded">Password123!</code></p>
+                <p className="text-center text-gray-400 mt-1">{t('login.password_tip')}: <code className="bg-gray-100 px-1.5 py-0.5 rounded">Password123!</code></p>
               </div>
             </div>
           </div>
