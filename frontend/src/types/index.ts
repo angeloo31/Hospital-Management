@@ -77,6 +77,15 @@ export interface Service {
   updatedAt: string;
 }
 
+// ===== OPTION TYPES =====
+export interface OptionType {
+  _id: string;
+  category: 'SPECIALITE' | 'SERVICE';
+  value: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 // ===== RENDEZVOUS TYPES =====
 export type RdvStatus = 'PLANIFIE' | 'CONFIRME' | 'EN_COURS' | 'TERMINE' | 'ANNULE' | 'ABSENT';
 
@@ -104,6 +113,7 @@ export interface CreateRdvDto {
   duration?: number;
   motif: string;
   notes?: string;
+  status?: RdvStatus;
 }
 
 // ===== CONSULTATION TYPES =====

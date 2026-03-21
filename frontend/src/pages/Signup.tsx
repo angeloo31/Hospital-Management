@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { Cross, Loader2, ArrowLeft, CheckCircle2 } from 'lucide-react';
 import { useNavigate, Link } from 'react-router-dom';
-import { useForm } from 'react-hook-form';
+import { useForm, Controller } from 'react-hook-form';
 import axios, { AxiosError } from 'axios';
 import { useTranslation } from 'react-i18next';
+import { CreatableOptionBox } from '../components/CreatableOptionBox';
 
 import { Role, Grade } from '../types';
 
@@ -31,6 +32,7 @@ const SignupPage: React.FC = () => {
     const [isSuccess, setIsSuccess] = useState(false);
 
     const {
+        control,
         register,
         handleSubmit,
         watch,
@@ -189,7 +191,19 @@ const SignupPage: React.FC = () => {
                                             </div>
                                             <div>
                                                 <label className="label">{t('common.specialite') || 'Spécialité'}</label>
-                                                <input {...register('specialite', { required: selectedRole === Role.MEDECIN })} className="input-field" placeholder="Cardiologie" />
+                                                <Controller
+                                                    name="specialite"
+                                                    control={control}
+                                                    rules={{ required: selectedRole === Role.MEDECIN ? (t('common.required', { defaultValue: 'Obligatoire' }) as string) : false }}
+                                                    render={({ field }) => (
+                                                        <CreatableOptionBox
+                                                            category="SPECIALITE"
+                                                            value={field.value || ''}
+                                                            onChange={field.onChange}
+                                                            error={errors.specialite?.message}
+                                                        />
+                                                    )}
+                                                />
                                             </div>
                                         </div>
                                         <div>
@@ -216,7 +230,18 @@ const SignupPage: React.FC = () => {
                                 {(selectedRole === Role.MEDECIN || selectedRole === Role.SECRETAIRE) && (
                                     <div>
                                         <label className="label">{t('common.service') || 'Service (Optionnel)'}</label>
-                                        <input {...register('service')} className="input-field" placeholder="Ex: Cardiologie" />
+                                        <Controller
+                                            name="service"
+                                            control={control}
+                                            render={({ field }) => (
+                                                <CreatableOptionBox
+                                                    category="SERVICE"
+                                                    value={field.value || ''}
+                                                    onChange={field.onChange}
+                                                    error={errors.service?.message}
+                                                />
+                                            )}
+                                        />
                                     </div>
                                 )}
                             </div>

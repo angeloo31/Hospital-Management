@@ -137,10 +137,10 @@ const Dashboard: React.FC = () => {
         {isAdmin && pendingCount > 0 && (
           <div
             onClick={() => navigate('/admin/users')}
-            className="stat-card cursor-pointer border-2 border-amber-200 hover:border-amber-400 bg-amber-50 group transition-all"
+            className="stat-card cursor-pointer border-2 border-amber-200 dark:border-amber-700/50 hover:border-amber-400 dark:hover:border-amber-500 bg-amber-50 dark:bg-amber-900/20 group transition-all"
           >
-            <div className="w-12 h-12 bg-amber-100 rounded-xl flex items-center justify-center flex-shrink-0 group-hover:bg-amber-200 transition-colors">
-              <Users className="w-6 h-6 text-amber-600" />
+            <div className="w-12 h-12 bg-amber-100 dark:bg-amber-900/50 rounded-xl flex items-center justify-center flex-shrink-0 group-hover:bg-amber-200 dark:group-hover:bg-amber-800/50 transition-colors">
+              <Users className="w-6 h-6 text-amber-600 dark:text-amber-400" />
             </div>
             <div>
               <p className="text-amber-700 text-sm font-medium">{t('dashboard.pending_requests', { defaultValue: 'Demandes en attente' })}</p>

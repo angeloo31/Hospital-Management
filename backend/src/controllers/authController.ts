@@ -12,6 +12,8 @@ import {
 import { jwtConfig } from '../config/jwt';
 import logger from '../config/logger';
 import { AuthRequest } from '../middlewares/authMiddleware';
+import { logAction } from '../services/auditService';
+import { AuditAction } from '../models/AuditLog';
 
 const loginSchema = z.object({
   email: z.string().email('Email invalide'),
@@ -102,6 +104,15 @@ export const login = async (req: Request, res: Response): Promise<void> => {
     });
 
     logger.info(`User ${user.email} logged in successfully`);
+
+    // Audit Log
+    logAction({
+      action: AuditAction.LOGIN,
+      resourceType: 'User',
+      resourceId: user._id,
+      performedBy: user._id,
+      description: `Connexion réussie: ${user.email}`,
+    });
   } catch (error) {
     logger.error('Login error:', error);
     res.status(500).json({ message: 'Erreur lors de la connexion' });
@@ -153,6 +164,17 @@ export const logout = async (req: AuthRequest, res: Response): Promise<void> => 
 
     res.clearCookie('refreshToken');
     res.json({ message: 'Déconnexion réussie' });
+
+    // Audit Log
+    if (req.user) {
+      logAction({
+        action: AuditAction.LOGOUT,
+        resourceType: 'User',
+        resourceId: req.user._id as string,
+        performedBy: req.user._id as string,
+        description: `Déconnexion: ${req.user.email}`,
+      });
+    }
   } catch (error) {
     logger.error('Logout error:', error);
     res.status(500).json({ message: 'Erreur lors de la déconnexion' });
@@ -314,6 +336,9 @@ export const signup = async (req: Request, res: Response): Promise<void> => {
       newUser = await User.create(commonData);
     }
 
+    const userObj = newUser.toObject();
+    delete userObj.password;
+
     res.status(201).json({
       message: 'Inscription réussie. Votre compte est en attente de validation par l\'administrateur.',
       user: {
@@ -324,7 +349,27 @@ export const signup = async (req: Request, res: Response): Promise<void> => {
     });
 
     logger.info(`New user registration: ${email} as ${role}`);
-  } catch (error) {
+
+    // Audit Log
+    const { logAction } = require('../services/auditService');
+    const { AuditAction } = require('../models/AuditLog');
+    logAction({
+      action: AuditAction.CREATE,
+      resourceType: 'User',
+      resourceId: newUser._id,
+      performedBy: newUser._id, // Self-created
+      description: `Nouvelle inscription: ${email} (${role})`,
+      newState: userObj
+    });
+  } catch (error: any) {
+    if (error.code === 11000) {
+      const field = Object.keys(error.keyPattern || {})[0] || 'champ';
+      const msg = field === 'email' ? 'Cet email est déjà utilisé' :
+        field === 'numeroOrdre' ? 'Ce numéro d\'ordre est déjà utilisé' :
+          `Valeur en double pour ${field}`;
+      res.status(400).json({ message: msg });
+      return;
+    }
     logger.error('Signup error:', error);
     res.status(500).json({ message: 'Erreur lors de l\'inscription' });
   }

@@ -14,6 +14,7 @@ import {
   X,
   Stethoscope,
   ShieldCheck,
+  Activity,
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { usePermissions } from '../../hooks/usePermissions';
@@ -56,6 +57,12 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, setCollapsed, mobileOpen, 
       icon: FileText,
       label: t('nav.consultations', { defaultValue: 'Consultations' }),
       show: !isSecretaire,
+    },
+    {
+      to: '/admin/logs',
+      icon: Activity,
+      label: t('nav.activity_logs', { defaultValue: 'Journal d\'activité' }),
+      show: isAdmin,
     },
     { to: '/profile', icon: User, label: t('nav.profile'), always: true },
   ].filter((item) => item.always || item.show);

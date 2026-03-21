@@ -76,7 +76,7 @@ export const Medecin = User.discriminator<IMedecin>(
     grade: { type: String, enum: Object.values(Grade), required: true },
     specialite: { type: String, required: true },
     numeroOrdre: { type: String, required: true, unique: true },
-    service: { type: String, ref: 'Service' },
+    service: { type: String }, // plain text, no ref
   })
 );
 
@@ -90,7 +90,7 @@ export const Secretaire = User.discriminator<ISecretaire>(
   'Secretaire',
   new Schema({
     codePoste: { type: String, required: true },
-    service: { type: String, ref: 'Service' },
+    service: { type: String }, // plain text, no ref
   })
 );
 

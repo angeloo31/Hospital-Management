@@ -150,13 +150,29 @@ export const consultationApi = {
 export const userApi = {
   getAll: () => api.get('/users'),
   getPending: () => api.get('/users/pending'),
+  getById: (id: string) => api.get(`/users/${id}`),
   approve: (id: string) => api.patch(`/users/${id}/approve`),
   updateRole: (id: string, role: string) => api.patch(`/users/${id}/role`, { role }),
   terminate: (id: string) => api.patch(`/users/${id}/terminate`),
+  create: (data: any) => api.post('/users', data),
+  update: (id: string, data: any) => api.put(`/users/${id}`, data),
 };
 
 // Services
 export const serviceApi = {
   getAll: () => api.get('/services'),
   getById: (id: string) => api.get(`/services/${id}`),
+};
+
+// Options
+export const optionApi = {
+  getAll: (category?: string) => api.get(`/options${category ? `?category=${category}` : ''}`),
+  create: (data: { category: string; value: string }) => api.post('/options', data),
+  delete: (id: string) => api.delete(`/options/${id}`),
+};
+
+// Audit
+export const auditApi = {
+  getLogs: (params?: any) => api.get('/audit', { params }),
+  undo: (id: string) => api.post(`/audit/${id}/undo`),
 };

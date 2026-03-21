@@ -50,3 +50,19 @@ export const authenticate = async (
     res.status(500).json({ message: 'Erreur d\'authentification' });
   }
 };
+
+export const authorize = (roles: string[]) => {
+  return (req: AuthRequest, res: Response, next: NextFunction) => {
+    if (!req.user) {
+      res.status(401).json({ message: 'Non authentifié' });
+      return;
+    }
+
+    if (!roles.includes(req.user.role)) {
+      res.status(403).json({ message: 'Accès interdit: privilèges insuffisants' });
+      return;
+    }
+
+    next();
+  };
+};

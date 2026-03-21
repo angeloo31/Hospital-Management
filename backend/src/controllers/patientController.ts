@@ -1,10 +1,12 @@
 import { Response } from 'express';
 import { z } from 'zod';
 import Patient from '../models/Patient';
+import logger from '../config/logger';
+import { logAction } from '../services/auditService';
+import { AuditAction } from '../models/AuditLog';
 import DossierMedical from '../models/DossierMedical';
 import { AuthRequest } from '../middlewares/authMiddleware';
 import { Role } from '../models/User';
-import logger from '../config/logger';
 
 const createPatientSchema = z.object({
   firstName: z.string().min(2, 'Prénom requis'),
@@ -103,6 +105,16 @@ export const createPatient = async (req: AuthRequest, res: Response): Promise<vo
     });
 
     res.status(201).json({ patient, message: 'Patient créé avec succès' });
+
+    // Audit Log
+    logAction({
+      action: AuditAction.CREATE,
+      resourceType: 'Patient',
+      resourceId: patient._id,
+      performedBy: req.user?._id || 'SYSTEM',
+      description: `Créé le patient ${patient.firstName} ${patient.lastName}`,
+      newState: patient.toObject()
+    });
   } catch (error: unknown) {
     if ((error as { code?: number }).code === 11000) {
       res.status(409).json({ message: 'Un patient avec ce numéro de dossier ou numéro de sécu existe déjà' });
@@ -132,6 +144,9 @@ export const updatePatient = async (req: AuthRequest, res: Response): Promise<vo
       updateData = { ...updateData, birthDate: new Date(updateData.birthDate as string) as any };
     }
 
+    const oldPatient = await Patient.findById(req.params.id);
+    const oldPatientState = oldPatient?.toObject();
+
     const patient = await Patient.findByIdAndUpdate(
       req.params.id,
       { $set: updateData },
@@ -144,6 +159,17 @@ export const updatePatient = async (req: AuthRequest, res: Response): Promise<vo
     }
 
     res.json({ patient, message: 'Patient mis à jour avec succès' });
+
+    // Audit Log
+    logAction({
+      action: AuditAction.UPDATE,
+      resourceType: 'Patient',
+      resourceId: patient._id,
+      performedBy: req.user?._id || 'SYSTEM',
+      description: `Mis à jour le patient ${patient.firstName} ${patient.lastName}`,
+      previousState: oldPatientState,
+      newState: patient.toObject()
+    });
   } catch (error) {
     logger.error('Update patient error:', error);
     res.status(500).json({ message: 'Erreur lors de la mise à jour du patient' });
@@ -152,12 +178,25 @@ export const updatePatient = async (req: AuthRequest, res: Response): Promise<vo
 
 export const deletePatient = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
+    const oldPatient = await Patient.findById(req.params.id);
     const patient = await Patient.findByIdAndDelete(req.params.id);
     if (!patient) {
       res.status(404).json({ message: 'Patient introuvable' });
       return;
     }
     res.json({ message: 'Patient supprimé avec succès' });
+
+    // Audit Log
+    if (oldPatient) {
+      logAction({
+        action: AuditAction.DELETE,
+        resourceType: 'Patient',
+        resourceId: oldPatient._id,
+        performedBy: req.user?._id || 'SYSTEM',
+        description: `Supprimé le patient ${oldPatient.firstName} ${oldPatient.lastName}`,
+        previousState: oldPatient.toObject()
+      });
+    }
   } catch (error) {
     res.status(500).json({ message: 'Erreur lors de la suppression du patient' });
   }

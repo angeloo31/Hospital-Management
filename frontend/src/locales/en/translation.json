@@ -10,7 +10,8 @@
     "new_consultation": "New Consultation",
     "patient_file": "Patient File",
     "rdv_detail": "Appointment Detail",
-    "consultations": "Consultations"
+    "consultations": "Consultations",
+    "activity_logs": "Activity Log"
   },
   "header": {
     "new_rdv": "New Appt",
@@ -106,6 +107,8 @@
     "all_roles": "All Roles",
     "no_users_found": "No users found.",
     "change_role": "Change Role",
+    "create_user": "Create a User",
+    "add_user": "Add a User",
     "table": {
       "user": "User",
       "role_grade": "Role & Grade",
@@ -127,7 +130,9 @@
       "terminated_success": "Account deactivated",
       "terminated_error": "Error during deactivation",
       "role_updated_success": "Role updated",
-      "role_updated_error": "Error changing role"
+      "role_updated_error": "Error changing role",
+      "created_success": "User created successfully",
+      "created_error": "Error creating user"
     }
   },
   "appointments": {
@@ -197,6 +202,17 @@
     "treatment_placeholder": "Medications, dosage...",
     "rec_placeholder": "Post-consultation advice...",
     "save_consult": "Save Consultation"
+  },
+  "signup": {
+    "title": "Create an Account",
+    "subtitle": "Fill in your professional information",
+    "join_us": "Join our team",
+    "choose_role": "Select your role",
+    "success_title": "Registration Successful",
+    "success_message": "Your account has been created and is pending approval.",
+    "submit": "Request Account Creation",
+    "submitting": "Processing...",
+    "already_have_account": "Already have an account?"
   },
   "login": {
     "title": "Login",

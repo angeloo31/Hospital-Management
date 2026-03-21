@@ -12,10 +12,14 @@ import {
     MoreVertical,
     Search,
     Filter,
-    AlertCircle
+    AlertCircle,
+    UserPlus,
+    Pencil
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { userApi } from '../services/api';
+import CreateUserModal from '../components/CreateUserModal';
+import EditUserModal from '../components/EditUserModal';
 import { User, Role, RoleColors } from '../types';
 import { format } from 'date-fns';
 import { fr, enUS, arSA } from 'date-fns/locale';
@@ -27,6 +31,8 @@ const UserManagementPage: React.FC = () => {
     const queryClient = useQueryClient();
     const [searchTerm, setSearchTerm] = useState('');
     const [filterRole, setFilterRole] = useState<Role | 'ALL'>('ALL');
+    const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+    const [editUserId, setEditUserId] = useState<string | null>(null);
 
     // Fetch users
     const { data, isLoading, isError, error, refetch } = useQuery({
@@ -93,8 +99,17 @@ const UserManagementPage: React.FC = () => {
                 </div>
                 <div className="flex items-center gap-2">
                     <button
+                        onClick={() => setIsCreateModalOpen(true)}
+                        className="btn-primary"
+                    >
+                        <UserPlus className="w-5 h-5 mr-2" />
+                        <span className="hidden sm:inline">{t('user_management.add_user') || 'Ajouter'}</span>
+                        <span className="sm:hidden">{t('common.add') || 'Ajouter'}</span>
+                    </button>
+                    <button
                         onClick={() => refetch()}
-                        className="p-2 text-gray-500 hover:text-primary-600 hover:bg-primary-50 rounded-lg transition-colors border border-gray-200"
+                        className="p-2 text-gray-500 hover:text-primary-600 hover:bg-primary-50 rounded-lg transition-colors border border-gray-200 bg-white shadow-sm"
+                        title={t('common.refresh') || 'Rafraîchir'}
                     >
                         <RefreshCw className="w-5 h-5" />
                     </button>
@@ -232,10 +247,18 @@ const UserManagementPage: React.FC = () => {
                                         </td>
                                         <td className="px-6 py-4 text-right">
                                             <div className="flex items-center justify-end gap-2">
+                                                {/* Edit info button */}
+                                                <button
+                                                    onClick={() => setEditUserId(user._id)}
+                                                    className="p-1.5 cursor-pointer text-primary-600 dark:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/30 rounded-lg transition-colors border border-primary-100 dark:border-primary-800/50"
+                                                    title="Modifier les informations"
+                                                >
+                                                    <Pencil className="w-4 h-4" />
+                                                </button>
                                                 {!user.isActive && (
                                                     <button
                                                         onClick={() => approveMutation.mutate(user._id)}
-                                                        className="p-1.5 text-green-600 hover:bg-green-50 rounded-lg transition-colors border border-green-100"
+                                                        className="p-1.5 cursor-pointer text-green-600 dark:text-green-500 hover:bg-green-50 dark:hover:bg-green-900/30 rounded-lg transition-colors border border-green-100 dark:border-green-800/50"
                                                         title={t('user_management.action.approve')}
                                                     >
                                                         <Check className="w-5 h-5" />
@@ -244,7 +267,7 @@ const UserManagementPage: React.FC = () => {
                                                 {user.isActive && user.role !== 'ADMIN' && (
                                                     <button
                                                         onClick={() => terminateMutation.mutate(user._id)}
-                                                        className="p-1.5 text-red-600 hover:bg-red-50 rounded-lg transition-colors border border-red-100"
+                                                        className="p-1.5 cursor-pointer text-red-600 dark:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg transition-colors border border-red-100 dark:border-red-800/50"
                                                         title={t('user_management.action.revoke_access')}
                                                     >
                                                         <UserX className="w-5 h-5" />
@@ -252,16 +275,16 @@ const UserManagementPage: React.FC = () => {
                                                 )}
 
                                                 <div className="relative group">
-                                                    <button className="p-1.5 text-gray-400 hover:text-gray-600 rounded-lg transition-colors border border-gray-100">
+                                                    <button className="p-2.5 cursor-pointer text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 rounded-xl hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-all border border-transparent hover:border-gray-200 dark:hover:border-slate-700">
                                                         <MoreVertical className="w-5 h-5" />
                                                     </button>
-                                                    <div className="absolute right-0 top-full mt-1 w-48 bg-white border border-gray-200 rounded-xl shadow-xl z-20 invisible group-hover:visible animate-in fade-in slide-in-from-top-2">
-                                                        <p className="px-4 py-2 text-[10px] font-bold text-gray-400 uppercase tracking-widest border-b border-gray-50">{t('user_management.change_role')}</p>
+                                                    <div className="absolute right-0 top-full mt-1 w-48 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl shadow-xl z-20 invisible group-hover:visible animate-in fade-in slide-in-from-top-2">
+                                                        <p className="px-4 py-2 text-[10px] font-bold text-gray-400 dark:text-slate-500 uppercase tracking-widest border-b border-gray-50 dark:border-slate-700">{t('user_management.change_role')}</p>
                                                         {Object.values(Role).map((role) => (
                                                             <button
                                                                 key={role}
                                                                 onClick={() => changeRoleMutation.mutate({ id: user._id, role: role as Role })}
-                                                                className="w-full text-left px-4 py-2 text-xs text-gray-700 hover:bg-primary-50 hover:text-primary-700 transition-colors first:rounded-t-none last:rounded-b-none"
+                                                                className="w-full cursor-pointer text-left px-4 py-2 text-xs text-gray-700 dark:text-slate-300 hover:bg-primary-50 dark:hover:bg-primary-900/20 hover:text-primary-700 dark:hover:text-primary-400 transition-colors first:rounded-t-none last:rounded-b-none"
                                                             >
                                                                 {t(`roles.${role.toLowerCase()}`)}
                                                             </button>
@@ -277,6 +300,24 @@ const UserManagementPage: React.FC = () => {
                     </table>
                 </div>
             </div>
+
+            <CreateUserModal
+                isOpen={isCreateModalOpen}
+                onClose={() => setIsCreateModalOpen(false)}
+                onSuccess={() => {
+                    setIsCreateModalOpen(false);
+                    refetch();
+                }}
+            />
+            <EditUserModal
+                userId={editUserId}
+                isOpen={!!editUserId}
+                onClose={() => setEditUserId(null)}
+                onSuccess={() => {
+                    setEditUserId(null);
+                    queryClient.invalidateQueries({ queryKey: ['users'] });
+                }}
+            />
         </div>
     );
 };

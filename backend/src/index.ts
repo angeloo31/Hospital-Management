@@ -12,6 +12,8 @@ import rdvRoutes from './routes/rdvRoutes';
 import consultationRoutes from './routes/consultationRoutes';
 import userRoutes from './routes/userRoutes';
 import serviceRoutes from './routes/serviceRoutes';
+import optionRoutes from './routes/optionRoutes';
+import auditRoutes from './routes/auditRoutes';
 import { errorHandler, notFound } from './middlewares/errorHandler';
 import './models'; // Register all models
 
@@ -60,6 +62,8 @@ app.use('/api/rdv', rdvRoutes);
 app.use('/api/consultations', consultationRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/services', serviceRoutes);
+app.use('/api/options', optionRoutes);
+app.use('/api/audit', auditRoutes);
 
 // Error handling
 app.use(notFound);

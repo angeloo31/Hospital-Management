@@ -68,6 +68,7 @@ export const CreateEditRdvPage: React.FC = () => {
       duration: existingRdv.duration,
       motif: existingRdv.motif,
       notes: existingRdv.notes,
+      status: existingRdv.status,
     } : {
       medecin: !isSenior && !isSecretaire ? user?._id : '',
       duration: 30,
@@ -191,6 +192,20 @@ export const CreateEditRdvPage: React.FC = () => {
               </select>
             </div>
           </div>
+
+          {/* Status (Only in Edit Mode) */}
+          {isEdit && (
+            <div>
+              <label className="label">{t('common.status', { defaultValue: 'Statut' })}</label>
+              <select className={`input-field ${errors.status ? 'input-error' : ''}`} {...register('status')}>
+                <option value="PLANIFIE">{t('appointments.planifie', { defaultValue: 'Planifié' })}</option>
+                <option value="CONFIRME">{t('appointments.confirme', { defaultValue: 'Confirmé' })}</option>
+                <option value="EN_COURS">{t('appointments.en_cours', { defaultValue: 'En cours' })}</option>
+                <option value="TERMINE">{t('appointments.termine', { defaultValue: 'Terminé' })}</option>
+                <option value="ANNULE">{t('appointments.annule', { defaultValue: 'Annulé' })}</option>
+              </select>
+            </div>
+          )}
 
           {/* Motif */}
           <div>

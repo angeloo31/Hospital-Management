@@ -6,6 +6,8 @@ import DossierMedical from '../models/DossierMedical';
 import { AuthRequest } from '../middlewares/authMiddleware';
 import { Role, Grade } from '../models/User';
 import logger from '../config/logger';
+import { logAction } from '../services/auditService';
+import { AuditAction } from '../models/AuditLog';
 
 const createConsultationSchema = z.object({
   rendezvous: z.string().min(1, 'Rendez-vous requis'),
@@ -142,6 +144,16 @@ export const createConsultation = async (req: AuthRequest, res: Response): Promi
     ]);
 
     res.status(201).json({ consultation: populated, message: 'Consultation créée avec succès' });
+
+    // Audit Log
+    logAction({
+      action: AuditAction.CREATE,
+      resourceType: 'Consultation',
+      resourceId: consultation._id,
+      performedBy: req.user?._id || 'SYSTEM',
+      description: `Créé la consultation pour le patient ${populated.patient.firstName} ${populated.patient.lastName}`,
+      newState: populated.toObject()
+    });
   } catch (error) {
     logger.error('Create consultation error:', error);
     res.status(500).json({ message: 'Erreur lors de la création de la consultation' });
@@ -237,6 +249,9 @@ export const updateConsultation = async (req: AuthRequest, res: Response): Promi
       return;
     }
 
+    const oldConsult = await Consultation.findById(req.params.id);
+    const oldConsultState = oldConsult?.toObject();
+
     const updated = await Consultation.findByIdAndUpdate(
       req.params.id,
       { $set: result.data },
@@ -248,6 +263,19 @@ export const updateConsultation = async (req: AuthRequest, res: Response): Promi
       .populate('createdBy', 'firstName lastName role');
 
     res.json({ consultation: updated, message: 'Consultation mise à jour avec succès' });
+
+    // Audit Log
+    if (updated) {
+      logAction({
+        action: AuditAction.UPDATE,
+        resourceType: 'Consultation',
+        resourceId: updated._id,
+        performedBy: req.user?._id || 'SYSTEM',
+        description: `Mis à jour la consultation du patient ${updated.patient.firstName} ${updated.patient.lastName}`,
+        previousState: oldConsultState,
+        newState: updated.toObject()
+      });
+    }
   } catch (error) {
     logger.error('Update consultation error:', error);
     res.status(500).json({ message: 'Erreur lors de la mise à jour de la consultation' });

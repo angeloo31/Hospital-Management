@@ -4,6 +4,8 @@ import RendezVous, { RdvStatus } from '../models/RendezVous';
 import { AuthRequest } from '../middlewares/authMiddleware';
 import { Role, Grade } from '../models/User';
 import logger from '../config/logger';
+import { logAction } from '../services/auditService';
+import { AuditAction } from '../models/AuditLog';
 
 const createRdvSchema = z.object({
   patient: z.string().min(1, 'Patient requis'),
@@ -136,6 +138,16 @@ export const createRdv = async (req: AuthRequest, res: Response): Promise<void> 
     ]);
 
     res.status(201).json({ rdv: populated, message: 'Rendez-vous créé avec succès' });
+
+    // Audit Log
+    logAction({
+      action: AuditAction.CREATE,
+      resourceType: 'RendezVous',
+      resourceId: rdv._id,
+      performedBy: req.user?._id || 'SYSTEM',
+      description: `Créé un rendez-vous pour le patient ${populated.patient.firstName} ${populated.patient.lastName}`,
+      newState: populated.toObject()
+    });
   } catch (error) {
     logger.error('Create rdv error:', error);
     res.status(500).json({ message: 'Erreur lors de la création du rendez-vous' });
@@ -173,6 +185,8 @@ export const updateRdv = async (req: AuthRequest, res: Response): Promise<void> 
       ...(result.data.dateTime && { dateTime: new Date(result.data.dateTime) }),
     };
 
+    const oldRdvState = rdv.toObject();
+
     const updated = await RendezVous.findByIdAndUpdate(
       req.params.id,
       { $set: updateData },
@@ -181,7 +195,23 @@ export const updateRdv = async (req: AuthRequest, res: Response): Promise<void> 
       .populate('patient', 'firstName lastName dossierNumber')
       .populate('medecin', 'firstName lastName role');
 
+    if (!updated) {
+      res.status(404).json({ message: 'Rendez-vous introuvable' });
+      return;
+    }
+
     res.json({ rdv: updated, message: 'Rendez-vous mis à jour avec succès' });
+
+    // Audit Log
+    logAction({
+      action: AuditAction.UPDATE,
+      resourceType: 'RendezVous',
+      resourceId: updated._id,
+      performedBy: req.user?._id || 'SYSTEM',
+      description: `Mis à jour le rendez-vous de ${updated.patient.firstName} ${updated.patient.lastName}`,
+      previousState: oldRdvState,
+      newState: updated.toObject()
+    });
   } catch (error) {
     logger.error('Update rdv error:', error);
     res.status(500).json({ message: 'Erreur lors de la mise à jour du rendez-vous' });
@@ -192,7 +222,7 @@ export const cancelRdv = async (req: AuthRequest, res: Response): Promise<void> 
   try {
     const { cancelReason } = req.body;
 
-    const rdv = await RendezVous.findById(req.params.id);
+    const rdv = await RendezVous.findById(req.params.id).populate('patient', 'firstName lastName');
     if (!rdv) {
       res.status(404).json({ message: 'Rendez-vous introuvable' });
       return;
@@ -208,24 +238,50 @@ export const cancelRdv = async (req: AuthRequest, res: Response): Promise<void> 
       return;
     }
 
+    const oldState = rdv.toObject();
     rdv.status = RdvStatus.ANNULE;
     rdv.cancelReason = cancelReason || 'Annulé par l\'utilisateur';
     await rdv.save();
 
     res.json({ rdv, message: 'Rendez-vous annulé avec succès' });
+
+    // Audit Log
+    logAction({
+      action: AuditAction.STATUS_CHANGE,
+      resourceType: 'RendezVous',
+      resourceId: rdv._id,
+      performedBy: req.user?._id || 'SYSTEM',
+      description: `Annulé le rendez-vous de ${(rdv.patient as any).firstName} ${(rdv.patient as any).lastName}`,
+      previousState: oldState,
+      newState: rdv.toObject()
+    });
   } catch (error) {
+    logger.error('Cancel rdv error:', error);
     res.status(500).json({ message: 'Erreur lors de l\'annulation du rendez-vous' });
   }
 };
 
 export const deleteRdv = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
+    const oldRdv = await RendezVous.findById(req.params.id).populate('patient', 'firstName lastName');
     const rdv = await RendezVous.findByIdAndDelete(req.params.id);
     if (!rdv) {
       res.status(404).json({ message: 'Rendez-vous introuvable' });
       return;
     }
     res.json({ message: 'Rendez-vous supprimé avec succès' });
+
+    // Audit Log
+    if (oldRdv) {
+      logAction({
+        action: AuditAction.DELETE,
+        resourceType: 'RendezVous',
+        resourceId: oldRdv._id,
+        performedBy: req.user?._id || 'SYSTEM',
+        description: `Supprimé le rendez-vous de ${(oldRdv.patient as any).firstName} ${(oldRdv.patient as any).lastName}`,
+        previousState: oldRdv.toObject()
+      });
+    }
   } catch (error) {
     res.status(500).json({ message: 'Erreur lors de la suppression du rendez-vous' });
   }

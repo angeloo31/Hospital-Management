@@ -21,6 +21,7 @@ import CreatePatientPage from './pages/CreatePatient';
 import ConsultationsPage from './pages/Consultations';
 import ProfilePage from './pages/Profile';
 import UserManagementPage from './pages/UserManagement';
+import ActivityLogsPage from './pages/ActivityLogs';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -73,6 +74,7 @@ const App: React.FC = () => {
                     element={<ProtectedRoute allowedRoles={[Role.ADMIN]} />}
                   >
                     <Route path="/admin/users" element={<UserManagementPage />} />
+                    <Route path="/admin/logs" element={<ActivityLogsPage />} />
                   </Route>
 
                   <Route

@@ -752,3 +752,23 @@ Use mongoose.model(name, schema)
     at FindCursor.fetchBatch (C:\Users\asus\OneDrive\Bureau\usto\ING4\S2\Hospital\Hospital-Management\backend\node_modules\mongodb\src\cursor\abstract_cursor.ts:987:7)
     at FindCursor.next (C:\Users\asus\OneDrive\Bureau\usto\ING4\S2\Hospital\Hospital-Management\backend\node_modules\mongodb\src\cursor\abstract_cursor.ts:608:9)
     at Collection.findOne (C:\Users\asus\OneDrive\Bureau\usto\ING4\S2\Hospital\Hospital-Management\backend\node_modules\mongodb\src\collection.ts:552:20)
+2026-03-21 14:50:05 [error]: 404 - Route non trouvée: /api/patients?page=1&limit=20 - /api/patients?page=1&limit=20 - GET - ::1
+2026-03-21 14:50:06 [error]: 404 - Route non trouvée: /api/patients?page=1&limit=20 - /api/patients?page=1&limit=20 - GET - ::1
+2026-03-21 14:50:07 [error]: 404 - Route non trouvée: /api/patients?page=1&limit=20 - /api/patients?page=1&limit=20 - GET - ::1
+2026-03-21 14:50:08 [error]: 404 - Route non trouvée: /api/patients?page=1&limit=20 - /api/patients?page=1&limit=20 - GET - ::1
+2026-03-21 14:58:53 [error]: MongoServerError: E11000 duplicate key error collection: test.users index: numeroOrdre_1 dup key: { numeroOrdre: "514" }
+    at InsertOneOperation.handleOk (C:\Users\asus\OneDrive\Bureau\usto\ING4\S2\Hospital\Hospital-Management\backend\node_modules\mongodb\src\operations\insert.ts:79:13)
+    at tryOperation (C:\Users\asus\OneDrive\Bureau\usto\ING4\S2\Hospital\Hospital-Management\backend\node_modules\mongodb\src\operations\execute_operation.ts:290:26)
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at executeOperation (C:\Users\asus\OneDrive\Bureau\usto\ING4\S2\Hospital\Hospital-Management\backend\node_modules\mongodb\src\operations\execute_operation.ts:119:12)
+    at Collection.insertOne (C:\Users\asus\OneDrive\Bureau\usto\ING4\S2\Hospital\Hospital-Management\backend\node_modules\mongodb\src\collection.ts:294:12)
+2026-03-21 14:58:56 [error]: MongoServerError: E11000 duplicate key error collection: test.users index: numeroOrdre_1 dup key: { numeroOrdre: "514" }
+    at InsertOneOperation.handleOk (C:\Users\asus\OneDrive\Bureau\usto\ING4\S2\Hospital\Hospital-Management\backend\node_modules\mongodb\src\operations\insert.ts:79:13)
+    at tryOperation (C:\Users\asus\OneDrive\Bureau\usto\ING4\S2\Hospital\Hospital-Management\backend\node_modules\mongodb\src\operations\execute_operation.ts:290:26)
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at executeOperation (C:\Users\asus\OneDrive\Bureau\usto\ING4\S2\Hospital\Hospital-Management\backend\node_modules\mongodb\src\operations\execute_operation.ts:119:12)
+    at Collection.insertOne (C:\Users\asus\OneDrive\Bureau\usto\ING4\S2\Hospital\Hospital-Management\backend\node_modules\mongodb\src\collection.ts:294:12)
+2026-03-21 15:28:36 [error]: Error: Refresh token révoqué
+    at verifyRefreshToken (C:\Users\asus\OneDrive\Bureau\usto\ING4\S2\Hospital\Hospital-Management\backend\src\utils\jwt.ts:42:11)
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at refreshToken (C:\Users\asus\OneDrive\Bureau\usto\ING4\S2\Hospital\Hospital-Management\backend\src\controllers\authController.ts:120:29)
