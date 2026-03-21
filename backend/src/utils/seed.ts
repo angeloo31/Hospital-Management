@@ -32,16 +32,16 @@ const seed = async () => {
   const hashedPw = await hashPassword('Password123!');
 
   const senior = await Medecin.create({
-    email: 'senior@hospital.fr',
+    email: 'senior@hospital.dz',
     password: hashedPw,
     firstName: 'Docteur',
-    lastName: 'Martin',
+    lastName: 'Mansouri',
     role: Role.MEDECIN,
     grade: Grade.SENIOR,
     specialite: 'Cardiologie',
-    numeroOrdre: 'MED12345',
+    numeroOrdre: 'MED12345/09',
     service: cardiologie._id,
-    phone: '+33 1 23 45 67 89',
+    phone: '+213 550 12 34 56',
     isActive: true,
   });
 
@@ -50,36 +50,36 @@ const seed = async () => {
   await cardiologie.save();
 
   const junior = await Medecin.create({
-    email: 'junior@hospital.fr',
+    email: 'junior@hospital.dz',
     password: hashedPw,
     firstName: 'Docteur',
-    lastName: 'Dubois',
+    lastName: 'Benali',
     role: Role.MEDECIN,
     grade: Grade.JUNIOR,
     specialite: 'Généraliste',
-    numeroOrdre: 'MED67890',
+    numeroOrdre: 'MED67890/16',
     service: cardiologie._id,
-    phone: '+33 1 23 45 67 90',
+    phone: '+213 660 12 34 56',
     isActive: true,
   });
 
   const staff = await Secretaire.create({
-    email: 'secretaire@hospital.fr',
+    email: 'secretaire@hospital.dz',
     password: hashedPw,
-    firstName: 'Marie',
-    lastName: 'Lefebvre',
+    firstName: 'Amira',
+    lastName: 'Brahimi',
     role: Role.SECRETAIRE,
     codePoste: 'STF-001',
     service: cardiologie._id,
-    phone: '+33 1 23 45 67 91',
+    phone: '+213 770 12 34 56',
     isActive: true,
   });
 
   const admin = await User.create({
-    email: 'admin@hospital.fr',
+    email: 'admin@hospital.dz',
     password: hashedPw,
-    firstName: 'Super',
-    lastName: 'Admin',
+    firstName: 'Yassine',
+    lastName: 'Belkacem',
     role: Role.ADMIN,
     isActive: true,
   });
@@ -89,38 +89,38 @@ const seed = async () => {
   // Create patients
   const patientData = [
     {
-      firstName: 'Jean',
-      lastName: 'Dupont',
+      firstName: 'Mohamed',
+      lastName: 'Amrani',
       birthDate: new Date('1980-05-15'),
-      phone: '+33 6 12 34 56 78',
-      email: 'jean.dupont@email.fr',
+      phone: '+213 551 22 33 44',
+      email: 'mohamed.amrani@email.dz',
       gender: 'M',
       bloodGroup: 'A+',
       numSecu: '1800575123456',
-      address: '12 Rue de la Paix, 75001 Paris',
+      address: 'Cité des 500 logements, Alger Centre',
       createdBy: staff._id,
     },
     {
-      firstName: 'Marie',
-      lastName: 'Bernard',
+      firstName: 'Fatima',
+      lastName: 'Zohra',
       birthDate: new Date('1990-11-22'),
-      phone: '+33 6 98 76 54 32',
-      email: 'marie.bernard@email.fr',
+      phone: '+213 661 99 88 77',
+      email: 'fatima.zohra@email.dz',
       gender: 'F',
       bloodGroup: 'O-',
       numSecu: '2901169123456',
-      address: '45 Avenue des Fleurs, 69001 Lyon',
+      address: 'Quartier Akid Lotfi, Oran',
       createdBy: staff._id,
     },
     {
-      firstName: 'Pierre',
-      lastName: 'Moreau',
+      firstName: 'Ahmed',
+      lastName: 'Messaoudi',
       birthDate: new Date('1965-03-08'),
-      phone: '+33 6 11 22 33 44',
+      phone: '+213 771 00 11 22',
       gender: 'M',
       bloodGroup: 'B+',
       numSecu: '1650313123456',
-      address: '8 Rue Victor Hugo, 13001 Marseille',
+      address: 'Boulevard de l\'ALN, Constantine',
       createdBy: senior._id,
     },
   ];
@@ -130,7 +130,7 @@ const seed = async () => {
     const p = await Patient.create(data);
     patients.push(p);
     // Create DossierMedical
-    await DossierMedical.create({ patientId: p._id });
+    await DossierMedical.create({ patientId: p._id, createdBy: staff._id });
   }
 
   logger.info('✅ Patients and Medical Dossiers created');
@@ -161,10 +161,10 @@ const seed = async () => {
 
   logger.info('\n🏥 ===== NEW ARCHITECTURE SEED COMPLETE =====');
   logger.info('Test credentials (all passwords: Password123!):');
-  logger.info('  ADMIN             → admin@hospital.fr');
-  logger.info('  SENIOR (MEDECIN)  → senior@hospital.fr');
-  logger.info('  JUNIOR (MEDECIN)  → junior@hospital.fr');
-  logger.info('  SECRETAIRE        → secretaire@hospital.fr');
+  logger.info('  ADMIN             → admin@hospital.dz');
+  logger.info('  SENIOR (MEDECIN)  → senior@hospital.dz');
+  logger.info('  JUNIOR (MEDECIN)  → junior@hospital.dz');
+  logger.info('  SECRETAIRE        → secretaire@hospital.dz');
   logger.info('============================================\n');
 
   await mongoose.connection.close();

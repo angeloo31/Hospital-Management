@@ -152,27 +152,27 @@ const PatientDetailPage: React.FC = () => {
           <h3 className="section-title mb-4">{t('profile.edit_profile')}</h3>
           <form onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="label">Prénom</label>
+              <label className="label">{t('common.first_name') || 'Prénom'}</label>
               <input className="input-field" {...register('firstName', { required: true })} />
             </div>
             <div>
-              <label className="label">Nom</label>
+              <label className="label">{t('common.last_name') || 'Nom'}</label>
               <input className="input-field" {...register('lastName', { required: true })} />
             </div>
             <div>
-              <label className="label">Téléphone</label>
+              <label className="label">{t('common.phone') || 'Téléphone'}</label>
               <input className="input-field" {...register('phone', { required: true })} />
             </div>
             <div>
-              <label className="label">Email</label>
+              <label className="label">{t('common.email') || 'Email'}</label>
               <input type="email" className="input-field" {...register('email')} />
             </div>
             <div>
-              <label className="label">Date de naissance</label>
+              <label className="label">{t('common.birth_date') || 'Date de naissance'}</label>
               <input type="date" className="input-field" {...register('birthDate')} />
             </div>
             <div>
-              <label className="label">Adresse</label>
+              <label className="label">{t('common.address') || 'Adresse'}</label>
               <input className="input-field" {...register('address')} />
             </div>
             <div className="sm:col-span-2 flex justify-end gap-3">

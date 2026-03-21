@@ -52,7 +52,7 @@ const CreatePatientPage: React.FC = () => {
               <label className="label">{t('patients.first_name')} *</label>
               <input
                 className={`input-field ${errors.firstName ? 'input-error' : ''}`}
-                placeholder="Jean"
+                placeholder="Mohamed"
                 {...register('firstName', { required: t('profile.first_name_req'), minLength: { value: 2, message: t('profile.min_chars', { count: 2 }) } })}
               />
               {errors.firstName && <p className="text-red-500 text-xs mt-1">{errors.firstName.message}</p>}
@@ -61,7 +61,7 @@ const CreatePatientPage: React.FC = () => {
               <label className="label">{t('patients.last_name')} *</label>
               <input
                 className={`input-field ${errors.lastName ? 'input-error' : ''}`}
-                placeholder="Dupont"
+                placeholder="Amrani"
                 {...register('lastName', { required: t('profile.last_name_req'), minLength: { value: 2, message: t('profile.min_chars', { count: 2 }) } })}
               />
               {errors.lastName && <p className="text-red-500 text-xs mt-1">{errors.lastName.message}</p>}
@@ -98,7 +98,7 @@ const CreatePatientPage: React.FC = () => {
               <input
                 type="tel"
                 className={`input-field ${errors.phone ? 'input-error' : ''}`}
-                placeholder="+33 6 12 34 56 78"
+                placeholder="+213 550 12 34 56"
                 {...register('phone', { required: t('patients.phone') })}
               />
               {errors.phone && <p className="text-red-500 text-xs mt-1">{errors.phone.message}</p>}
@@ -119,7 +119,7 @@ const CreatePatientPage: React.FC = () => {
             <input
               type="email"
               className={`input-field ${errors.email ? 'input-error' : ''}`}
-              placeholder="patient@email.fr"
+              placeholder="patient@email.dz"
               {...register('email', { pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: t('common.invalid_email') } })}
             />
             {errors.email && <p className="text-red-500 text-xs mt-1">{errors.email.message}</p>}
@@ -129,7 +129,7 @@ const CreatePatientPage: React.FC = () => {
             <label className="label">{t('patients.address')}</label>
             <input
               className="input-field"
-              placeholder="12 Rue de la Paix, 75001 Paris"
+              placeholder="Cité des 500 logements, Alger"
               {...register('address')}
             />
           </div>

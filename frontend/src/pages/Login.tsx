@@ -135,7 +135,7 @@ const LoginPage: React.FC = () => {
                     id="email"
                     type="email"
                     autoComplete="email"
-                    placeholder="votre@email.fr"
+                    placeholder="votre@email.dz"
                     className={`w-full pl-11 pr-4 py-3 bg-slate-50 dark:bg-slate-900/50 border ${errors.email ? 'border-red-400 focus:ring-red-400/20' : 'border-slate-200 dark:border-slate-700 focus:border-primary-500 focus:ring-primary-500/20'} rounded-2xl text-slate-900 dark:text-white font-medium placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-4 transition-all duration-200`}
                     {...register('email', {
                       required: t('login.email_label') as string,
@@ -215,10 +215,10 @@ const LoginPage: React.FC = () => {
               </p>
               <div className="flex flex-wrap justify-center gap-1.5">
                 {[
-                  { role: t('roles.admin'), email: 'admin@hospital.fr', color: 'bg-red-50 text-red-700 border-red-200 hover:bg-red-100 dark:bg-red-900/20 dark:text-red-400 dark:border-red-800/50 dark:hover:bg-red-900/40' },
-                  { role: t('roles.senior'), email: 'senior@hospital.fr', color: 'bg-purple-50 text-purple-700 border-purple-200 hover:bg-purple-100 dark:bg-purple-900/20 dark:text-purple-400 dark:border-purple-800/50 dark:hover:bg-purple-900/40' },
-                  { role: t('roles.junior'), email: 'junior@hospital.fr', color: 'bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100 dark:bg-blue-900/20 dark:text-blue-400 dark:border-blue-800/50 dark:hover:bg-blue-900/40' },
-                  { role: t('roles.secretaire'), email: 'secretaire@hospital.fr', color: 'bg-orange-50 text-orange-700 border-orange-200 hover:bg-orange-100 dark:bg-orange-900/20 dark:text-orange-400 dark:border-orange-800/50 dark:hover:bg-orange-900/40' },
+                  { role: t('roles.admin'), email: 'admin@hospital.dz', color: 'bg-red-50 text-red-700 border-red-200 hover:bg-red-100 dark:bg-red-900/20 dark:text-red-400 dark:border-red-800/50 dark:hover:bg-red-900/40' },
+                  { role: t('roles.senior'), email: 'senior@hospital.dz', color: 'bg-purple-50 text-purple-700 border-purple-200 hover:bg-purple-100 dark:bg-purple-900/20 dark:text-purple-400 dark:border-purple-800/50 dark:hover:bg-purple-900/40' },
+                  { role: t('roles.junior'), email: 'junior@hospital.dz', color: 'bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100 dark:bg-blue-900/20 dark:text-blue-400 dark:border-blue-800/50 dark:hover:bg-blue-900/40' },
+                  { role: t('roles.secretaire'), email: 'secretaire@hospital.dz', color: 'bg-orange-50 text-orange-700 border-orange-200 hover:bg-orange-100 dark:bg-orange-900/20 dark:text-orange-400 dark:border-orange-800/50 dark:hover:bg-orange-900/40' },
                 ].map((demo) => (
                   <button
                     type="button"

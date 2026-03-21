@@ -1152,3 +1152,69 @@ Use mongoose.model(name, schema)
 2026-03-21 15:38:38 [info]: 🏥 Hospital RDV Backend running on port 5005
 2026-03-21 15:38:38 [info]: Environment: development
 2026-03-21 15:38:38 [info]: MongoDB Connected: ac-ucmyxns-shard-00-00.ri1mrg4.mongodb.net
+2026-03-21 15:45:51 [info]: Fetching all users for Admin admin@hospital.fr. Found: 6
+2026-03-21 15:45:58 [info]: Fetching all users for Admin admin@hospital.fr. Found: 6
+2026-03-21 15:45:58 [info]: Fetching all users for Admin admin@hospital.fr. Found: 6
+2026-03-21 15:46:31 [info]: Fetching pending users for Admin admin@hospital.fr. Found: 0
+2026-03-21 15:52:20 [info]: Connected to MongoDB for seeding...
+2026-03-21 15:52:21 [info]: Cleared existing seed data
+2026-03-21 15:52:22 [info]: ✅ Admin, Specialized Users and Services created
+2026-03-21 15:52:22 [error]: ValidationError: DossierMedical validation failed: createdBy: Path `createdBy` is required.
+    at model.Document.invalidate (C:\Users\asus\OneDrive\Bureau\usto\ING4\S2\Hospital\Hospital-Management\backend\node_modules\mongoose\lib\document.js:3381:32)
+    at C:\Users\asus\OneDrive\Bureau\usto\ING4\S2\Hospital\Hospital-Management\backend\node_modules\mongoose\lib\document.js:3142:17
+    at C:\Users\asus\OneDrive\Bureau\usto\ING4\S2\Hospital\Hospital-Management\backend\node_modules\mongoose\lib\schemaType.js:1446:9
+    at processTicksAndRejections (node:internal/process/task_queues:85:11)
+2026-03-21 15:52:35 [info]: Connected to MongoDB for seeding...
+2026-03-21 15:52:36 [info]: Cleared existing seed data
+2026-03-21 15:52:37 [info]: ✅ Admin, Specialized Users and Services created
+2026-03-21 15:52:37 [error]: ValidationError: DossierMedical validation failed: createdBy: Path `createdBy` is required.
+    at model.Document.invalidate (C:\Users\asus\OneDrive\Bureau\usto\ING4\S2\Hospital\Hospital-Management\backend\node_modules\mongoose\lib\document.js:3381:32)
+    at C:\Users\asus\OneDrive\Bureau\usto\ING4\S2\Hospital\Hospital-Management\backend\node_modules\mongoose\lib\document.js:3142:17
+    at C:\Users\asus\OneDrive\Bureau\usto\ING4\S2\Hospital\Hospital-Management\backend\node_modules\mongoose\lib\schemaType.js:1446:9
+    at processTicksAndRejections (node:internal/process/task_queues:85:11)
+2026-03-21 15:52:49 [info]: Connected to MongoDB for seeding...
+2026-03-21 15:52:50 [info]: Cleared existing seed data
+2026-03-21 15:52:50 [info]: ✅ Admin, Specialized Users and Services created
+2026-03-21 15:52:50 [error]: ValidationError: DossierMedical validation failed: createdBy: Path `createdBy` is required.
+    at model.Document.invalidate (C:\Users\asus\OneDrive\Bureau\usto\ING4\S2\Hospital\Hospital-Management\backend\node_modules\mongoose\lib\document.js:3381:32)
+    at C:\Users\asus\OneDrive\Bureau\usto\ING4\S2\Hospital\Hospital-Management\backend\node_modules\mongoose\lib\document.js:3142:17
+    at C:\Users\asus\OneDrive\Bureau\usto\ING4\S2\Hospital\Hospital-Management\backend\node_modules\mongoose\lib\schemaType.js:1446:9
+    at processTicksAndRejections (node:internal/process/task_queues:85:11)
+2026-03-21 15:53:09 [info]: Connected to MongoDB for seeding...
+2026-03-21 15:53:10 [info]: Cleared existing seed data
+2026-03-21 15:53:10 [info]: ✅ Admin, Specialized Users and Services created
+2026-03-21 15:53:10 [error]: ValidationError: DossierMedical validation failed: createdBy: Path `createdBy` is required.
+    at model.Document.invalidate (C:\Users\asus\OneDrive\Bureau\usto\ING4\S2\Hospital\Hospital-Management\backend\node_modules\mongoose\lib\document.js:3381:32)
+    at C:\Users\asus\OneDrive\Bureau\usto\ING4\S2\Hospital\Hospital-Management\backend\node_modules\mongoose\lib\document.js:3142:17
+    at C:\Users\asus\OneDrive\Bureau\usto\ING4\S2\Hospital\Hospital-Management\backend\node_modules\mongoose\lib\schemaType.js:1446:9
+    at processTicksAndRejections (node:internal/process/task_queues:85:11)
+2026-03-21 15:53:41 [info]: Connected to MongoDB for seeding...
+2026-03-21 15:53:42 [info]: Cleared existing seed data
+2026-03-21 15:53:43 [info]: ✅ Admin, Specialized Users and Services created
+2026-03-21 15:53:43 [error]: ValidationError: DossierMedical validation failed: createdBy: Path `createdBy` is required.
+    at model.Document.invalidate (C:\Users\asus\OneDrive\Bureau\usto\ING4\S2\Hospital\Hospital-Management\backend\node_modules\mongoose\lib\document.js:3381:32)
+    at C:\Users\asus\OneDrive\Bureau\usto\ING4\S2\Hospital\Hospital-Management\backend\node_modules\mongoose\lib\document.js:3142:17
+    at C:\Users\asus\OneDrive\Bureau\usto\ING4\S2\Hospital\Hospital-Management\backend\node_modules\mongoose\lib\schemaType.js:1446:9
+    at processTicksAndRejections (node:internal/process/task_queues:85:11)
+2026-03-21 15:54:00 [info]: Connected to MongoDB for seeding...
+2026-03-21 15:54:01 [info]: Cleared existing seed data
+2026-03-21 15:54:01 [info]: ✅ Admin, Specialized Users and Services created
+2026-03-21 15:54:02 [error]: ValidationError: DossierMedical validation failed: createdBy: Path `createdBy` is required.
+    at model.Document.invalidate (C:\Users\asus\OneDrive\Bureau\usto\ING4\S2\Hospital\Hospital-Management\backend\node_modules\mongoose\lib\document.js:3381:32)
+    at C:\Users\asus\OneDrive\Bureau\usto\ING4\S2\Hospital\Hospital-Management\backend\node_modules\mongoose\lib\document.js:3142:17
+    at C:\Users\asus\OneDrive\Bureau\usto\ING4\S2\Hospital\Hospital-Management\backend\node_modules\mongoose\lib\schemaType.js:1446:9
+    at processTicksAndRejections (node:internal/process/task_queues:85:11)
+2026-03-21 15:55:22 [info]: Connected to MongoDB for seeding...
+2026-03-21 15:55:23 [info]: Cleared existing seed data
+2026-03-21 15:55:24 [info]: ✅ Admin, Specialized Users and Services created
+2026-03-21 15:55:24 [info]: ✅ Patients and Medical Dossiers created
+2026-03-21 15:55:24 [info]: ✅ RendezVous created
+2026-03-21 15:57:36 [error]: TypeError: Cannot read properties of null (reading '_id')
+    at generateRefreshToken (C:\Users\asus\OneDrive\Bureau\usto\ING4\S2\Hospital\Hospital-Management\backend\src\utils\jwt.ts:25:16)
+    at refreshToken (C:\Users\asus\OneDrive\Bureau\usto\ING4\S2\Hospital\Hospital-Management\backend\src\controllers\authController.ts:136:55)
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)
+2026-03-21 15:57:44 [info]: User admin@hospital.dz logged in successfully
+2026-03-21 15:57:44 [info]: Fetching pending users for Admin admin@hospital.dz. Found: 0
+2026-03-21 15:58:05 [info]: Fetching all users for Admin admin@hospital.dz. Found: 4
+2026-03-21 15:58:24 [info]: Fetching all users for Admin admin@hospital.dz. Found: 4
+2026-03-21 15:58:24 [info]: Fetching all users for Admin admin@hospital.dz. Found: 4

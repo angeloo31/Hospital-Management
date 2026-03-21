@@ -165,7 +165,7 @@ const ProfilePage: React.FC = () => {
               <label className="label">{t('patients.phone')}</label>
               <input
                 className="input-field"
-                placeholder="+33 6 12 34 56 78"
+                placeholder="+213 5XX XX XX XX"
                 {...registerProfile('phone')}
               />
             </div>

@@ -186,7 +186,7 @@ const ActivityLogs: React.FC = () => {
         ADMIN: 'Administrateur',
         MEDECIN: 'Médecin',
         SECRETAIRE: 'Secrétaire',
-        INFIRMIER: 'Infiermier',
+        INFIRMIER: 'Infirmier',
     };
 
     // Build ID to Name map from logs and fetched users
@@ -241,7 +241,7 @@ const ActivityLogs: React.FC = () => {
         if (!prev && next) {
             return (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {Object.entries(next).map(([key, value]) => (
+                    {(Object.entries(next) as [string, any][]).map(([key, value]) => (
                         value && !ignoredFields.includes(key) && typeof value !== 'object' && (
                             <div key={key} className="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm transition-all">
                                 <span className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1 block">

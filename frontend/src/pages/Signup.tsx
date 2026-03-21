@@ -128,7 +128,7 @@ const SignupPage: React.FC = () => {
                                     <input
                                         {...register('firstName', { required: true })}
                                         className={`input-field ${errors.firstName ? 'border-red-500' : ''}`}
-                                        placeholder="Jean"
+                                        placeholder="Mohamed"
                                     />
                                 </div>
                                 <div>
@@ -136,7 +136,7 @@ const SignupPage: React.FC = () => {
                                     <input
                                         {...register('lastName', { required: true })}
                                         className={`input-field ${errors.lastName ? 'border-red-500' : ''}`}
-                                        placeholder="Dupont"
+                                        placeholder="Brahimi"
                                     />
                                 </div>
                             </div>
@@ -147,7 +147,7 @@ const SignupPage: React.FC = () => {
                                     type="email"
                                     {...register('email', { required: true })}
                                     className={`input-field ${errors.email ? 'border-red-500' : ''}`}
-                                    placeholder="jean.dupont@hospital.fr"
+                                    placeholder="mohamed.brahimi@hospital.dz"
                                 />
                             </div>
 
@@ -208,7 +208,7 @@ const SignupPage: React.FC = () => {
                                         </div>
                                         <div>
                                             <label className="label">{t('common.order_number') || 'Numéro d\'ordre'}</label>
-                                            <input {...register('numeroOrdre', { required: selectedRole === Role.MEDECIN })} className="input-field" placeholder="12345/67" />
+                                            <input {...register('numeroOrdre', { required: selectedRole === Role.MEDECIN })} className="input-field" placeholder="12345/16" />
                                         </div>
                                     </>
                                 )}

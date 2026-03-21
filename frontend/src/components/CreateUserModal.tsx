@@ -101,7 +101,7 @@ const CreateUserModal: React.FC<CreateUserModalProps> = ({ isOpen, onClose, onSu
                                 <input
                                     {...register('firstName', { required: true })}
                                     className={`input-field ${errors.firstName ? 'border-red-500 dark:border-red-500' : ''}`}
-                                    placeholder="Jean"
+                                    placeholder="Ahmed"
                                 />
                             </div>
                             <div>
@@ -109,7 +109,7 @@ const CreateUserModal: React.FC<CreateUserModalProps> = ({ isOpen, onClose, onSu
                                 <input
                                     {...register('lastName', { required: true })}
                                     className={`input-field ${errors.lastName ? 'border-red-500 dark:border-red-500' : ''}`}
-                                    placeholder="Dupont"
+                                    placeholder="Belkacem"
                                 />
                             </div>
                         </div>
@@ -120,7 +120,7 @@ const CreateUserModal: React.FC<CreateUserModalProps> = ({ isOpen, onClose, onSu
                                 type="email"
                                 {...register('email', { required: true })}
                                 className={`input-field ${errors.email ? 'border-red-500 dark:border-red-500' : ''}`}
-                                placeholder="jean.dupont@hospital.fr"
+                                placeholder="ahmed.belkacem@hospital.dz"
                             />
                         </div>
 

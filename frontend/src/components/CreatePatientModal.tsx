@@ -52,12 +52,12 @@ export const CreatePatientModal: React.FC<Props> = ({ onClose, onSuccess }) => {
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="label">{t('patients.first_name')} *</label>
-              <input className={`input-field ${errors.firstName ? 'input-error' : ''}`} placeholder="Jean" {...register('firstName', { required: t('patients.first_name'), minLength: 2 })} />
+              <input className={`input-field ${errors.firstName ? 'input-error' : ''}`} placeholder="Mohamed" {...register('firstName', { required: t('patients.first_name'), minLength: 2 })} />
               {errors.firstName && <p className="text-red-500 text-xs mt-1">{errors.firstName.message}</p>}
             </div>
             <div>
               <label className="label">{t('patients.last_name')} *</label>
-              <input className={`input-field ${errors.lastName ? 'input-error' : ''}`} placeholder="Dupont" {...register('lastName', { required: t('patients.last_name'), minLength: 2 })} />
+              <input className={`input-field ${errors.lastName ? 'input-error' : ''}`} placeholder="Amrani" {...register('lastName', { required: t('patients.last_name'), minLength: 2 })} />
               {errors.lastName && <p className="text-red-500 text-xs mt-1">{errors.lastName.message}</p>}
             </div>
           </div>
@@ -78,7 +78,7 @@ export const CreatePatientModal: React.FC<Props> = ({ onClose, onSuccess }) => {
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="label">{t('patients.phone')} *</label>
-              <input type="tel" className={`input-field ${errors.phone ? 'input-error' : ''}`} placeholder="+33 6 12 34 56 78" {...register('phone', { required: t('patients.phone') })} />
+              <input type="tel" className={`input-field ${errors.phone ? 'input-error' : ''}`} placeholder="+213 550 12 34 56" {...register('phone', { required: t('patients.phone') })} />
             </div>
             <div>
               <label className="label">{t('patients.blood_group')}</label>
@@ -90,12 +90,12 @@ export const CreatePatientModal: React.FC<Props> = ({ onClose, onSuccess }) => {
           </div>
           <div>
             <label className="label">{t('patients.email')}</label>
-            <input type="email" className={`input-field ${errors.email ? 'input-error' : ''}`} placeholder="patient@email.fr" {...register('email', { pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: t('common.invalid_email', { defaultValue: 'Invalid email' }) } })} />
+            <input type="email" className={`input-field ${errors.email ? 'input-error' : ''}`} placeholder="patient@email.dz" {...register('email', { pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: t('common.invalid_email', { defaultValue: 'Invalid email' }) } })} />
             {errors.email && <p className="text-red-500 text-xs mt-1">{errors.email.message}</p>}
           </div>
           <div>
             <label className="label">{t('patients.address')}</label>
-            <input className="input-field" placeholder="12 Rue de la Paix, 75001 Paris" {...register('address')} />
+            <input className="input-field" placeholder="Cité des 500 logements, Alger" {...register('address')} />
           </div>
           <div className="flex gap-3 pt-4 border-t mt-4">
             <button type="button" onClick={onClose} className="btn-secondary flex-1">{t('common.cancel')}</button>

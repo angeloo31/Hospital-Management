@@ -772,3 +772,33 @@ Use mongoose.model(name, schema)
     at verifyRefreshToken (C:\Users\asus\OneDrive\Bureau\usto\ING4\S2\Hospital\Hospital-Management\backend\src\utils\jwt.ts:42:11)
     at processTicksAndRejections (node:internal/process/task_queues:105:5)
     at refreshToken (C:\Users\asus\OneDrive\Bureau\usto\ING4\S2\Hospital\Hospital-Management\backend\src\controllers\authController.ts:120:29)
+2026-03-21 15:52:22 [error]: ValidationError: DossierMedical validation failed: createdBy: Path `createdBy` is required.
+    at model.Document.invalidate (C:\Users\asus\OneDrive\Bureau\usto\ING4\S2\Hospital\Hospital-Management\backend\node_modules\mongoose\lib\document.js:3381:32)
+    at C:\Users\asus\OneDrive\Bureau\usto\ING4\S2\Hospital\Hospital-Management\backend\node_modules\mongoose\lib\document.js:3142:17
+    at C:\Users\asus\OneDrive\Bureau\usto\ING4\S2\Hospital\Hospital-Management\backend\node_modules\mongoose\lib\schemaType.js:1446:9
+    at processTicksAndRejections (node:internal/process/task_queues:85:11)
+2026-03-21 15:52:37 [error]: ValidationError: DossierMedical validation failed: createdBy: Path `createdBy` is required.
+    at model.Document.invalidate (C:\Users\asus\OneDrive\Bureau\usto\ING4\S2\Hospital\Hospital-Management\backend\node_modules\mongoose\lib\document.js:3381:32)
+    at C:\Users\asus\OneDrive\Bureau\usto\ING4\S2\Hospital\Hospital-Management\backend\node_modules\mongoose\lib\document.js:3142:17
+    at C:\Users\asus\OneDrive\Bureau\usto\ING4\S2\Hospital\Hospital-Management\backend\node_modules\mongoose\lib\schemaType.js:1446:9
+    at processTicksAndRejections (node:internal/process/task_queues:85:11)
+2026-03-21 15:52:50 [error]: ValidationError: DossierMedical validation failed: createdBy: Path `createdBy` is required.
+    at model.Document.invalidate (C:\Users\asus\OneDrive\Bureau\usto\ING4\S2\Hospital\Hospital-Management\backend\node_modules\mongoose\lib\document.js:3381:32)
+    at C:\Users\asus\OneDrive\Bureau\usto\ING4\S2\Hospital\Hospital-Management\backend\node_modules\mongoose\lib\document.js:3142:17
+    at C:\Users\asus\OneDrive\Bureau\usto\ING4\S2\Hospital\Hospital-Management\backend\node_modules\mongoose\lib\schemaType.js:1446:9
+    at processTicksAndRejections (node:internal/process/task_queues:85:11)
+2026-03-21 15:53:10 [error]: ValidationError: DossierMedical validation failed: createdBy: Path `createdBy` is required.
+    at model.Document.invalidate (C:\Users\asus\OneDrive\Bureau\usto\ING4\S2\Hospital\Hospital-Management\backend\node_modules\mongoose\lib\document.js:3381:32)
+    at C:\Users\asus\OneDrive\Bureau\usto\ING4\S2\Hospital\Hospital-Management\backend\node_modules\mongoose\lib\document.js:3142:17
+    at C:\Users\asus\OneDrive\Bureau\usto\ING4\S2\Hospital\Hospital-Management\backend\node_modules\mongoose\lib\schemaType.js:1446:9
+    at processTicksAndRejections (node:internal/process/task_queues:85:11)
+2026-03-21 15:53:43 [error]: ValidationError: DossierMedical validation failed: createdBy: Path `createdBy` is required.
+    at model.Document.invalidate (C:\Users\asus\OneDrive\Bureau\usto\ING4\S2\Hospital\Hospital-Management\backend\node_modules\mongoose\lib\document.js:3381:32)
+    at C:\Users\asus\OneDrive\Bureau\usto\ING4\S2\Hospital\Hospital-Management\backend\node_modules\mongoose\lib\document.js:3142:17
+    at C:\Users\asus\OneDrive\Bureau\usto\ING4\S2\Hospital\Hospital-Management\backend\node_modules\mongoose\lib\schemaType.js:1446:9
+    at processTicksAndRejections (node:internal/process/task_queues:85:11)
+2026-03-21 15:54:02 [error]: ValidationError: DossierMedical validation failed: createdBy: Path `createdBy` is required.
+    at model.Document.invalidate (C:\Users\asus\OneDrive\Bureau\usto\ING4\S2\Hospital\Hospital-Management\backend\node_modules\mongoose\lib\document.js:3381:32)
+    at C:\Users\asus\OneDrive\Bureau\usto\ING4\S2\Hospital\Hospital-Management\backend\node_modules\mongoose\lib\document.js:3142:17
+    at C:\Users\asus\OneDrive\Bureau\usto\ING4\S2\Hospital\Hospital-Management\backend\node_modules\mongoose\lib\schemaType.js:1446:9
+    at processTicksAndRejections (node:internal/process/task_queues:85:11)

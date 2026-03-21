@@ -161,14 +161,14 @@ const EditUserModal: React.FC<EditUserModalProps> = ({ userId, isOpen, onClose, 
                                         <label className="label">{t('common.first_name') || 'Prénom'}</label>
                                         <div className="relative">
                                             <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                                            <input {...register('firstName', { required: true })} className="input-field pl-9" placeholder="Jean" />
+                                            <input {...register('firstName', { required: true })} className="input-field pl-9" placeholder="Ahmed" />
                                         </div>
                                     </div>
                                     <div>
                                         <label className="label">{t('common.last_name') || 'Nom'}</label>
                                         <div className="relative">
                                             <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                                            <input {...register('lastName', { required: true })} className="input-field pl-9" placeholder="Dupont" />
+                                            <input {...register('lastName', { required: true })} className="input-field pl-9" placeholder="Belkacem" />
                                         </div>
                                     </div>
                                 </div>
@@ -178,7 +178,7 @@ const EditUserModal: React.FC<EditUserModalProps> = ({ userId, isOpen, onClose, 
                                     <label className="label">{t('common.phone') || 'Téléphone'}</label>
                                     <div className="relative">
                                         <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                                        <input {...register('phone')} className="input-field pl-9" placeholder="+213 xxx xxx xxx" />
+                                        <input {...register('phone')} className="input-field pl-9" placeholder="+213 550 12 34 56" />
                                     </div>
                                 </div>
 
@@ -213,7 +213,7 @@ const EditUserModal: React.FC<EditUserModalProps> = ({ userId, isOpen, onClose, 
                                         <div className="grid grid-cols-2 gap-4">
                                             <div>
                                                 <label className="label">N° Ordre</label>
-                                                <input {...register('numeroOrdre')} className="input-field" placeholder="12345/67" />
+                                                <input {...register('numeroOrdre')} className="input-field" placeholder="12345/16" />
                                             </div>
                                             <div>
                                                 <label className="label">Service</label>
