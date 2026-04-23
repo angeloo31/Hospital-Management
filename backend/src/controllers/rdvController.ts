@@ -22,6 +22,34 @@ const updateRdvSchema = createRdvSchema.partial().extend({
   cancelReason: z.string().optional(),
 });
 
+const checkRdvConflict = async (medecinId: string, dateTime: Date, duration: number, excludeId?: string) => {
+  const start = new Date(dateTime);
+  const end = new Date(start.getTime() + duration * 60000);
+
+  const query: any = {
+    medecin: medecinId,
+    status: { $in: [RdvStatus.PLANIFIE, RdvStatus.CONFIRME, RdvStatus.EN_COURS] },
+    $and: [
+      { dateTime: { $lt: end } },
+      { 
+        $expr: {
+          $gt: [
+            { $add: ['$dateTime', { $multiply: ['$duration', 60000] }] },
+            start
+          ]
+        }
+      }
+    ]
+  };
+
+  if (excludeId) {
+    query._id = { $ne: excludeId };
+  }
+
+  const existing = await RendezVous.findOne(query).populate('patient', 'firstName lastName');
+  return existing;
+};
+
 export const getAllRdv = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const {
@@ -49,7 +77,13 @@ export const getAllRdv = async (req: AuthRequest, res: Response): Promise<void> 
       filter.medecin = medecin;
     }
 
-    if (status) filter.status = status;
+    if (status) {
+      if (status.includes(',')) {
+        filter.status = { $in: status.split(',') };
+      } else {
+        filter.status = status;
+      }
+    }
     if (patient) filter.patient = patient;
     if (service) filter.service = service;
     if (dateFrom || dateTo) {
@@ -118,16 +152,29 @@ export const createRdv = async (req: AuthRequest, res: Response): Promise<void> 
       return;
     }
 
-    // JUNIOR can only create RDV for themselves
+    // Role-based medecin selection logic
     let medecinId = result.data.medecin;
-    if (req.user?.role === Role.MEDECIN && (req.user as any).grade === Grade.JUNIOR) {
+    // We allow doctors to choose themselves or others if specified
+    if (!medecinId && req.user?.role === Role.MEDECIN) {
       medecinId = req.user._id as string;
+    }
+
+    const rdvDate = new Date(result.data.dateTime);
+    const duration = result.data.duration || 30;
+
+    const conflict = await checkRdvConflict(medecinId, rdvDate, duration);
+    if (conflict) {
+      res.status(400).json({ 
+        message: `Le médecin a déjà un rendez-vous à cette heure (${(conflict.patient as any).firstName} ${(conflict.patient as any).lastName})`,
+        conflict 
+      });
+      return;
     }
 
     const rdv = await RendezVous.create({
       ...result.data,
       medecin: medecinId,
-      dateTime: new Date(result.data.dateTime),
+      dateTime: rdvDate,
       createdBy: req.user!._id,
     });
 
@@ -184,6 +231,22 @@ export const updateRdv = async (req: AuthRequest, res: Response): Promise<void> 
       ...result.data,
       ...(result.data.dateTime && { dateTime: new Date(result.data.dateTime) }),
     };
+
+    // Check conflict if date or doctor or duration changes
+    if (updateData.dateTime || updateData.medecin || updateData.duration) {
+      const finalMedecin = updateData.medecin || rdv.medecin.toString();
+      const finalDate = updateData.dateTime || rdv.dateTime;
+      const finalDuration = updateData.duration || rdv.duration;
+
+      const conflict = await checkRdvConflict(finalMedecin, finalDate, finalDuration, rdv._id.toString());
+      if (conflict) {
+        res.status(400).json({ 
+          message: `Conflit d'horaire: le médecin est déjà occupé (${(conflict.patient as any).firstName} ${(conflict.patient as any).lastName})`,
+          conflict 
+        });
+        return;
+      }
+    }
 
     const oldRdvState = rdv.toObject();
 

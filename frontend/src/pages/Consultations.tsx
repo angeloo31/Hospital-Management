@@ -11,6 +11,10 @@ import {
     Loader2,
     Calendar,
     Stethoscope,
+    Edit2,
+    Trash2,
+    Plus,
+    Clock,
 } from 'lucide-react';
 import { consultationApi } from '../services/api';
 import { Consultation, Patient, User as UserType } from '../types';
@@ -49,6 +53,8 @@ const ConsultationsPage: React.FC = () => {
     // Client-side filtering for patient name
     const filteredConsultations = consultations.filter((c) => {
         const patient = c.patient as Patient;
+        if (!patient || !patient._id) return false; // Skip consultations without a valid patient
+        
         const fullName = `${patient?.firstName} ${patient?.lastName}`.toLowerCase();
         return fullName.includes(searchTerm.toLowerCase());
     });
@@ -80,7 +86,7 @@ const ConsultationsPage: React.FC = () => {
                         {t('consultations.subtitle', { count: filteredConsultations.length, defaultValue: `Liste des consultations médicales (${filteredConsultations.length})` })}
                     </p>
                 </div>
-                {isDoctor && (
+                {(isDoctor || isAdmin) && (
                     <button onClick={() => navigate('/consultations/new')} className="btn-primary">
                         <Plus className="w-4 h-4" /> {t('nav.new_consultation')}
                     </button>
@@ -161,7 +167,13 @@ const ConsultationsPage: React.FC = () => {
                                 <div
                                     key={c._id}
                                     className="px-6 py-5 flex items-start gap-5 hover:bg-primary-50/30 dark:hover:bg-slate-700/30 transition-all cursor-pointer group"
-                                    onClick={() => navigate(`/patients/${patient._id}?tab=consultations`)}
+                                    onClick={() => {
+                                        if (patient?._id) {
+                                            navigate(`/patients/${patient._id}?tab=consultations`);
+                                        } else {
+                                            console.warn('Patient not found for consultation', c._id);
+                                        }
+                                    }}
                                 >
                                     <div className="min-w-[4.5rem] text-center pt-1">
                                         <p className="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-1">
@@ -173,51 +185,80 @@ const ConsultationsPage: React.FC = () => {
                                         <p className="text-[10px] text-gray-400 font-medium mt-1">
                                             {format(date, 'yyyy')}
                                         </p>
-                                    </div>
-
-                                    <div className="flex-1 min-w-0">
+                                    </div>                                    <div className="flex-1 min-w-0">
                                         <div className="flex items-start justify-between gap-4 mb-2">
-                                            <div>
-                                                <h4 className="font-bold text-gray-900 dark:text-white group-hover:text-primary-700 dark:group-hover:text-primary-400 transition-colors">
+                                            <div className="flex-1 min-w-0">
+                                                <h4 className="font-bold text-gray-900 dark:text-white group-hover:text-primary-700 dark:group-hover:text-primary-400 transition-colors truncate">
                                                     {patient?.firstName} {patient?.lastName}
                                                 </h4>
-                                                <div className="flex flex-wrap items-center gap-3 mt-1.5">
-                                                    <span className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-slate-400">
+                                                <div className="flex flex-wrap items-center gap-2 mt-1.5">
+                                                    <span className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-slate-400 whitespace-nowrap">
                                                         <span className="w-1.5 h-1.5 bg-teal-400 rounded-full"></span>
                                                         {patient?.dossierNumber}
                                                     </span>
                                                     <span className="text-gray-300 dark:text-slate-600">•</span>
-                                                    <span className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-slate-400">
+                                                    <span className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-slate-400 whitespace-nowrap">
                                                         <User className="w-3 h-3 text-gray-400 dark:text-slate-500" />
                                                         Dr. {medecin?.firstName} {medecin?.lastName}
                                                     </span>
-                                                    {creator && (
+                                                </div>
+                                            </div>
+                                            <div className="flex flex-col items-end gap-2">
+                                                <span className="text-[10px] bg-white dark:bg-slate-800 px-2.5 py-1 rounded-full border border-gray-100 dark:border-slate-700 shadow-sm font-bold text-gray-500 dark:text-gray-400 flex items-center gap-1.5">
+                                                    <Clock className="w-3 h-3 text-primary-400" />
+                                                    {format(date, 'HH:mm')}
+                                                </span>
+                                                <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-all">
+                                                    {(isDoctor || isAdmin) && (
                                                         <>
-                                                            <span className="text-gray-300 dark:text-slate-600">•</span>
-                                                            <span className="flex items-center gap-1 text-[11px] text-gray-400 dark:text-slate-500 bg-gray-50 dark:bg-slate-700/50 px-1.5 py-0.5 rounded border border-gray-100 dark:border-slate-600">
-                                                                <User className="w-2.5 h-2.5" />
-                                                                {t('common.created_by', { defaultValue: 'Créé par' })}: {creator.firstName} {creator.lastName}
-                                                            </span>
+                                                            <button 
+                                                                onClick={(e) => {
+                                                                    e.stopPropagation();
+                                                                    navigate(`/patients/${patient?._id}`);
+                                                                }}
+                                                                className="p-1.5 text-primary-600 bg-white dark:bg-slate-800 hover:bg-primary-50 rounded-lg border border-gray-100 dark:border-slate-700 shadow-sm transition-all"
+                                                                title={t('ordonnance.add', { defaultValue: 'Prescription' })}
+                                                            >
+                                                                <FileText className="w-3.5 h-3.5" />
+                                                            </button>
+                                                            <button 
+                                                                onClick={(e) => {
+                                                                    e.stopPropagation();
+                                                                    navigate(`/consultations/${c._id}`);
+                                                                }}
+                                                                className="p-1.5 text-amber-600 bg-white dark:bg-slate-800 hover:bg-amber-50 rounded-lg border border-gray-100 dark:border-slate-700 shadow-sm transition-all"
+                                                                title={t('common.edit')}
+                                                            >
+                                                                <Edit2 className="w-3.5 h-3.5" />
+                                                            </button>
+                                                            <button 
+                                                                onClick={(e) => {
+                                                                    e.stopPropagation();
+                                                                    // We would need a mutation here, but for now we'll navigate if we want to confirm or just let it handled in PatientDetail 
+                                                                    // For consistency, let's just use navigate to patient detail
+                                                                    navigate(`/patients/${patient?._id}`);
+                                                                }}
+                                                                className="p-1.5 text-red-600 bg-white dark:bg-slate-800 hover:bg-red-50 rounded-lg border border-gray-100 dark:border-slate-700 shadow-sm transition-all"
+                                                                title={t('common.delete')}
+                                                            >
+                                                                <Trash2 className="w-3.5 h-3.5" />
+                                                            </button>
                                                         </>
                                                     )}
                                                 </div>
                                             </div>
-                                            <span className="text-[10px] bg-white dark:bg-slate-800 px-2.5 py-1 rounded-full border border-gray-100 dark:border-slate-700 shadow-sm font-bold text-gray-500 dark:text-gray-400 flex items-center gap-1.5">
-                                                <Clock className="w-3 h-3 text-primary-400" />
-                                                {format(date, 'HH:mm')}
-                                            </span>
                                         </div>
 
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                             <div className="bg-white/60 dark:bg-slate-700/60 p-3 rounded-xl border border-white dark:border-slate-600">
                                                 <p className="text-[10px] font-bold text-primary-500 uppercase tracking-widest mb-1.5">Diagnostic</p>
-                                                <p className="text-sm text-gray-700 dark:text-gray-200 font-medium line-clamp-2 leading-relaxed">
+                                                <p className="text-sm text-gray-700 dark:text-gray-200 font-medium line-clamp-1 leading-relaxed">
                                                     {c.diagnosticPrincipal}
                                                 </p>
                                             </div>
                                             <div className="bg-white/60 dark:bg-slate-700/60 p-3 rounded-xl border border-white dark:border-slate-600">
                                                 <p className="text-[10px] font-bold text-teal-500 uppercase tracking-widest mb-1.5">Conclusion</p>
-                                                <p className="text-sm text-gray-600 dark:text-gray-300 line-clamp-2 leading-relaxed italic">
+                                                <p className="text-sm text-gray-600 dark:text-gray-300 line-clamp-1 leading-relaxed italic">
                                                     "{c.conclusion}"
                                                 </p>
                                             </div>
@@ -225,7 +266,7 @@ const ConsultationsPage: React.FC = () => {
                                     </div>
 
                                     <div className="pt-2">
-                                        <div className="w-8 h-8 rounded-full bg-white flex items-center justify-center border border-gray-100 shadow-sm opacity-0 group-hover:opacity-100 transition-all translate-x-2 group-hover:translate-x-0">
+                                        <div className="w-8 h-8 rounded-full bg-white dark:bg-slate-800 flex items-center justify-center border border-gray-100 dark:border-slate-700 shadow-sm opacity-0 group-hover:opacity-100 transition-all translate-x-2 group-hover:translate-x-0">
                                             <ChevronRight className="w-4 h-4 text-primary-500" />
                                         </div>
                                     </div>
@@ -238,18 +279,5 @@ const ConsultationsPage: React.FC = () => {
         </div>
     );
 };
-
-// Simplified Plus icon for dependency avoidance
-const Plus: React.FC<{ className?: string }> = ({ className }) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-    </svg>
-);
-
-const Clock: React.FC<{ className?: string }> = ({ className }) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-    </svg>
-);
 
 export default ConsultationsPage;

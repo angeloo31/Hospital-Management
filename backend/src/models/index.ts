@@ -7,6 +7,7 @@ import Service from './Service';
 import AuditLog from './AuditLog';
 import RefreshToken from './RefreshToken';
 import Permission from './Permission';
+import Ordonnance from './Ordonnance';
 
 export {
     User,
@@ -21,4 +22,5 @@ export {
     AuditLog,
     RefreshToken,
     Permission,
+    Ordonnance,
 };

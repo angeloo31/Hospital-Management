@@ -59,6 +59,12 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, setCollapsed, mobileOpen, 
       show: !isSecretaire,
     },
     {
+      to: '/prescriptions',
+      icon: ClipboardList,
+      label: t('ordonnance.title', { defaultValue: 'Ordonnances' }),
+      show: !isSecretaire,
+    },
+    {
       to: '/admin/logs',
       icon: Activity,
       label: t('nav.activity_logs', { defaultValue: 'Journal d\'activité' }),

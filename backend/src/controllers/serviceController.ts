@@ -24,3 +24,30 @@ export const getServiceById = async (req: Request, res: Response): Promise<void>
         res.status(500).json({ message: 'Erreur lors de la récupération du service' });
     }
 };
+export const createService = async (req: any, res: Response): Promise<void> => {
+    try {
+        const { nomService, chefDeServiceId } = req.body;
+        
+        if (!nomService || !chefDeServiceId) {
+            res.status(400).json({ message: 'Nom du service et Chef de service requis' });
+            return;
+        }
+
+        const existing = await Service.findOne({ nomService: nomService.trim() });
+        if (existing) {
+            res.status(400).json({ message: 'Ce service existe déjà' });
+            return;
+        }
+
+        const service = await Service.create({
+            nomService: nomService.trim(),
+            chefDeServiceId,
+            createdBy: req.user?._id
+        });
+
+        res.status(201).json({ service, message: 'Service créé avec succès' });
+    } catch (error) {
+        logger.error('Create service error:', error);
+        res.status(500).json({ message: 'Erreur lors de la création du service' });
+    }
+};

@@ -144,6 +144,7 @@ export const consultationApi = {
   getAll: (params?: { page?: number; limit?: number; patient?: string; medecin?: string }) =>
     api.get('/consultations', { params }),
   update: (id: string, data: Partial<CreateConsultationDto>) => api.put(`/consultations/${id}`, data),
+  delete: (id: string) => api.delete(`/consultations/${id}`),
 };
 
 // Users (Admin)
@@ -162,6 +163,7 @@ export const userApi = {
 export const serviceApi = {
   getAll: () => api.get('/services'),
   getById: (id: string) => api.get(`/services/${id}`),
+  create: (data: { nomService: string; chefDeServiceId: string }) => api.post('/services', data),
 };
 
 // Options
@@ -175,4 +177,23 @@ export const optionApi = {
 export const auditApi = {
   getLogs: (params?: any) => api.get('/audit', { params }),
   undo: (id: string) => api.post(`/audit/${id}/undo`),
+};
+
+// Ordonnances
+export const ordonnanceApi = {
+  getAll: (params?: { patient?: string; medecin?: string }) => api.get('/ordonnances', { params }),
+  create: (data: any) => api.post('/ordonnances', data),
+  getById: (id: string) => api.get(`/ordonnances/${id}`),
+  getByConsultation: (consultationId: string) => api.get(`/ordonnances/consultation/${consultationId}`),
+  update: (id: string, data: any) => api.patch(`/ordonnances/${id}`, data),
+  delete: (id: string) => api.delete(`/ordonnances/${id}`),
+};
+
+// Documents Médicaux
+export const documentApi = {
+  upload: (formData: FormData) => api.post('/documents/upload', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' }
+  }),
+  getByPatient: (patientId: string) => api.get(`/documents/patient/${patientId}`),
+  delete: (id: string) => api.delete(`/documents/${id}`),
 };

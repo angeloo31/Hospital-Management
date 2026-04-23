@@ -73,7 +73,15 @@
     "code_poste": "Code Poste",
     "matricule": "Matricule",
     "period": "Période",
-    "created_by": "Créé par"
+    "created_by": "Créé par",
+    "birth_date": "Date de naissance",
+    "confirm_delete": "Êtes-vous sûr de vouloir supprimer ?",
+    "print": "Imprimer",
+    "add": "Ajouter",
+    "invalid_date": "Date invalide",
+    "upload": "Télécharger",
+    "view": "Voir",
+    "choose_file": "Choisir un fichier"
   },
   "dashboard": {
     "system_operational": "Système opérationnel",
@@ -186,7 +194,20 @@
     "birth_date": "Date de naissance",
     "email": "Email",
     "address": "Adresse",
-    "not_filled": "Non renseigné"
+    "not_filled": "Non renseigné",
+    "info_title": "Informations Générales",
+    "invalid_birth_date": "La date de naissance ne peut pas être dans le futur",
+    "too_old": "Âge non réaliste",
+    "invalid_phone": "Numéro de téléphone invalide",
+    "documents_title": "Documents Médicaux"
+  },
+  "documents": {
+    "image": "Image",
+    "radio": "Radio",
+    "irm": "IRM",
+    "report": "Compte-rendu",
+    "other": "Autre",
+    "no_documents": "Aucun document trouvé"
   },
   "consultations": {
     "title": "Consultations Médicales",
@@ -206,7 +227,29 @@
     "treatment_placeholder": "Médicaments, posologie...",
     "rec_placeholder": "Conseils post-consultation...",
     "save_consult": "Enregistrer la consultation",
-    "no_rdv_this_day": "Aucun rendez-vous ce jour"
+    "no_rdv_this_day": "Aucun rendez-vous ce jour",
+    "history_subtitle": "Historique des consultations et examens médicaux",
+    "no_consultations": "Aucune consultation enregistrée pour ce patient",
+    "future_date_req": "Le rendez-vous doit être dans le futur"
+  },
+  "ordonnance": {
+    "title": "Ordonnances",
+    "subtitle": "Gestion des prescriptions médicales",
+    "add": "Nouvelle Prescription",
+    "search_placeholder": "Rechercher par patient ou médicament...",
+    "no_prescriptions_found": "Aucune ordonnance trouvée",
+    "medications": "Médicaments",
+    "medications_count": "{{count}} médicament(s)",
+    "edit_title": "Modifier l'ordonnance",
+    "new_title": "Nouvelle Ordonnance",
+    "for_patient": "Pour",
+    "medication_name": "Nom du médicament",
+    "dosage": "Posologie / Dosage",
+    "duration": "Durée",
+    "instructions": "Instructions",
+    "notes_placeholder": "Indications particulières, repos, régime...",
+    "create_button": "Créer l'ordonnance",
+    "at_least_one_medication": "Au moins un médicament est requis"
   },
   "signup": {
     "title": "Créer un compte",
@@ -251,6 +294,7 @@
     "min_chars": "Minimum {{count}} caractères",
     "pw_min_chars": "Minimum 8 caractères",
     "pw_mismatch": "Les mots de passe ne correspondent pas",
+    "password_complexity": "Doit contenir une majuscule, une minuscule et un chiffre",
     "update_error": "Erreur lors de la mise à jour",
     "pw_update_error": "Erreur lors du changement de mot de passe",
     "security_desc": "Modifiez votre mot de passe pour sécuriser votre compte."

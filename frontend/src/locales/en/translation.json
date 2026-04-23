@@ -73,7 +73,15 @@
     "code_poste": "Postal Code",
     "matricule": "Registration Number",
     "period": "Period",
-    "created_by": "Created by"
+    "created_by": "Created by",
+    "birth_date": "Birth Date",
+    "confirm_delete": "Are you sure you want to delete?",
+    "print": "Print",
+    "add": "Add",
+    "invalid_date": "Invalid date",
+    "upload": "Upload",
+    "view": "View",
+    "choose_file": "Choose File"
   },
   "dashboard": {
     "system_operational": "System operational",
@@ -182,7 +190,20 @@
     "birth_date": "Birth Date",
     "email": "Email",
     "address": "Address",
-    "not_filled": "Not filled"
+    "not_filled": "Not filled",
+    "info_title": "General Information",
+    "invalid_birth_date": "Birth date cannot be in the future",
+    "too_old": "Age is not realistic",
+    "invalid_phone": "Invalid phone number",
+    "documents_title": "Medical Documents"
+  },
+  "documents": {
+    "image": "Image",
+    "radio": "X-Ray",
+    "irm": "IRM",
+    "report": "Report",
+    "other": "Other",
+    "no_documents": "No documents found"
   },
   "consultations": {
     "title": "Medical Consultations",
@@ -201,7 +222,29 @@
     "conclusion_placeholder": "Medical conclusion...",
     "treatment_placeholder": "Medications, dosage...",
     "rec_placeholder": "Post-consultation advice...",
-    "save_consult": "Save Consultation"
+    "save_consult": "Save Consultation",
+    "history_subtitle": "History of consultations and medical exams",
+    "no_consultations": "No consultations recorded for this patient",
+    "future_date_req": "Appointment must be in the future"
+  },
+  "ordonnance": {
+    "title": "Prescriptions",
+    "subtitle": "Prescription management",
+    "add": "New Prescription",
+    "search_placeholder": "Search by patient or medication...",
+    "no_prescriptions_found": "No prescriptions found",
+    "medications": "Medications",
+    "medications_count": "{{count}} medication(s)",
+    "edit_title": "Edit Prescription",
+    "new_title": "New Prescription",
+    "for_patient": "For",
+    "medication_name": "Medication Name",
+    "dosage": "Dosage",
+    "duration": "Duration",
+    "instructions": "Instructions",
+    "notes_placeholder": "Special instructions, rest, diet...",
+    "create_button": "Create Prescription",
+    "at_least_one_medication": "At least one medication is required"
   },
   "signup": {
     "title": "Create an Account",
@@ -246,6 +289,7 @@
     "min_chars": "Minimum {{count}} characters",
     "pw_min_chars": "Minimum 8 characters",
     "pw_mismatch": "Passwords do not match",
+    "password_complexity": "Must contain at least one uppercase, one lowercase and one number",
     "update_error": "Error updating profile",
     "pw_update_error": "Error changing password",
     "security_desc": "Change your password to secure your account."

@@ -112,7 +112,15 @@
     "code_poste": "الرمز البريدي",
     "matricule": "رقم القيد",
     "period": "الفترة",
-    "created_by": "تم الإنشاء بواسطة"
+    "created_by": "تم الإنشاء بواسطة",
+    "birth_date": "تاريخ الميلاد",
+    "confirm_delete": "هل أنت متأكد أنك تريد الحذف؟",
+    "print": "طباعة",
+    "add": "إضافة",
+    "invalid_date": "تاريخ غير صالح",
+    "upload": "تحميل",
+    "view": "عرض",
+    "choose_file": "اختر ملفاً"
   },
   "dashboard": {
     "system_operational": "النظام يعمل",
@@ -182,7 +190,20 @@
     "birth_date": "تاريخ الميلاد",
     "email": "البريد الإلكتروني",
     "address": "العنوان",
-    "not_filled": "غير محدد"
+    "not_filled": "غير محدد",
+    "info_title": "معلومات عامة",
+    "invalid_birth_date": "تاريخ الميلاد لا يمكن أن يكون في المستقبل",
+    "too_old": "العمر غير واقعي",
+    "invalid_phone": "رقم الهاتف غير صالح",
+    "documents_title": "الوثائق الطبية"
+  },
+  "documents": {
+    "image": "صورة",
+    "radio": "أشعة",
+    "irm": "رنين مغناطيسي",
+    "report": "تقرير",
+    "other": "أخرى",
+    "no_documents": "لم يتم العثور على وثائق"
   },
   "consultations": {
     "title": "الاستشارات الطبية",
@@ -200,7 +221,29 @@
     "conclusion_placeholder": "الاستنتاج الطبي...",
     "treatment_placeholder": "الأدوية، الجرعة...",
     "rec_placeholder": "نصائح ما بعد الاستشارة...",
-    "save_consult": "حفظ الاستشارة"
+    "save_consult": "حفظ الاستشارة",
+    "history_subtitle": "تاريخ الاستشارات والفحوصات الطبية",
+    "no_consultations": "لا توجد استشارات مسجلة لهذا المريض",
+    "future_date_req": "يجب أن يكون الموعد في المستقبل"
+  },
+  "ordonnance": {
+    "title": "الوصفات الطبية",
+    "subtitle": "إدارة الوصفات الطبية",
+    "add": "وصفة طبية جديدة",
+    "search_placeholder": "البحث عن طريق المريض أو الدواء...",
+    "no_prescriptions_found": "لم يتم العثور على وصفات طبية",
+    "medications": "الأدوية",
+    "medications_count": "{{count}} دواء",
+    "edit_title": "تعديل الوصفة الطبية",
+    "new_title": "وصفة طبية جديدة",
+    "for_patient": "للمريض",
+    "medication_name": "اسم الدواء",
+    "dosage": "الجرعة",
+    "duration": "المدة",
+    "instructions": "التعليمات",
+    "notes_placeholder": "تعليمات خاصة، راحة، نظام غذائي...",
+    "create_button": "إنشاء الوصفة الطبية",
+    "at_least_one_medication": "مطلوب دواء واحد على الأقل"
   },
   "signup": {
     "title": "إنشاء حساب",
@@ -245,6 +288,7 @@
     "min_chars": "الحد الأدنى {{count}} أحرف",
     "pw_min_chars": "الحد الأدنى 8 أحرف",
     "pw_mismatch": "كلمات المرور غير متطابقة",
+    "password_complexity": "يجب أن تحتوي كلمة المرور على حرف كبير وحرف صغير ورقم على الأقل",
     "update_error": "خطأ في تحديث الملف الشخصي",
     "pw_update_error": "خطأ في تغيير كلمة المرور",
     "security_desc": "قم بتغيير كلمة المرور لتأمين حسابك."

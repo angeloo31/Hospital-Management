@@ -9,7 +9,7 @@ export const usePermissions = () => {
   const canDeleteRdv = useCallback(() => isSenior || isAdmin, [isSenior, isAdmin]);
   const canAssignRdvToDoctor = useCallback(() => isSenior || isSecretaire || isAdmin, [isSenior, isSecretaire, isAdmin]);
   const canViewConsultations = useCallback(() => isDoctor || isAdmin || isSecretaire, [isDoctor, isAdmin, isSecretaire]);
-  const canCreateConsultations = useCallback(() => isDoctor, [isDoctor]);
+  const canCreateConsultations = useCallback(() => isDoctor || isAdmin, [isDoctor, isAdmin]);
   const canDeletePatient = useCallback(() => isSenior || isAdmin, [isSenior, isAdmin]);
   const canViewMedicalNotes = useCallback(() => isDoctor || isAdmin, [isDoctor, isAdmin]);
   const canManageUsers = useCallback(() => isAdmin, [isAdmin]);
@@ -43,6 +43,8 @@ export const usePermissions = () => {
     return labels[role] || role;
   }, []);
 
+  const canManagePrescriptions = useCallback(() => isDoctor || isAdmin || hasRole(Role.ADMIN), [isDoctor, isAdmin, hasRole]);
+
   return {
     isDoctor,
     isSenior,
@@ -59,6 +61,7 @@ export const usePermissions = () => {
     canManageUsers,
     canEditRdv,
     canEditConsultation,
+    canManagePrescriptions,
     getRoleLabel,
   };
 };

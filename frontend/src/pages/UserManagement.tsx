@@ -12,9 +12,9 @@ import {
     MoreVertical,
     Search,
     Filter,
-    AlertCircle,
     UserPlus,
-    Pencil
+    Pencil,
+    Download
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { userApi } from '../services/api';
@@ -79,6 +79,32 @@ const UserManagementPage: React.FC = () => {
         onError: () => alert(t('user_management.messages.role_updated_error')),
     });
 
+    const handleExport = async () => {
+        try {
+            const token = localStorage.getItem('accessToken');
+            const response = await fetch('/api/admin/export-data', {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+            
+            if (!response.ok) throw new Error('Export failed');
+            
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `hospital_export_${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+        } catch (err) {
+            console.error(err);
+            alert(t('common.error_occurred'));
+        }
+    };
+
     const filteredUsers = data?.filter(u => {
         const matchesSearch = `${u.firstName} ${u.lastName} ${u.email}`.toLowerCase().includes(searchTerm.toLowerCase());
         const matchesRole = filterRole === 'ALL' || u.role === filterRole;
@@ -105,6 +131,14 @@ const UserManagementPage: React.FC = () => {
                         <UserPlus className="w-5 h-5 mr-2" />
                         <span className="hidden sm:inline">{t('user_management.add_user') || 'Ajouter'}</span>
                         <span className="sm:hidden">{t('common.add') || 'Ajouter'}</span>
+                    </button>
+                    <button
+                        onClick={handleExport}
+                        className="btn-secondary flex items-center gap-2"
+                        title={t('admin.export_data', { defaultValue: 'Exporter toutes les données' })}
+                    >
+                        <Download className="w-5 h-5" />
+                        <span className="hidden lg:inline">{t('admin.export_data', { defaultValue: 'Exporter JSON' })}</span>
                     </button>
                     <button
                         onClick={() => refetch()}

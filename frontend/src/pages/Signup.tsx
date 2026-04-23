@@ -145,21 +145,39 @@ const SignupPage: React.FC = () => {
                                 <label className="label">{t('common.email') || 'Email'}</label>
                                 <input
                                     type="email"
-                                    {...register('email', { required: true })}
-                                    className={`input-field ${errors.email ? 'border-red-500' : ''}`}
+                                    {...register('email', { 
+                                        required: t('common.required', { defaultValue: 'Email requis' }),
+                                        pattern: {
+                                            value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                                            message: t('common.invalid_email')
+                                        }
+                                    })}
+                                    className={`input-field ${errors.email ? 'border-red-500 shadow-[0_0_0_2px_rgba(239,68,68,0.1)]' : ''}`}
                                     placeholder="mohamed.brahimi@hospital.dz"
                                 />
+                                {errors.email && <p className="text-red-500 text-[10px] mt-1 font-medium">{errors.email.message}</p>}
                             </div>
 
                             <div>
                                 <label className="label">{t('common.password') || 'Mot de passe'}</label>
                                 <input
                                     type="password"
-                                    {...register('password', { required: true, minLength: 6 })}
-                                    className={`input-field ${errors.password ? 'border-red-500' : ''}`}
+                                    {...register('password', { 
+                                        required: t('common.required', { defaultValue: 'Mot de passe requis' }),
+                                        minLength: { value: 8, message: t('profile.pw_min_chars') },
+                                        pattern: {
+                                            value: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/,
+                                            message: t('profile.password_complexity', { defaultValue: 'Doit contenir une majuscule, une minuscule et un chiffre' })
+                                        }
+                                    })}
+                                    className={`input-field ${errors.password ? 'border-red-500 shadow-[0_0_0_2px_rgba(239,68,68,0.1)]' : ''}`}
                                     placeholder="••••••••"
                                 />
-                                <p className="text-[10px] text-gray-400 mt-1">Min. 6 caractères</p>
+                                {errors.password ? (
+                                    <p className="text-red-500 text-[10px] mt-1 font-medium">{errors.password.message}</p>
+                                ) : (
+                                    <p className="text-[10px] text-gray-400 mt-1">{t('profile.pw_min_chars')}</p>
+                                )}
                             </div>
 
                             <div className="pt-2 border-t border-gray-100">

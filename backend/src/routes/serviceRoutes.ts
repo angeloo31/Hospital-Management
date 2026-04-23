@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { getAllServices, getServiceById } from '../controllers/serviceController';
+import { getAllServices, getServiceById, createService } from '../controllers/serviceController';
 import { authenticate } from '../middlewares/authMiddleware';
 
 const router = Router();
@@ -8,6 +8,7 @@ const router = Router();
 router.use(authenticate);
 
 router.get('/', getAllServices);
+router.post('/', createService);
 router.get('/:id', getServiceById);
 
 export default router;

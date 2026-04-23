@@ -9,6 +9,7 @@ import {
   TrendingUp,
   ChevronRight,
   Activity,
+  FileText,
 } from 'lucide-react';
 import { rdvApi, userApi } from '../services/api';
 import { useAuth } from '../hooks/useAuth';
@@ -222,6 +223,7 @@ const Dashboard: React.FC = () => {
         {[
           { label: t('dashboard.new_rdv'), icon: Calendar, path: '/appointments/new', color: 'bg-primary-600 hover:bg-primary-700' },
           { label: t('dashboard.new_patient'), icon: Users, path: '/patients/new', color: 'bg-teal-600 hover:bg-teal-700' },
+          { label: t('nav.new_consultation', { defaultValue: 'Nouvelle Consultation' }), icon: FileText, path: '/consultations/new', color: 'bg-indigo-600 hover:bg-indigo-700' },
           { label: t('dashboard.view_calendar'), icon: TrendingUp, path: '/calendar', color: 'bg-purple-600 hover:bg-purple-700' },
         ].map((action) => (
           <button

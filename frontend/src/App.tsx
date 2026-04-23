@@ -22,6 +22,8 @@ import ConsultationsPage from './pages/Consultations';
 import ProfilePage from './pages/Profile';
 import UserManagementPage from './pages/UserManagement';
 import ActivityLogsPage from './pages/ActivityLogs';
+import PrescriptionPrintPage from './pages/PrescriptionPrint';
+import PrescriptionsPage from './pages/Prescriptions';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -67,7 +69,9 @@ const App: React.FC = () => {
                   <Route path="/patients/new" element={<CreatePatientPage />} />
                   <Route path="/patients/:id" element={<PatientDetailPage />} />
                   <Route path="/consultations" element={<ConsultationsPage />} />
+                  <Route path="/prescriptions" element={<PrescriptionsPage />} />
                   <Route path="/profile" element={<ProfilePage />} />
+                  <Route path="/ordonnance/:id/print" element={<PrescriptionPrintPage />} />
 
                   {/* Admin-only routes */}
                   <Route
@@ -78,9 +82,10 @@ const App: React.FC = () => {
                   </Route>
 
                   <Route
-                    element={<ProtectedRoute allowedRoles={[Role.MEDECIN]} />}
+                    element={<ProtectedRoute allowedRoles={[Role.MEDECIN, Role.ADMIN]} />}
                   >
                     <Route path="/consultations/new" element={<ConsultationCreatePage />} />
+                    <Route path="/consultations/:id" element={<ConsultationCreatePage />} />
                   </Route>
                 </Route>
               </Route>

@@ -14,6 +14,9 @@ import userRoutes from './routes/userRoutes';
 import serviceRoutes from './routes/serviceRoutes';
 import optionRoutes from './routes/optionRoutes';
 import auditRoutes from './routes/auditRoutes';
+import ordonnanceRoutes from './routes/ordonnanceRoutes';
+import adminRoutes from './routes/adminRoutes';
+import documentRoutes from './routes/documentRoutes';
 import { errorHandler, notFound } from './middlewares/errorHandler';
 import './models'; // Register all models
 
@@ -50,6 +53,9 @@ app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
+// Static folder for uploads
+app.use('/uploads', express.static('uploads'));
+
 // Health check
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
@@ -64,6 +70,9 @@ app.use('/api/users', userRoutes);
 app.use('/api/services', serviceRoutes);
 app.use('/api/options', optionRoutes);
 app.use('/api/audit', auditRoutes);
+app.use('/api/ordonnances', ordonnanceRoutes);
+app.use('/api/admin', adminRoutes);
+app.use('/api/documents', documentRoutes);
 
 // Error handling
 app.use(notFound);

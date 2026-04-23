@@ -74,7 +74,19 @@ const CreatePatientPage: React.FC = () => {
               <input
                 type="date"
                 className={`input-field ${errors.birthDate ? 'input-error' : ''}`}
-                {...register('birthDate', { required: t('patients.birth_date') })}
+                max={new Date().toISOString().split('T')[0]}
+                {...register('birthDate', { 
+                  required: t('patients.birth_date'),
+                  validate: (v) => {
+                    if (!v) return true;
+                    const date = new Date(v);
+                    if (date > new Date()) return t('patients.invalid_birth_date', { defaultValue: 'La date de naissance ne peut pas être dans le futur' });
+                    const minDate = new Date();
+                    minDate.setFullYear(minDate.getFullYear() - 120);
+                    if (date < minDate) return t('patients.too_old', { defaultValue: 'Âge non réaliste' });
+                    return true;
+                  }
+                })}
               />
               {errors.birthDate && <p className="text-red-500 text-xs mt-1">{errors.birthDate.message}</p>}
             </div>
@@ -98,8 +110,14 @@ const CreatePatientPage: React.FC = () => {
               <input
                 type="tel"
                 className={`input-field ${errors.phone ? 'input-error' : ''}`}
-                placeholder="+213 550 12 34 56"
-                {...register('phone', { required: t('patients.phone') })}
+                placeholder="0550 12 34 56"
+                {...register('phone', { 
+                  required: t('patients.phone'),
+                  pattern: {
+                    value: /^(00213|\+213|0)(5|6|7)[0-9]{8}$/,
+                    message: t('patients.invalid_phone', { defaultValue: 'Numéro de téléphone invalide' })
+                  }
+                })}
               />
               {errors.phone && <p className="text-red-500 text-xs mt-1">{errors.phone.message}</p>}
             </div>

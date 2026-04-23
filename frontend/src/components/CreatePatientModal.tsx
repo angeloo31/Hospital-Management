@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { Save, Loader2, AlertCircle, X } from 'lucide-react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
-import { patientApi } from '../services/api';
-import { CreatePatientDto } from '../types';
+import { patientApi, serviceApi } from '../services/api';
+import { CreatePatientDto, Service } from '../types';
 import { AxiosError } from 'axios';
 import { useTranslation } from 'react-i18next';
 
@@ -16,6 +16,11 @@ export const CreatePatientModal: React.FC<Props> = ({ onClose, onSuccess }) => {
   const queryClient = useQueryClient();
   const [error, setError] = useState('');
   const { t } = useTranslation();
+
+  const { data: servicesData } = useQuery({
+    queryKey: ['services'],
+    queryFn: () => serviceApi.getAll().then((r) => r.data.services as Service[]),
+  });
 
   const mutation = useMutation({
     mutationFn: (data: CreatePatientDto) => patientApi.create(data as unknown as Record<string, unknown>),
@@ -64,7 +69,24 @@ export const CreatePatientModal: React.FC<Props> = ({ onClose, onSuccess }) => {
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="label">{t('patients.birth_date')} *</label>
-              <input type="date" className={`input-field ${errors.birthDate ? 'input-error' : ''}`} {...register('birthDate', { required: t('patients.birth_date') })} />
+              <input 
+                type="date" 
+                className={`input-field ${errors.birthDate ? 'input-error' : ''}`} 
+                max={new Date().toISOString().split('T')[0]}
+                {...register('birthDate', { 
+                  required: t('patients.birth_date'),
+                  validate: (v) => {
+                    if (!v) return true;
+                    const date = new Date(v);
+                    if (date > new Date()) return t('patients.invalid_birth_date', { defaultValue: 'La date de naissance ne peut pas être dans le futur' });
+                    const minDate = new Date();
+                    minDate.setFullYear(minDate.getFullYear() - 120);
+                    if (date < minDate) return t('patients.too_old', { defaultValue: 'Âge non réaliste' });
+                    return true;
+                  }
+                })} 
+              />
+              {errors.birthDate && <p className="text-red-500 text-xs mt-1">{errors.birthDate.message}</p>}
             </div>
             <div>
               <label className="label">{t('patients.gender')} *</label>
@@ -73,12 +95,25 @@ export const CreatePatientModal: React.FC<Props> = ({ onClose, onSuccess }) => {
                 <option value="M">{t('patients.male')}</option>
                 <option value="F">{t('patients.female')}</option>
               </select>
+              {errors.gender && <p className="text-red-500 text-xs mt-1">{errors.gender.message}</p>}
             </div>
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="label">{t('patients.phone')} *</label>
-              <input type="tel" className={`input-field ${errors.phone ? 'input-error' : ''}`} placeholder="+213 550 12 34 56" {...register('phone', { required: t('patients.phone') })} />
+              <input 
+                type="tel" 
+                className={`input-field ${errors.phone ? 'input-error' : ''}`} 
+                placeholder="0550 12 34 56" 
+                {...register('phone', { 
+                  required: t('patients.phone'),
+                  pattern: {
+                    value: /^(00213|\+213|0)(5|6|7)[0-9]{8}$/,
+                    message: t('patients.invalid_phone', { defaultValue: 'Numéro de téléphone invalide' })
+                  }
+                })} 
+              />
+              {errors.phone && <p className="text-red-500 text-xs mt-1">{errors.phone.message}</p>}
             </div>
             <div>
               <label className="label">{t('patients.blood_group')}</label>
@@ -96,6 +131,15 @@ export const CreatePatientModal: React.FC<Props> = ({ onClose, onSuccess }) => {
           <div>
             <label className="label">{t('patients.address')}</label>
             <input className="input-field" placeholder="Cité des 500 logements, Alger" {...register('address')} />
+          </div>
+          <div>
+            <label className="label">{t('common.service')} <span className="text-gray-400 text-xs">(optionnel)</span></label>
+            <select className="input-field" {...register('service')}>
+              <option value="">{t('appointments.select_service')}</option>
+              {servicesData?.map((s: Service) => (
+                <option key={s._id} value={s._id}>{s.nomService}</option>
+              ))}
+            </select>
           </div>
           <div className="flex gap-3 pt-4 border-t mt-4">
             <button type="button" onClick={onClose} className="btn-secondary flex-1">{t('common.cancel')}</button>

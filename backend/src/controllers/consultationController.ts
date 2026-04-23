@@ -281,3 +281,41 @@ export const updateConsultation = async (req: AuthRequest, res: Response): Promi
     res.status(500).json({ message: 'Erreur lors de la mise à jour de la consultation' });
   }
 };
+export const deleteConsultation = async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    const consultation = await Consultation.findById(req.params.id).populate('patient', 'firstName lastName');
+    if (!consultation) {
+      res.status(404).json({ message: 'Consultation introuvable' });
+      return;
+    }
+
+    // Only Admin or the creator/medecin can delete
+    const isOwner = consultation.medecin.toString() === req.user?._id.toString() || 
+                    consultation.createdBy.toString() === req.user?._id.toString();
+    
+    if (req.user?.role !== Role.ADMIN && !isOwner) {
+      res.status(403).json({ message: 'Vous n\'avez pas la permission de supprimer cette consultation' });
+      return;
+    }
+
+    const patientName = (consultation.patient as any)?.firstName + ' ' + (consultation.patient as any)?.lastName;
+    const oldState = consultation.toObject();
+
+    await Consultation.findByIdAndDelete(req.params.id);
+
+    res.json({ message: 'Consultation supprimée avec succès' });
+
+    // Audit Log
+    logAction({
+      action: AuditAction.DELETE,
+      resourceType: 'Consultation',
+      resourceId: req.params.id,
+      performedBy: req.user?._id || 'SYSTEM',
+      description: `Supprimé la consultation du patient ${patientName}`,
+      previousState: oldState
+    });
+  } catch (error) {
+    logger.error('Delete consultation error:', error);
+    res.status(500).json({ message: 'Erreur lors de la suppression de la consultation' });
+  }
+};

@@ -65,6 +65,7 @@ export interface CreatePatientDto {
   address?: string;
   bloodGroup?: string;
   notes?: string;
+  service?: string;
 }
 
 // ===== SERVICE TYPES =====
@@ -142,6 +143,59 @@ export interface CreateConsultationDto {
   recommendations?: string;
   notes?: string;
 }
+
+// ===== ORDONNANCE TYPES =====
+// ... (existing code)
+
+// ===== DOCUMENT TYPES =====
+export enum DocumentType {
+  RADIO = 'RADIO',
+  IRM = 'IRM',
+  REPORT = 'REPORT',
+  IMAGE = 'IMAGE',
+  OTHER = 'OTHER',
+}
+
+export interface MedicalDocument {
+  _id: string;
+  patient: string;
+  type: DocumentType;
+  fileName: string;
+  originalName: string;
+  filePath: string;
+  fileType: string;
+  fileSize: number;
+  notes?: string;
+  uploadedBy: User | string;
+  createdAt: string;
+  updatedAt: string;
+}
+export interface Medication {
+  name: string;
+  dosage: string;
+  duration: string;
+  instructions?: string;
+}
+
+export interface Ordonnance {
+  _id: string;
+  consultation: string | Consultation;
+  patient: string | Patient;
+  medecin: string | User;
+  medications: Medication[];
+  date: string;
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateOrdonnanceDto {
+  consultation: string;
+  patient: string;
+  medications: Medication[];
+  notes?: string;
+}
+
 
 // ===== API RESPONSE TYPES =====
 export interface ApiError {

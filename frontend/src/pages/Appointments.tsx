@@ -176,7 +176,17 @@ const AppointmentsPage: React.FC = () => {
                   </span>
 
                   {/* Actions */}
-                  <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <div className="flex items-center gap-2">
+                    {/* New Consultation button - for active/confirmed/in-progress appointments */}
+                    {['CONFIRME', 'EN_COURS', 'PLANIFIE', 'TERMINE'].includes(rdv.status) && (
+                      <button
+                        onClick={(e) => { e.stopPropagation(); navigate(`/consultations/new?rdvId=${rdv._id}`); }}
+                        className="text-xs px-2.5 py-1.5 bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200 rounded-lg transition-colors font-medium whitespace-nowrap"
+                        title="Nouvelle consultation"
+                      >
+                        + Consultation
+                      </button>
+                    )}
                     {isActive && (
                       <button
                         onClick={(e) => { e.stopPropagation(); setCancelId(rdv._id); }}
@@ -187,9 +197,11 @@ const AppointmentsPage: React.FC = () => {
                     )}
                     <button
                       onClick={() => navigate(`/appointments/${rdv._id}`)}
-                      className="btn-ghost py-1.5 px-2 text-xs"
+                      className="btn-ghost py-1.5 px-2.5 text-xs flex items-center gap-1"
+                      title="Modifier le RDV"
                     >
-                      <ChevronRight className="w-4 h-4" />
+                      <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+                      Modifier
                     </button>
                   </div>
                 </div>
