@@ -17,6 +17,7 @@ import auditRoutes from './routes/auditRoutes';
 import ordonnanceRoutes from './routes/ordonnanceRoutes';
 import adminRoutes from './routes/adminRoutes';
 import documentRoutes from './routes/documentRoutes';
+import hospitalizationRoutes from './routes/hospitalizationRoutes';
 import { errorHandler, notFound } from './middlewares/errorHandler';
 import './models'; // Register all models
 
@@ -73,13 +74,14 @@ app.use('/api/audit', auditRoutes);
 app.use('/api/ordonnances', ordonnanceRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/documents', documentRoutes);
+app.use('/api/hospitalizations', hospitalizationRoutes);
 
 // Error handling
 app.use(notFound);
 app.use(errorHandler);
 
 app.listen(PORT, () => {
-  logger.info(`🏥 Hospital RDV Backend running on port ${PORT}`);
+  logger.info(` Hospital RDV Backend running on port ${PORT}`);
   logger.info(`Environment: ${process.env.NODE_ENV || 'development'}`);
 });
 

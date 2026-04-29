@@ -197,6 +197,126 @@ export interface CreateOrdonnanceDto {
 }
 
 
+// ===== HOSPITALIZATION TYPES =====
+export interface IFns {
+  gb?: number;
+  gr?: number;
+  hb?: number;
+  ht?: number;
+  vgm?: number;
+  tcmh?: number;
+  ccmh?: number;
+  plq?: number;
+}
+
+export interface IFormuleLeuco {
+  neutrophiles?: number;
+  lymphocytes?: number;
+  monocytes?: number;
+  eosinophiles?: number;
+  basophiles?: number;
+}
+
+export interface IBilanBiologique {
+  uree?: number;
+  creatinine?: number;
+  positif?: string;
+  negatif?: string;
+  fns?: IFns;
+  formuleLeuco?: IFormuleLeuco;
+  autresExamens?: string;
+}
+
+export interface IImagingFile {
+  fileId: string;
+  filePath: string;
+  originalName: string;
+  fileType: string;
+  uploadedAt: string;
+  notes?: string;
+}
+
+export interface IBilanMorphologique {
+  radiographie?: IImagingFile[];
+  echographie?: IImagingFile[];
+  scanner?: IImagingFile[];
+  irm?: IImagingFile[];
+}
+
+export interface IExamenClinique {
+  etatGeneral?: string;
+  appareilCardioRespiratoire?: string;
+  histoireMaladie?: string;
+  appareilGenitoUrinaire?: string;
+  systemeNerveux?: string;
+  appareilDigestif?: string;
+  autresSystemes?: string;
+}
+
+export interface IDailyFollowup {
+  _id?: string;
+  date: string;
+  notes: string;
+  evolution?: string;
+  createdBy?: string | User;
+}
+
+export interface IProtocoleOperatoire {
+  nomOperateur?: string;
+  aide?: string;
+  anesthesistes?: string;
+  diagnosticOperatoire?: string;
+  contenuProtocole?: string;
+}
+
+export interface Hospitalization {
+  _id: string;
+  patientId: string;
+
+  // Page 1
+  annee?: string;
+  dossierN?: string;
+  noBilletSalle?: string;
+  noLit?: string;
+  groupage?: string;
+  rh?: string;
+  profession?: string;
+  dateEntree?: string;
+  dateSortie?: string;
+  transfert?: string;
+  deces?: string;
+  motifAdmission?: string;
+  diagnostic?: string;
+  chirurgienTraitantId?: User | string;
+  chirurgienTraitantNom?: string;
+
+  // Page 2
+  examenClinique?: IExamenClinique;
+
+  // Page 3
+  motifHospitalisation?: string;
+  histoireMaladie?: string;
+  antecedentsMedicaux?: string;
+  antecedentsChirurgicaux?: string;
+  allergies?: string;
+
+  // Page 4
+  bilanBiologique?: IBilanBiologique;
+
+  // Page 5 - Imagerie
+  bilanMorphologique?: IBilanMorphologique;
+
+  // Page 5b - Protocole opératoire
+  protocoleOperatoire?: IProtocoleOperatoire;
+
+  // Page 6 - Suivi
+  dailyFollowups?: IDailyFollowup[];
+
+  createdBy: User | string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 // ===== API RESPONSE TYPES =====
 export interface ApiError {
   message: string;

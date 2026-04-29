@@ -1649,3 +1649,97 @@ Use mongoose.model(name, schema)
 2026-04-23 16:35:20 [info]: 🏥 Hospital RDV Backend running on port 5005
 2026-04-23 16:35:20 [info]: Environment: development
 2026-04-23 16:35:20 [info]: MongoDB Connected: ac-ucmyxns-shard-00-01.ri1mrg4.mongodb.net
+2026-04-27 21:50:52 [info]: 🏥 Hospital RDV Backend running on port 5005
+2026-04-27 21:50:52 [info]: Environment: development
+2026-04-27 21:51:22 [warn]: MongoDB disconnected
+2026-04-27 21:51:22 [error]: MongoDB connection error (Attempt 1/5): MongooseServerSelectionError: connect ECONNREFUSED ::1:27017, connect ECONNREFUSED 127.0.0.1:27017
+2026-04-27 21:51:22 [info]: Retrying connection in 1 seconds...
+2026-04-27 21:51:22 [error]: MongoDB error: MongoServerSelectionError: connect ECONNREFUSED ::1:27017, connect ECONNREFUSED 127.0.0.1:27017
+2026-04-27 21:51:53 [warn]: MongoDB disconnected
+2026-04-27 21:51:53 [error]: MongoDB connection error (Attempt 2/5): MongooseServerSelectionError: connect ECONNREFUSED ::1:27017, connect ECONNREFUSED 127.0.0.1:27017
+2026-04-27 21:51:53 [info]: Retrying connection in 2 seconds...
+2026-04-27 21:51:53 [error]: MongoDB error: MongoServerSelectionError: connect ECONNREFUSED ::1:27017, connect ECONNREFUSED 127.0.0.1:27017
+2026-04-27 21:52:25 [warn]: MongoDB disconnected
+2026-04-27 21:52:25 [error]: MongoDB connection error (Attempt 3/5): MongooseServerSelectionError: connect ECONNREFUSED ::1:27017, connect ECONNREFUSED 127.0.0.1:27017
+2026-04-27 21:52:25 [info]: Retrying connection in 4 seconds...
+2026-04-27 21:52:25 [error]: MongoDB error: MongoServerSelectionError: connect ECONNREFUSED ::1:27017, connect ECONNREFUSED 127.0.0.1:27017
+2026-04-27 21:52:59 [warn]: MongoDB disconnected
+2026-04-27 21:52:59 [error]: MongoDB connection error (Attempt 4/5): MongooseServerSelectionError: connect ECONNREFUSED ::1:27017, connect ECONNREFUSED 127.0.0.1:27017
+2026-04-27 21:52:59 [info]: Retrying connection in 8 seconds...
+2026-04-27 21:52:59 [error]: MongoDB error: MongoServerSelectionError: connect ECONNREFUSED ::1:27017, connect ECONNREFUSED 127.0.0.1:27017
+2026-04-27 21:53:27 [error]: MongooseError: Operation `users.findOne()` buffering timed out after 10000ms
+    at Timeout.<anonymous> (C:\Users\USER\Desktop\tp_td_4eme_anne\s8\project\yahia_version\Hospital-Management\backend\node_modules\mongoose\lib\drivers\node-mongodb-native\collection.js:187:23)
+    at listOnTimeout (node:internal/timers:588:17)
+    at processTimers (node:internal/timers:523:7)
+2026-04-27 21:53:37 [warn]: MongoDB disconnected
+2026-04-27 22:05:23 [info]:  Hospital RDV Backend running on port 5005
+2026-04-27 22:05:23 [info]: Environment: development
+2026-04-27 22:06:17 [warn]: MongoDB disconnected
+2026-04-27 22:06:17 [error]: MongoDB connection error (Attempt 1/5): Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-27 22:06:17 [info]: Retrying connection in 1 seconds...
+2026-04-27 22:06:17 [error]: MongoDB error: Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-27 22:07:05 [warn]: MongoDB disconnected
+2026-04-27 22:07:05 [error]: MongoDB connection error (Attempt 2/5): Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-27 22:07:05 [info]: Retrying connection in 2 seconds...
+2026-04-27 22:07:05 [error]: MongoDB error: Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-27 22:07:59 [warn]: MongoDB disconnected
+2026-04-27 22:07:59 [error]: MongoDB connection error (Attempt 3/5): Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-27 22:07:59 [info]: Retrying connection in 4 seconds...
+2026-04-27 22:07:59 [error]: MongoDB error: Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-27 22:08:57 [warn]: MongoDB disconnected
+2026-04-27 22:08:57 [error]: MongoDB connection error (Attempt 4/5): Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-27 22:08:57 [info]: Retrying connection in 8 seconds...
+2026-04-27 22:08:57 [error]: MongoDB error: Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-27 22:09:56 [warn]: MongoDB disconnected
+2026-04-27 22:27:41 [info]:  Hospital RDV Backend running on port 5005
+2026-04-27 22:27:41 [info]: Environment: development
+2026-04-27 22:28:00 [error]: MongooseError: Operation `users.findOne()` buffering timed out after 10000ms
+    at Timeout.<anonymous> (C:\Users\USER\Desktop\tp_td_4eme_anne\s8\project\yahia_version\Hospital-Management\backend\node_modules\mongoose\lib\drivers\node-mongodb-native\collection.js:187:23)
+    at listOnTimeout (node:internal/timers:588:17)
+    at processTimers (node:internal/timers:523:7)
+2026-04-27 22:28:24 [warn]: MongoDB disconnected
+2026-04-27 22:28:24 [error]: MongoDB connection error (Attempt 1/5): Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-27 22:28:24 [info]: Retrying connection in 1 seconds...
+2026-04-27 22:28:24 [error]: MongoDB error: Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-27 22:28:30 [error]: MongooseError: Operation `users.findOne()` buffering timed out after 10000ms
+    at Timeout.<anonymous> (C:\Users\USER\Desktop\tp_td_4eme_anne\s8\project\yahia_version\Hospital-Management\backend\node_modules\mongoose\lib\drivers\node-mongodb-native\collection.js:187:23)
+    at listOnTimeout (node:internal/timers:588:17)
+    at processTimers (node:internal/timers:523:7)
+2026-04-27 22:29:06 [error]: MongooseError: Operation `users.findOne()` buffering timed out after 10000ms
+    at Timeout.<anonymous> (C:\Users\USER\Desktop\tp_td_4eme_anne\s8\project\yahia_version\Hospital-Management\backend\node_modules\mongoose\lib\drivers\node-mongodb-native\collection.js:187:23)
+    at listOnTimeout (node:internal/timers:588:17)
+    at processTimers (node:internal/timers:523:7)
+2026-04-27 22:29:21 [warn]: MongoDB disconnected
+2026-04-27 22:29:21 [error]: MongoDB connection error (Attempt 2/5): Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-27 22:29:21 [info]: Retrying connection in 2 seconds...
+2026-04-27 22:29:21 [error]: MongoDB error: Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-27 22:29:46 [error]: MongooseError: Operation `users.findOne()` buffering timed out after 10000ms
+    at Timeout.<anonymous> (C:\Users\USER\Desktop\tp_td_4eme_anne\s8\project\yahia_version\Hospital-Management\backend\node_modules\mongoose\lib\drivers\node-mongodb-native\collection.js:187:23)
+    at listOnTimeout (node:internal/timers:588:17)
+    at processTimers (node:internal/timers:523:7)
+2026-04-27 22:30:07 [warn]: MongoDB disconnected
+2026-04-27 22:30:07 [error]: MongoDB connection error (Attempt 3/5): Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-27 22:30:07 [info]: Retrying connection in 4 seconds...
+2026-04-27 22:30:07 [error]: MongoDB error: Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-27 22:30:58 [warn]: MongoDB disconnected
+2026-04-27 22:30:58 [error]: MongoDB connection error (Attempt 4/5): Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-27 22:30:58 [info]: Retrying connection in 8 seconds...
+2026-04-27 22:30:58 [error]: MongoDB error: Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-27 22:31:53 [warn]: MongoDB disconnected
+2026-04-27 22:36:37 [info]:  Hospital RDV Backend running on port 5005
+2026-04-27 22:36:37 [info]: Environment: development
+2026-04-27 22:36:39 [info]: MongoDB Connected: ac-ucmyxns-shard-00-00.ri1mrg4.mongodb.net
+2026-04-27 22:39:30 [info]:  Hospital RDV Backend running on port 5005
+2026-04-27 22:39:30 [info]: Environment: development
+2026-04-27 22:39:31 [info]: MongoDB Connected: ac-ucmyxns-shard-00-02.ri1mrg4.mongodb.net
+2026-04-27 22:39:32 [info]:  Hospital RDV Backend running on port 5005
+2026-04-27 22:39:32 [info]: Environment: development
+2026-04-27 22:39:33 [info]: MongoDB Connected: ac-ucmyxns-shard-00-01.ri1mrg4.mongodb.net
+2026-04-27 22:39:35 [info]:  Hospital RDV Backend running on port 5005
+2026-04-27 22:39:35 [info]: Environment: development
+2026-04-27 22:39:37 [info]:  Hospital RDV Backend running on port 5005
+2026-04-27 22:39:37 [info]: Environment: development
+2026-04-27 22:39:38 [info]: MongoDB Connected: ac-ucmyxns-shard-00-01.ri1mrg4.mongodb.net
+2026-04-27 22:40:13 [info]:  Hospital RDV Backend running on port 5005
+2026-04-27 22:40:13 [info]: Environment: development
+2026-04-27 22:40:14 [info]: MongoDB Connected: ac-ucmyxns-shard-00-00.ri1mrg4.mongodb.net

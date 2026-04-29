@@ -189,7 +189,28 @@ export const ordonnanceApi = {
   delete: (id: string) => api.delete(`/ordonnances/${id}`),
 };
 
-// Documents Médicaux
+// Hospitalisations
+export const hospitalizationApi = {
+  getByPatient: (patientId: string) =>
+    api.get(`/hospitalizations/patient/${patientId}`),
+  getById: (id: string) => api.get(`/hospitalizations/${id}`),
+  create: (patientId: string, data: Record<string, unknown>) =>
+    api.post(`/hospitalizations/patient/${patientId}`, data),
+  update: (id: string, data: Record<string, unknown>) =>
+    api.put(`/hospitalizations/${id}`, data),
+  delete: (id: string) => api.delete(`/hospitalizations/${id}`),
+  addFollowup: (id: string, data: { date: string; notes: string; evolution?: string }) =>
+    api.post(`/hospitalizations/${id}/followup`, data),
+  deleteFollowup: (id: string, followupId: string) =>
+    api.delete(`/hospitalizations/${id}/followup/${followupId}`),
+  uploadImaging: (id: string, formData: FormData) =>
+    api.post(`/hospitalizations/${id}/imaging`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    }),
+  deleteImaging: (id: string, imagingType: string, fileId: string) =>
+    api.delete(`/hospitalizations/${id}/imaging/${imagingType}/${fileId}`),
+};
+
 export const documentApi = {
   upload: (formData: FormData) => api.post('/documents/upload', formData, {
     headers: { 'Content-Type': 'multipart/form-data' }

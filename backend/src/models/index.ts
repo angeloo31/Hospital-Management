@@ -8,6 +8,7 @@ import AuditLog from './AuditLog';
 import RefreshToken from './RefreshToken';
 import Permission from './Permission';
 import Ordonnance from './Ordonnance';
+import Hospitalization from './Hospitalization';
 
 export {
     User,
@@ -23,4 +24,5 @@ export {
     RefreshToken,
     Permission,
     Ordonnance,
+    Hospitalization,
 };
