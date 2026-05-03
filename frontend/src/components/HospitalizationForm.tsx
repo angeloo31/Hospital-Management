@@ -1,15 +1,15 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { hospitalizationApi, authApi } from '../services/api';
 import {
   Hospitalization, IFns, IFormuleLeuco, IBilanBiologique,
-  IExamenClinique, IProtocoleOperatoire, User,
+  IExamenClinique, IProtocoleOperatoire, IDicomSeries, IDicomSeriesFile, User,
 } from '../types';
 import {
   X, Save, Loader2, ChevronLeft, ChevronRight,
   FileText, Activity, Microscope, Image as ImageIcon,
   Calendar, Plus, Trash2, Upload, FlaskConical, User as UserIcon,
-  Heart, Brain, AlertTriangle, Scissors,
+  Heart, Brain, AlertTriangle, Scissors, FolderOpen, Film, Play,
 } from 'lucide-react';
 
 const API_BASE = (import.meta as any).env.VITE_API_URL || 'http://localhost:5005';
@@ -84,6 +84,17 @@ const HospitalizationForm: React.FC<Props> = ({ patientId, patientData, hospital
   const [imagingType, setImagingType] = useState<'radiographie'|'echographie'|'scanner'|'irm'>('radiographie');
   const [imagingFile, setImagingFile] = useState<File | null>(null);
   const [imagingNotes, setImagingNotes] = useState('');
+  // Serie DICOM (dossier)
+  const [seriesFiles, setSeriesFiles]       = useState<FileList | null>(null);
+  const [seriesLabel, setSeriesLabel]       = useState('');
+  const [seriesType, setSeriesType]         = useState<'radiographie'|'echographie'|'scanner'|'irm'>('scanner');
+  const [seriesNotes, setSeriesNotes]       = useState('');
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [isUploadingFolder, setIsUploadingFolder] = useState(false);
+  // Viewer intégré pour séries
+  const [viewingSeries, setViewingSeries]   = useState<IDicomSeries | null>(null);
+  const folderInputRef = useRef<HTMLInputElement>(null);
+  const multiInputRef  = useRef<HTMLInputElement>(null);
 
   // ── Doctors list ────────────────────────────────────────────────────────────
   const { data: doctorsData } = useQuery({
@@ -129,6 +140,25 @@ const HospitalizationForm: React.FC<Props> = ({ patientId, patientData, hospital
   const deleteImagingMutation = useMutation({
     mutationFn: ({ type, fileId }:{ type:string; fileId:string }) =>
       hospitalizationApi.deleteImaging(hospitalization!._id, type, fileId),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['hospitalizations', patientId] }),
+  });
+
+  // Mutation upload dossier DICOM
+  const uploadSeriesMutation = useMutation({
+    mutationFn: (fd: FormData) =>
+      hospitalizationApi.uploadDicomSeries(hospitalization!._id, fd, setUploadProgress),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['hospitalizations', patientId] });
+      setSeriesFiles(null); setSeriesLabel(''); setSeriesNotes('');
+      setUploadProgress(0); setIsUploadingFolder(false);
+      if (folderInputRef.current) folderInputRef.current.value = '';
+      if (multiInputRef.current)  multiInputRef.current.value  = '';
+    },
+    onError: () => { setUploadProgress(0); setIsUploadingFolder(false); },
+  });
+  const deleteSeriesMutation = useMutation({
+    mutationFn: (seriesId: string) =>
+      hospitalizationApi.deleteDicomSeries(hospitalization!._id, seriesId),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['hospitalizations', patientId] }),
   });
 
@@ -457,7 +487,7 @@ const HospitalizationForm: React.FC<Props> = ({ patientId, patientData, hospital
   );
 
   // ─────────────────────────────────────────────────────────────────────────────
-  // PAGE 5 — Imagerie médicale (upload + viewer)
+  // PAGE 5 — Imagerie : fichier unique + dossier DICOM complet
   // ─────────────────────────────────────────────────────────────────────────────
   const renderPage5 = () => {
     if (!isEdit) return (
@@ -466,88 +496,284 @@ const HospitalizationForm: React.FC<Props> = ({ patientId, patientData, hospital
         <p className="text-sm font-medium text-amber-700">Sauvegardez d'abord l'hospitalisation</p>
         <button onClick={handleSave} disabled={isPending} className="btn-primary mt-4 py-2 px-5 text-sm">
           {isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-          Créer l'hospitalisation
+          Creer l'hospitalisation
         </button>
       </div>
     );
 
-    const bm = hospitalization?.bilanMorphologique || {};
-    const types = [
+    const bm   = hospitalization?.bilanMorphologique || {};
+    const series: IDicomSeries[] = (bm as any).series || [];
+    const TYPES = [
       { key:'radiographie', label:'Radiographie (RX)' },
-      { key:'echographie',  label:'Échographie'       },
+      { key:'echographie',  label:'Echographie'       },
       { key:'scanner',      label:'Scanner (TDM/CT)'  },
       { key:'irm',          label:'IRM'               },
     ] as const;
 
-    return (
-      <div className="space-y-5">
-        <form onSubmit={handleImagingUpload} className="p-4 bg-gray-50 dark:bg-slate-800/60 rounded-2xl border border-gray-200 dark:border-slate-700 space-y-3">
-          <h4 className="text-xs font-bold text-gray-600 dark:text-gray-300 uppercase tracking-wider flex items-center gap-2">
-            <Upload className="w-3.5 h-3.5" /> Ajouter un fichier d'imagerie
-          </h4>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className={lbl}>Type d'imagerie</label>
-              <select className={cls} value={imagingType} onChange={e=>setImagingType(e.target.value as any)}>
-                {types.map(t=><option key={t.key} value={t.key}>{t.label}</option>)}
-              </select>
-            </div>
-            <div>
-              <label className={lbl}>Fichier (JPG, PNG, PDF, DCM)</label>
-              <input type="file" accept=".jpg,.jpeg,.png,.pdf,.dcm,.dicom"
-                onChange={e=>setImagingFile(e.target.files?.[0]||null)}
-                className="w-full text-sm text-gray-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-primary-100 file:text-primary-700 file:text-xs hover:file:bg-primary-200 cursor-pointer" />
-            </div>
-          </div>
-          <div>
-            <label className={lbl}>Notes (optionnel)</label>
-            <input className={cls} placeholder="ex: Radio thorax face — 28/04/2026" value={imagingNotes} onChange={e=>setImagingNotes(e.target.value)} />
-          </div>
-          <button type="submit" disabled={!imagingFile||uploadImagingMutation.isPending}
-            className="btn-primary py-2 px-4 text-sm disabled:opacity-50 flex items-center gap-2">
-            {uploadImagingMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
-            {uploadImagingMutation.isPending ? 'Upload...' : 'Uploader'}
-          </button>
-        </form>
+    const handleFolderUpload = (e: React.FormEvent) => {
+      e.preventDefault();
+      if (!seriesFiles || seriesFiles.length === 0) return;
+      setIsUploadingFolder(true);
+      setUploadProgress(0);
+      const fd = new FormData();
+      Array.from(seriesFiles).forEach(f => fd.append('files', f));
+      fd.append('imagingType', seriesType);
+      fd.append('seriesLabel', seriesLabel || `${seriesType} — ${new Date().toLocaleDateString('fr-FR')}`);
+      fd.append('notes', seriesNotes);
+      uploadSeriesMutation.mutate(fd);
+    };
 
-        {types.map(({key,label})=>{
-          const files:any[] = (bm as any)[key]||[];
-          if(!files.length) return null;
-          return (
-            <div key={key} className="p-4 rounded-2xl border bg-gray-50 dark:bg-slate-800/40 border-gray-200 dark:border-slate-700">
-              <h4 className="text-xs font-bold text-gray-600 dark:text-gray-300 uppercase tracking-widest mb-3">{label} ({files.length})</h4>
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-                {files.map((f:any)=>(
-                  <div key={f.fileId} className="relative group rounded-xl overflow-hidden border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm">
-                    {f.fileType?.includes('image') ? (
-                      <a href={`${API_BASE}/${f.filePath}`} target="_blank" rel="noreferrer">
-                        <img src={`${API_BASE}/${f.filePath}`} alt={f.originalName} className="w-full h-28 object-cover hover:opacity-90 transition" />
-                      </a>
-                    ) : (
-                      <a href={`${API_BASE}/${f.filePath}`} target="_blank" rel="noreferrer"
-                        className="flex flex-col items-center justify-center h-28 bg-gray-100 dark:bg-slate-700 hover:bg-gray-200 transition gap-1">
-                        <FileText className="w-8 h-8 text-gray-400" />
-                        <span className="text-[9px] text-gray-400 uppercase font-bold">{f.originalName?.split('.').pop()?.toUpperCase()}</span>
-                      </a>
-                    )}
-                    <div className="p-2">
-                      <p className="text-[10px] font-medium text-gray-600 dark:text-gray-300 truncate">{f.originalName}</p>
-                      {f.notes && <p className="text-[9px] text-gray-400 truncate">{f.notes}</p>}
-                    </div>
-                    <button onClick={()=>{ if(window.confirm('Supprimer ?')) deleteImagingMutation.mutate({type:key,fileId:f.fileId}); }}
-                      className="absolute top-1 right-1 p-1 bg-red-500 text-white rounded-md opacity-0 group-hover:opacity-100 transition">
-                      <Trash2 className="w-3 h-3" />
-                    </button>
-                  </div>
-                ))}
+    return (
+      <div className="space-y-6">
+
+        {/* ── SECTION A : Upload dossier DICOM (serie complete) ── */}
+        <div className="p-5 bg-[#0d1117] dark:bg-[#0d1117] rounded-2xl border border-[#21262d] space-y-4">
+          <div className="flex items-center gap-2 mb-1">
+            <FolderOpen className="w-4 h-4 text-blue-400" />
+            <h4 className="text-xs font-bold text-blue-400 uppercase tracking-widest">
+              Upload dossier DICOM complet (serie CT / IRM / …)
+            </h4>
+          </div>
+          <p className="text-[10px] text-[#8b949e] leading-relaxed">
+            Selectionnez le dossier entier de votre acquisition DICOM (jusqu'a 2000 fichiers .dcm).
+            Le viewer les affichera sous forme de sequence cine-loop image par image.
+          </p>
+
+          <form onSubmit={handleFolderUpload} className="space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="text-[10px] font-bold text-[#8b949e] uppercase tracking-wider mb-1 block">Type d'imagerie</label>
+                <select className="w-full rounded-xl border border-[#30363d] bg-[#161b22] text-white px-3 py-2 text-sm"
+                  value={seriesType} onChange={e => setSeriesType(e.target.value as any)}>
+                  {TYPES.map(t => <option key={t.key} value={t.key}>{t.label}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="text-[10px] font-bold text-[#8b949e] uppercase tracking-wider mb-1 block">Etiquette de la serie</label>
+                <input className="w-full rounded-xl border border-[#30363d] bg-[#161b22] text-white px-3 py-2 text-sm"
+                  placeholder={`CT Thorax ${new Date().toLocaleDateString('fr-FR')}`}
+                  value={seriesLabel} onChange={e => setSeriesLabel(e.target.value)} />
               </div>
             </div>
-          );
-        })}
 
-        {Object.values(bm).every(a=>!a||(a as any[]).length===0) && (
-          <p className="text-center text-gray-400 text-sm py-6">Aucune image médicale pour le moment.</p>
+            {/* Zone de drop — Dossier entier */}
+            <div className="border-2 border-dashed border-[#30363d] hover:border-blue-500 rounded-xl p-6 text-center transition-colors">
+              {/* Input dossier (webkitdirectory) */}
+              <input
+                ref={folderInputRef}
+                type="file"
+                // @ts-ignore — attribut non-standard mais supporte par Chrome/Edge/Firefox
+                webkitdirectory="true"
+                multiple
+                accept=".dcm,.dicom,.jpg,.jpeg,.png,.pdf"
+                className="hidden"
+                id="folder-upload"
+                onChange={e => {
+                  setSeriesFiles(e.target.files);
+                  if (multiInputRef.current) multiInputRef.current.value = '';
+                }}
+              />
+              {/* Input fichiers multiples (fallback) */}
+              <input
+                ref={multiInputRef}
+                type="file"
+                multiple
+                accept=".dcm,.dicom,.jpg,.jpeg,.png,.pdf"
+                className="hidden"
+                id="multi-upload"
+                onChange={e => {
+                  setSeriesFiles(e.target.files);
+                  if (folderInputRef.current) folderInputRef.current.value = '';
+                }}
+              />
+
+              {seriesFiles && seriesFiles.length > 0 ? (
+                <div>
+                  <Film className="w-8 h-8 text-blue-400 mx-auto mb-2" />
+                  <p className="text-white text-sm font-bold">{seriesFiles.length} fichier(s) selectionne(s)</p>
+                  <p className="text-[#8b949e] text-[10px] mt-1">
+                    {Array.from(seriesFiles).slice(0, 3).map(f => f.name).join(', ')}
+                    {seriesFiles.length > 3 ? ` ... +${seriesFiles.length - 3}` : ''}
+                  </p>
+                  <button type="button" onClick={() => { setSeriesFiles(null); if(folderInputRef.current) folderInputRef.current.value=''; if(multiInputRef.current) multiInputRef.current.value=''; }}
+                    className="mt-2 text-[10px] text-red-400 hover:text-red-300">
+                    Vider la selection
+                  </button>
+                </div>
+              ) : (
+                <div>
+                  <FolderOpen className="w-8 h-8 text-[#30363d] mx-auto mb-2" />
+                  <p className="text-[#8b949e] text-xs">Choisissez une methode d'upload</p>
+                </div>
+              )}
+
+              <div className="flex flex-col sm:flex-row gap-2 justify-center mt-4">
+                <label htmlFor="folder-upload"
+                  className="cursor-pointer flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl transition">
+                  <FolderOpen className="w-3.5 h-3.5" />
+                  Selectionner un dossier
+                </label>
+                <label htmlFor="multi-upload"
+                  className="cursor-pointer flex items-center gap-2 px-4 py-2 bg-[#21262d] hover:bg-[#2d333b] text-[#c9d1d9] text-xs font-semibold rounded-xl transition border border-[#30363d]">
+                  <Upload className="w-3.5 h-3.5" />
+                  Selectionner plusieurs fichiers
+                </label>
+              </div>
+            </div>
+
+            <div>
+              <label className="text-[10px] font-bold text-[#8b949e] uppercase tracking-wider mb-1 block">Notes (optionnel)</label>
+              <input className="w-full rounded-xl border border-[#30363d] bg-[#161b22] text-white px-3 py-2 text-sm"
+                placeholder="ex: CT thorax sans injection — 28/04/2026" value={seriesNotes} onChange={e => setSeriesNotes(e.target.value)} />
+            </div>
+
+            {/* Barre de progression */}
+            {isUploadingFolder && (
+              <div className="space-y-1">
+                <div className="flex justify-between text-[10px] text-[#8b949e]">
+                  <span>Upload en cours...</span>
+                  <span>{uploadProgress}%</span>
+                </div>
+                <div className="w-full bg-[#21262d] rounded-full h-2">
+                  <div
+                    className="bg-blue-500 h-2 rounded-full transition-all duration-200"
+                    style={{ width: `${uploadProgress}%` }}
+                  />
+                </div>
+                <p className="text-[9px] text-[#8b949e]">
+                  {seriesFiles ? `${seriesFiles.length} fichiers — veuillez patienter...` : ''}
+                </p>
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={!seriesFiles || seriesFiles.length === 0 || uploadSeriesMutation.isPending}
+              className="btn-primary py-2 px-5 text-sm disabled:opacity-40 flex items-center gap-2">
+              {uploadSeriesMutation.isPending
+                ? <><Loader2 className="w-4 h-4 animate-spin" /> Upload en cours ({uploadProgress}%)...</>
+                : <><Upload className="w-4 h-4" /> Uploader la serie ({seriesFiles?.length || 0} fichiers)</>}
+            </button>
+          </form>
+        </div>
+
+        {/* ── Series DICOM existantes ── */}
+        {series.length > 0 && (
+          <div className="space-y-3">
+            <h4 className="text-xs font-bold text-gray-600 dark:text-gray-300 uppercase tracking-wider flex items-center gap-2">
+              <Film className="w-3.5 h-3.5" /> Series DICOM enregistrees ({series.length})
+            </h4>
+            {series.map((s: IDicomSeries) => {
+              const previewFile = (s.files as IDicomSeriesFile[]).find(f =>
+                f.fileType?.startsWith('image/') || /\.(jpe?g|png)$/i.test(f.originalName || '')
+              );
+              return (
+                <div key={s.seriesId} className="flex items-center justify-between p-4 bg-[#0d1117] dark:bg-[#0d1117] rounded-xl border border-[#21262d] group">
+                  <div className="flex items-center gap-3">
+                    <div className="w-12 h-12 bg-[#161b22] border border-[#30363d] rounded-lg flex items-center justify-center flex-shrink-0 overflow-hidden">
+                      {previewFile ? (
+                        <img src={`${API_BASE}/${previewFile.filePath}`} alt="" className="w-full h-full object-cover" />
+                      ) : (
+                        <span className="text-[10px] font-bold text-blue-400">{s.modality}</span>
+                      )}
+                    </div>
+                    <div>
+                      <p className="text-sm font-semibold text-white">{s.seriesLabel}</p>
+                      <p className="text-[10px] text-[#8b949e]">
+                        {s.frameCount} fichier(s) — {s.imagingType}
+                        {s.notes ? ` — ${s.notes}` : ''}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {/* Bouton Visualiser */}
+                    <button
+                      type="button"
+                      onClick={() => setViewingSeries(s)}
+                      className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg transition">
+                      <Play className="w-3 h-3" /> Visualiser
+                    </button>
+                    {/* Bouton Supprimer */}
+                    <button
+                      type="button"
+                      onClick={() => { if (window.confirm('Supprimer cette serie DICOM et tous ses fichiers ?')) deleteSeriesMutation.mutate(s.seriesId); }}
+                      className="p-2 text-red-400 hover:text-red-300 hover:bg-red-900/20 rounded-lg transition opacity-0 group-hover:opacity-100">
+                      {deleteSeriesMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         )}
+
+        {/* ── SECTION B : Fichier unique (radio simple, echo, etc.) ── */}
+        <div className="border-t border-gray-100 dark:border-slate-700 pt-5">
+          <h4 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3 flex items-center gap-2">
+            <Upload className="w-3.5 h-3.5" /> Fichier unique (radio simple, PDF, image)
+          </h4>
+          <form onSubmit={handleImagingUpload} className="p-4 bg-gray-50 dark:bg-slate-800/60 rounded-2xl border border-gray-200 dark:border-slate-700 space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className={lbl}>Type d'imagerie</label>
+                <select className={cls} value={imagingType} onChange={e => setImagingType(e.target.value as any)}>
+                  {TYPES.map(t => <option key={t.key} value={t.key}>{t.label}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className={lbl}>Fichier (JPG, PNG, PDF, DCM)</label>
+                <input type="file" accept=".jpg,.jpeg,.png,.pdf,.dcm,.dicom"
+                  onChange={e => setImagingFile(e.target.files?.[0] || null)}
+                  className="w-full text-sm text-gray-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-primary-100 file:text-primary-700 file:text-xs hover:file:bg-primary-200 cursor-pointer" />
+              </div>
+            </div>
+            <div>
+              <label className={lbl}>Notes (optionnel)</label>
+              <input className={cls} placeholder="ex: Radio thorax face" value={imagingNotes} onChange={e => setImagingNotes(e.target.value)} />
+            </div>
+            <button type="submit" disabled={!imagingFile || uploadImagingMutation.isPending}
+              className="btn-primary py-2 px-4 text-sm disabled:opacity-50 flex items-center gap-2">
+              {uploadImagingMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
+              Uploader
+            </button>
+          </form>
+
+          {/* Fichiers uniques existants */}
+          {TYPES.map(({ key, label }) => {
+            const files: any[] = (bm as any)[key] || [];
+            if (!files.length) return null;
+            return (
+              <div key={key} className="mt-4 p-4 rounded-2xl border bg-gray-50 dark:bg-slate-800/40 border-gray-200 dark:border-slate-700">
+                <h5 className="text-xs font-bold text-gray-600 dark:text-gray-300 uppercase tracking-widest mb-3">{label} ({files.length})</h5>
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                  {files.map((f: any) => (
+                    <div key={f.fileId} className="relative group rounded-xl overflow-hidden border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm">
+                      {f.fileType?.includes('image') ? (
+                        <a href={`${API_BASE}/${f.filePath}`} target="_blank" rel="noreferrer">
+                          <img src={`${API_BASE}/${f.filePath}`} alt={f.originalName} className="w-full h-24 object-cover hover:opacity-90 transition" />
+                        </a>
+                      ) : (
+                        <a href={`${API_BASE}/${f.filePath}`} target="_blank" rel="noreferrer"
+                          className="flex flex-col items-center justify-center h-24 bg-gray-100 dark:bg-slate-700 hover:bg-gray-200 transition gap-1">
+                          <FileText className="w-7 h-7 text-gray-400" />
+                          <span className="text-[9px] text-gray-400 font-bold">{f.originalName?.split('.').pop()?.toUpperCase()}</span>
+                        </a>
+                      )}
+                      <div className="p-2">
+                        <p className="text-[10px] font-medium text-gray-600 dark:text-gray-300 truncate">{f.originalName}</p>
+                        {f.notes && <p className="text-[9px] text-gray-400 truncate">{f.notes}</p>}
+                      </div>
+                      <button onClick={() => { if (window.confirm('Supprimer ?')) deleteImagingMutation.mutate({ type: key, fileId: f.fileId }); }}
+                        className="absolute top-1 right-1 p-1 bg-red-500 text-white rounded-md opacity-0 group-hover:opacity-100 transition">
+                        <Trash2 className="w-3 h-3" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
       </div>
     );
   };

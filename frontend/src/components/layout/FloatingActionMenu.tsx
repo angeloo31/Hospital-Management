@@ -1,74 +1,86 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Calendar, Users, X } from 'lucide-react';
+import { Plus, Calendar, Users, Stethoscope, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { usePermissions } from '../../hooks/usePermissions';
 
 const FloatingActionMenu: React.FC = () => {
-    const [isOpen, setIsOpen] = useState(false);
-    const navigate = useNavigate();
-    const { t } = useTranslation();
-    const { canCreateRdv } = usePermissions();
+  const [isOpen, setIsOpen] = useState(false);
+  const navigate = useNavigate();
+  const { t } = useTranslation();
+  const { canCreateRdv, isDoctor, isAdmin } = usePermissions();
 
-    if (!canCreateRdv()) return null;
+  if (!canCreateRdv()) return null;
 
-    const actions = [
-        {
-            label: t('dashboard.new_rdv'),
-            icon: Calendar,
-            onClick: () => {
-                navigate('/appointments/new');
-                setIsOpen(false);
-            },
-            color: 'bg-primary-600',
-        },
-        {
-            label: t('dashboard.new_patient'),
-            icon: Users,
-            onClick: () => {
-                navigate('/patients/new');
-                setIsOpen(false);
-            },
-            color: 'bg-teal-600',
-        },
-    ];
+  const actions = [
+    {
+      label: t('dashboard.new_rdv', 'Nouveau RDV'),
+      icon: Calendar,
+      onClick: () => { navigate('/appointments/new'); setIsOpen(false); },
+      bg: 'bg-primary-600 hover:bg-primary-700',
+    },
+    {
+      label: t('dashboard.new_patient', 'Nouveau patient'),
+      icon: Users,
+      onClick: () => { navigate('/patients/new'); setIsOpen(false); },
+      bg: 'bg-cyan-600 hover:bg-cyan-700',
+    },
+    ...(isDoctor || isAdmin ? [{
+      label: 'Nouvelle consultation',
+      icon: Stethoscope,
+      onClick: () => { navigate('/consultations/new'); setIsOpen(false); },
+      bg: 'bg-indigo-600 hover:bg-indigo-700',
+    }] : []),
+  ];
 
-    return (
-        <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3">
-            {/* Action Buttons */}
-            <div className={`flex flex-col items-end gap-3 transition-all duration-300 ${isOpen ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4 pointer-events-none'}`}>
-                {actions.map((action, index) => (
-                    <div key={index} className="flex items-center gap-3 group">
-                        <span className="bg-white dark:bg-slate-800 text-gray-700 dark:text-gray-200 px-3 py-1.5 rounded-xl text-sm font-bold shadow-lg border border-gray-100 dark:border-slate-700 opacity-0 group-hover:opacity-100 transition-opacity">
-                            {action.label}
-                        </span>
-                        <button
-                            onClick={action.onClick}
-                            className={`${action.color} text-white p-4 rounded-2xl shadow-xl hover:scale-110 active:scale-95 transition-all`}
-                        >
-                            <action.icon className="w-6 h-6" />
-                        </button>
-                    </div>
-                ))}
-            </div>
+  return (
+    <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3 no-print">
 
-            {/* Main Toggle Button */}
+      {/* Action items */}
+      <div
+        className={`flex flex-col items-end gap-2.5 transition-all duration-300 ${
+          isOpen
+            ? 'opacity-100 translate-y-0 pointer-events-auto'
+            : 'opacity-0 translate-y-4 pointer-events-none'
+        }`}
+      >
+        {actions.map((action, idx) => (
+          <div key={idx} className="flex items-center gap-3 group">
+            {/* Label tooltip */}
+            <span className="bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 px-3 py-1.5 rounded-xl text-xs font-semibold shadow-card border border-slate-200 dark:border-slate-700 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
+              {action.label}
+            </span>
+            {/* Button */}
             <button
-                onClick={() => setIsOpen(!isOpen)}
-                className={`
-                    relative group flex items-center justify-center p-4 rounded-full transition-all duration-300 shadow-xl overflow-hidden
-                    ${isOpen ? 'bg-slate-800 rotate-90 scale-95 shadow-md' : 'bg-gradient-to-br from-primary-500 to-indigo-600 hover:shadow-primary-400/50 hover:scale-110 active:scale-95'}
-                `}
+              onClick={action.onClick}
+              className={`${action.bg} text-white w-12 h-12 rounded-2xl shadow-lg transition-all duration-200 hover:shadow-xl hover:scale-105 active:scale-95 flex items-center justify-center`}
             >
-                <div className="absolute inset-0 bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity rounded-full"></div>
-                {isOpen ? (
-                    <X className="w-7 h-7 text-white relative z-10 transition-transform duration-300" />
-                ) : (
-                    <Plus className="w-8 h-8 text-white relative z-10 group-hover:rotate-180 transition-transform duration-500" strokeWidth={2.5} />
-                )}
+              <action.icon className="w-5 h-5" />
             </button>
-        </div>
-    );
+          </div>
+        ))}
+      </div>
+
+      {/* Main toggle */}
+      <button
+        onClick={() => setIsOpen(!isOpen)}
+        className={`
+          w-14 h-14 rounded-2xl flex items-center justify-center
+          text-white shadow-lg transition-all duration-300
+          ${isOpen
+            ? 'bg-slate-700 dark:bg-slate-600 rotate-45 scale-95'
+            : 'bg-gradient-to-br from-primary-600 to-cyan-600 hover:shadow-xl hover:scale-105 active:scale-95'
+          }
+        `}
+        aria-label={isOpen ? 'Fermer' : 'Actions rapides'}
+      >
+        {isOpen
+          ? <X className="w-6 h-6" />
+          : <Plus className="w-6 h-6" strokeWidth={2.5} />
+        }
+      </button>
+    </div>
+  );
 };
 
 export default FloatingActionMenu;

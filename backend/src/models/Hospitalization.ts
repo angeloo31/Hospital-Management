@@ -3,37 +3,24 @@ import { v4 as uuidv4 } from 'uuid';
 
 // ── Bilan Biologique ──────────────────────────────────────────────────────────
 export interface IFns {
-  gb?: number;     // /mm³
-  gr?: number;     // M/mm³
-  hb?: number;     // g/dL
-  ht?: number;     // %
-  vgm?: number;    // fL
-  tcmh?: number;   // pg
-  ccmh?: number;   // g/dL
-  plq?: number;    // /mm³
+  gb?: number; gr?: number; hb?: number; ht?: number;
+  vgm?: number; tcmh?: number; ccmh?: number; plq?: number;
 }
-
 export interface IFormuleLeuco {
-  neutrophiles?: number;    // %
-  lymphocytes?: number;     // %
-  monocytes?: number;       // %
-  eosinophiles?: number;    // %
-  basophiles?: number;      // %
+  neutrophiles?: number; lymphocytes?: number; monocytes?: number;
+  eosinophiles?: number; basophiles?: number;
 }
-
 export interface IBilanBiologique {
-  uree?: number;
-  creatinine?: number;
-  positif?: string;   // sérologie etc.
-  negatif?: string;
-  fns?: IFns;
-  formuleLeuco?: IFormuleLeuco;
-  autresExamens?: string;
+  uree?: number; creatinine?: number;
+  positif?: string; negatif?: string;
+  fns?: IFns; formuleLeuco?: IFormuleLeuco; autresExamens?: string;
 }
 
-// ── Imaging (Bilan Morphologique) ─────────────────────────────────────────────
+// ── Imaging ───────────────────────────────────────────────────────────────────
+
+/** Un seul fichier (ancienne logique, conservée pour compatibilité) */
 export interface IImagingFile {
-  fileId: string;       // référence au MedicalDocument._id
+  fileId: string;
   filePath: string;
   originalName: string;
   fileType: string;
@@ -41,91 +28,73 @@ export interface IImagingFile {
   notes?: string;
 }
 
+/**
+ * Une série DICOM = un dossier entier d'une acquisition.
+ * Peut contenir 1 fichier (radio simple) ou N fichiers (CT 200 coupes).
+ * Le viewer les affichera en cine-loop si N > 1.
+ */
+export interface IDicomSeries {
+  seriesId: string;           // UUID unique de la série
+  seriesLabel: string;        // ex: "CT Thorax 28/04/2026" ou nom du dossier
+  modality: string;           // RX | US | CT | MR | …
+  imagingType: string;        // radiographie | echographie | scanner | irm
+  folderPath: string;         // chemin du dossier sur disque
+  files: IImagingFile[];      // liste ordonnée des fichiers (triés par nom)
+  frameCount: number;         // nombre total de fichiers (coupes)
+  uploadedAt: Date;
+  notes?: string;
+}
+
 export interface IBilanMorphologique {
+  // Ancienne logique fichier unique (rétrocompat)
   radiographie?: IImagingFile[];
   echographie?: IImagingFile[];
   scanner?: IImagingFile[];
   irm?: IImagingFile[];
+
+  // Nouvelle logique séries DICOM (dossiers entiers)
+  series?: IDicomSeries[];
 }
 
-// ── Protocole Opératoire ─────────────────────────────────────────────────────
+// ── Protocole Opératoire ──────────────────────────────────────────────────────
 export interface IProtocoleOperatoire {
-  nomOperateur?: string;
-  aide?: string;
-  anesthesistes?: string;
-  diagnosticOperatoire?: string;
-  contenuProtocole?: string;  // texte libre multi-lignes
+  nomOperateur?: string; aide?: string; anesthesistes?: string;
+  diagnosticOperatoire?: string; contenuProtocole?: string;
 }
 
 // ── Suivi journalier ──────────────────────────────────────────────────────────
 export interface IDailyFollowup {
-  date: Date;
-  notes: string;
-  evolution?: string;
-  createdBy?: string;
+  date: Date; notes: string; evolution?: string; createdBy?: string;
 }
 
 // ── Examen Clinique ───────────────────────────────────────────────────────────
 export interface IExamenClinique {
-  etatGeneral?: string;
-  appareilCardioRespiratoire?: string;
-  histoireMaladie?: string;   // mis ici pour alignement image 2
-  appareilGenitoUrinaire?: string;
-  systemeNerveux?: string;
-  appareilDigestif?: string;
-  autresSystemes?: string;
+  etatGeneral?: string; appareilCardioRespiratoire?: string;
+  histoireMaladie?: string; appareilGenitoUrinaire?: string;
+  systemeNerveux?: string; appareilDigestif?: string; autresSystemes?: string;
 }
 
 // ── Dossier principal ─────────────────────────────────────────────────────────
 export interface IHospitalization extends Document<string> {
   _id: string;
   patientId: string;
-
-  // Page 1 - Infos générales
-  annee?: string;
-  dossierN?: string;
-  noBilletSalle?: string;
-  noLit?: string;
-  groupage?: string;
-  rh?: string;
-  profession?: string;
-  dateEntree?: Date;
-  dateSortie?: Date;
-  transfert?: string;
-  deces?: string;
-  motifAdmission?: string;
-  diagnostic?: string;
-  chirurgienTraitantId?: string;   // ref User
-  chirurgienTraitantNom?: string;  // texte libre si nouveau
-
-  // Page 2 - Examen clinique
+  annee?: string; dossierN?: string; noBilletSalle?: string; noLit?: string;
+  groupage?: string; rh?: string; profession?: string;
+  dateEntree?: Date; dateSortie?: Date;
+  transfert?: string; deces?: string; motifAdmission?: string; diagnostic?: string;
+  chirurgienTraitantId?: string; chirurgienTraitantNom?: string;
   examenClinique?: IExamenClinique;
-
-  // Page 3 - Motif, histoire, antécédents
-  motifHospitalisation?: string;
-  histoireMaladie?: string;
-  antecedentsMedicaux?: string;
-  antecedentsChirurgicaux?: string;
-  allergies?: string;
-
-  // Page 4 - Bilan biologique
+  motifHospitalisation?: string; histoireMaladie?: string;
+  antecedentsMedicaux?: string; antecedentsChirurgicaux?: string; allergies?: string;
   bilanBiologique?: IBilanBiologique;
-
-  // Page 5 - Bilan morphologique
   bilanMorphologique?: IBilanMorphologique;
-
-  // Page 5 - Protocole opératoire
   protocoleOperatoire?: IProtocoleOperatoire;
-
-  // Page 6 - Contrôle de jour
   dailyFollowups?: IDailyFollowup[];
-
   createdBy: string;
-  createdAt: Date;
-  updatedAt: Date;
+  createdAt: Date; updatedAt: Date;
 }
 
-// ── Schema ────────────────────────────────────────────────────────────────────
+// ── Schemas Mongoose ──────────────────────────────────────────────────────────
 const FnsSchema = new Schema<IFns>({
   gb: Number, gr: Number, hb: Number, ht: Number,
   vgm: Number, tcmh: Number, ccmh: Number, plq: Number,
@@ -137,100 +106,69 @@ const FormuleLeucoSchema = new Schema<IFormuleLeuco>({
 }, { _id: false });
 
 const BilanBiologiqueSchema = new Schema<IBilanBiologique>({
-  uree: Number,
-  creatinine: Number,
-  positif: String,
-  negatif: String,
-  fns: FnsSchema,
-  formuleLeuco: FormuleLeucoSchema,
-  autresExamens: String,
+  uree: Number, creatinine: Number, positif: String, negatif: String,
+  fns: FnsSchema, formuleLeuco: FormuleLeucoSchema, autresExamens: String,
 }, { _id: false });
 
 const ImagingFileSchema = new Schema<IImagingFile>({
-  fileId: String,
-  filePath: String,
-  originalName: String,
-  fileType: String,
-  uploadedAt: { type: Date, default: Date.now },
-  notes: String,
+  fileId: String, filePath: String, originalName: String,
+  fileType: String, uploadedAt: { type: Date, default: Date.now }, notes: String,
+}, { _id: false });
+
+/** Schéma d'une série DICOM complète */
+const DicomSeriesSchema = new Schema<IDicomSeries>({
+  seriesId:    { type: String, required: true },
+  seriesLabel: { type: String, required: true },
+  modality:    { type: String, required: true },
+  imagingType: { type: String, required: true },
+  folderPath:  { type: String, required: true },
+  files:       [ImagingFileSchema],
+  frameCount:  { type: Number, default: 0 },
+  uploadedAt:  { type: Date, default: Date.now },
+  notes:       String,
 }, { _id: false });
 
 const BilanMorphologiqueSchema = new Schema<IBilanMorphologique>({
   radiographie: [ImagingFileSchema],
-  echographie: [ImagingFileSchema],
-  scanner: [ImagingFileSchema],
-  irm: [ImagingFileSchema],
+  echographie:  [ImagingFileSchema],
+  scanner:      [ImagingFileSchema],
+  irm:          [ImagingFileSchema],
+  series:       [DicomSeriesSchema],   // <-- nouvelle logique dossiers
 }, { _id: false });
 
 const ProtocoleOperatoireSchema = new Schema<IProtocoleOperatoire>({
-  nomOperateur: String,
-  aide: String,
-  anesthesistes: String,
-  diagnosticOperatoire: String,
-  contenuProtocole: String,
+  nomOperateur: String, aide: String, anesthesistes: String,
+  diagnosticOperatoire: String, contenuProtocole: String,
 }, { _id: false });
 
 const DailyFollowupSchema = new Schema<IDailyFollowup>({
-  date: { type: Date, required: true },
-  notes: { type: String, required: true },
-  evolution: String,
-  createdBy: String,
+  date: { type: Date, required: true }, notes: { type: String, required: true },
+  evolution: String, createdBy: String,
 });
 
 const ExamenCliniqueSchema = new Schema<IExamenClinique>({
-  etatGeneral: String,
-  appareilCardioRespiratoire: String,
-  histoireMaladie: String,
-  appareilGenitoUrinaire: String,
-  systemeNerveux: String,
-  appareilDigestif: String,
-  autresSystemes: String,
+  etatGeneral: String, appareilCardioRespiratoire: String, histoireMaladie: String,
+  appareilGenitoUrinaire: String, systemeNerveux: String,
+  appareilDigestif: String, autresSystemes: String,
 }, { _id: false });
 
 const HospitalizationSchema = new Schema<IHospitalization>(
   {
     _id: { type: String, default: () => uuidv4() },
     patientId: { type: String, ref: 'Patient', required: true },
-
-    // Page 1
-    annee: String,
-    dossierN: String,
-    noBilletSalle: String,
-    noLit: String,
-    groupage: String,
-    rh: String,
-    profession: String,
-    dateEntree: Date,
-    dateSortie: Date,
-    transfert: String,
-    deces: String,
-    motifAdmission: String,
-    diagnostic: String,
+    annee: String, dossierN: String, noBilletSalle: String, noLit: String,
+    groupage: String, rh: String, profession: String,
+    dateEntree: Date, dateSortie: Date,
+    transfert: String, deces: String, motifAdmission: String, diagnostic: String,
     chirurgienTraitantId: { type: String, ref: 'User' },
     chirurgienTraitantNom: String,
-
-    // Page 2
     examenClinique: ExamenCliniqueSchema,
-
-    // Page 3
-    motifHospitalisation: String,
-    histoireMaladie: String,
-    antecedentsMedicaux: String,
-    antecedentsChirurgicaux: String,
-    allergies: String,
-
-    // Page 4
+    motifHospitalisation: String, histoireMaladie: String,
+    antecedentsMedicaux: String, antecedentsChirurgicaux: String, allergies: String,
     bilanBiologique: BilanBiologiqueSchema,
-
-    // Page 5
     bilanMorphologique: BilanMorphologiqueSchema,
-
-    // Page 5 - Protocole opératoire
     protocoleOperatoire: ProtocoleOperatoireSchema,
-
-    // Page 6
     dailyFollowups: [DailyFollowupSchema],
-
     createdBy: { type: String, ref: 'User', required: true },
   },
   { timestamps: true }

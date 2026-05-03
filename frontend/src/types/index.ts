@@ -236,11 +236,33 @@ export interface IImagingFile {
   notes?: string;
 }
 
+export interface IDicomSeriesFile {
+  fileId: string;
+  filePath: string;
+  originalName: string;
+  fileType: string;
+  uploadedAt: string;
+  notes?: string;
+}
+
+export interface IDicomSeries {
+  seriesId: string;
+  seriesLabel: string;
+  modality: string;       // RX | US | CT | MR
+  imagingType: string;    // radiographie | echographie | scanner | irm
+  folderPath: string;
+  files: IDicomSeriesFile[];
+  frameCount: number;
+  uploadedAt: string;
+  notes?: string;
+}
+
 export interface IBilanMorphologique {
   radiographie?: IImagingFile[];
   echographie?: IImagingFile[];
   scanner?: IImagingFile[];
   irm?: IImagingFile[];
+  series?: IDicomSeries[];   // nouvelles series DICOM (dossiers complets)
 }
 
 export interface IExamenClinique {

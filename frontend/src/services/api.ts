@@ -209,6 +209,63 @@ export const hospitalizationApi = {
     }),
   deleteImaging: (id: string, imagingType: string, fileId: string) =>
     api.delete(`/hospitalizations/${id}/imaging/${imagingType}/${fileId}`),
+
+  // Serie DICOM (dossier complet)
+  uploadDicomSeries: (id: string, formData: FormData, onProgress?: (pct: number) => void) =>
+    api.post(`/hospitalizations/${id}/imaging-series`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+      onUploadProgress: (evt) => {
+        if (onProgress && evt.total) {
+          onProgress(Math.round((evt.loaded / evt.total) * 100));
+        }
+      },
+    }),
+  downloadDicomSeries: (id: string, seriesId: string) =>
+    api.get(`/hospitalizations/${id}/imaging-series/${seriesId}/download`, { responseType: 'blob' }),
+  deleteDicomSeries: (id: string, seriesId: string) =>
+    api.delete(`/hospitalizations/${id}/imaging-series/${seriesId}`),
+};
+
+// Planning de garde (On-Call)
+export const onCallApi = {
+  getRange: (from: string, to: string) =>
+    api.get(`/on-call/range?from=${from}&to=${to}`),
+  getByDate: (date: string) =>
+    api.get(`/on-call/date/${date}`),
+  getDoctorsOnCall: (date: string) =>
+    api.get(`/on-call/doctors-on-call/${date}`),
+  getAvailableSlots: (doctorId: string, date: string) =>
+    api.get(`/on-call/available-slots/${doctorId}/${date}`),
+  upsert: (data: Record<string, unknown>) =>
+    api.post('/on-call', data),
+  publish: (id: string, isPublished: boolean) =>
+    api.patch(`/on-call/${id}/publish`, { isPublished }),
+  delete: (id: string) =>
+    api.delete(`/on-call/${id}`),
+  getConstraints: (doctorId: string) =>
+    api.get(`/on-call/constraints/${doctorId}`),
+  saveConstraints: (doctorId: string, data: Record<string, unknown>) =>
+    api.put(`/on-call/constraints/${doctorId}`, data),
+};
+
+// RDV Intelligent (smart)
+export const rdvSmartApi = {
+  getAll: (params?: Record<string, string | number>) =>
+    api.get('/rdv-smart', { params }),
+  getById: (id: string) =>
+    api.get(`/rdv-smart/${id}`),
+  create: (data: Record<string, unknown>) =>
+    api.post('/rdv-smart', data),
+  update: (id: string, data: Record<string, unknown>) =>
+    api.put(`/rdv-smart/${id}`, data),
+  cancel: (id: string, reason?: string) =>
+    api.patch(`/rdv-smart/${id}/cancel`, { reason }),
+  delete: (id: string) =>
+    api.delete(`/rdv-smart/${id}`),
+  getCancelledSlots: (params?: { from?: string; to?: string }) =>
+    api.get('/rdv-smart/cancelled-slots', { params }),
+  getRescheduleSuggestions: (rdvId: string) =>
+    api.get(`/rdv-smart/${rdvId}/reschedule-suggestions`),
 };
 
 export const documentApi = {
