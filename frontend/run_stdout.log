@@ -1,0 +1,27 @@
+
+> hospital-rdv-frontend@1.0.0 dev
+> vite
+
+
+  [32m[1mVITE[22m v5.4.21[39m  [2mready in [0m[1m428[22m[2m[0m ms[22m
+
+  [32m➜[39m  [1mLocal[22m:   [36mhttp://localhost:[1m5173[22m/[39m
+[2m  [32m➜[39m  [1mNetwork[22m[2m: use [22m[1m--host[22m[2m to expose[22m
+[2m03:13:13[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/App.tsx, /src/index.css, /src/pages/Signup.tsx, /src/pages/Dashboard.tsx, /src/pages/Calendar.tsx, /src/pages/UserManagement.tsx, /src/pages/Appointments.tsx, /src/pages/PatientDetail.tsx, /src/pages/Profile.tsx, /src/components/layout/Sidebar.tsx, /src/pages/Patients.tsx, /src/pages/Consultations.tsx, /src/pages/Prescriptions.tsx, /src/pages/CreateEditRdv.tsx, /src/components/CreatableOptionBox.tsx, /src/components/layout/FloatingActionMenu.tsx, /src/components/CreateUserModal.tsx, /src/components/EditUserModal.tsx[22m
+[2m03:14:26[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/PrescriptionModal.tsx, /src/index.css[22m
+[2m03:14:38[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/PrescriptionModal.tsx, /src/index.css[22m
+[2m03:14:43[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/PatientDetail.tsx, /src/index.css[22m
+[2m03:14:52[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/Prescriptions.tsx, /src/index.css[22m
+[2m03:15:05[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/Prescriptions.tsx, /src/index.css[22m
+[2m03:16:17[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/PrescriptionPrint.tsx, /src/index.css[22m
+[2m03:34:45[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/App.tsx, /src/index.css, /src/pages/Signup.tsx, /src/pages/Dashboard.tsx, /src/pages/Calendar.tsx, /src/pages/UserManagement.tsx, /src/pages/Appointments.tsx, /src/pages/PatientDetail.tsx, /src/pages/Profile.tsx, /src/components/layout/Sidebar.tsx, /src/pages/Patients.tsx, /src/pages/Consultations.tsx, /src/pages/Prescriptions.tsx, /src/pages/CreateEditRdv.tsx, /src/components/CreatableOptionBox.tsx, /src/components/layout/FloatingActionMenu.tsx, /src/components/CreateUserModal.tsx, /src/components/EditUserModal.tsx[22m
+[2m03:35:11[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/index.css, /src/contexts/AuthContext.tsx, /src/pages/CreatePatient.tsx, /src/pages/PrescriptionPrint.tsx, /src/pages/Patients.tsx, /src/pages/ActivityLogs.tsx, /src/pages/Consultations.tsx, /src/pages/Dashboard.tsx, /src/pages/Prescriptions.tsx, /src/pages/Calendar.tsx, /src/pages/UserManagement.tsx, /src/pages/Appointments.tsx, /src/pages/PatientDetail.tsx, /src/pages/Profile.tsx, /src/pages/CreateEditRdv.tsx, /src/components/CreatableOptionBox.tsx, /src/components/CreateUserModal.tsx, /src/components/EditUserModal.tsx, /src/components/CreatePatientModal.tsx[22m
+[2m03:35:11[22m [36m[1m[vite][22m[39m [33mhmr invalidate [39m[2m/src/contexts/AuthContext.tsx[22m Could not Fast Refresh ("AuthContext" export is incompatible). Learn more at https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#consistent-components-exports
+[2m03:35:11[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/App.tsx, /src/index.css, /src/routes/ProtectedRoute.tsx, /src/pages/Dashboard.tsx, /src/pages/Login.tsx, /src/pages/Profile.tsx, /src/pages/CreateEditRdv.tsx, /src/components/layout/Sidebar.tsx, /src/pages/Patients.tsx, /src/pages/Consultations.tsx, /src/pages/Prescriptions.tsx, /src/pages/PatientDetail.tsx, /src/components/CreatableOptionBox.tsx, /src/components/layout/FloatingActionMenu.tsx, /src/components/layout/Header.tsx[22m
+[2m03:36:34[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/App.tsx, /src/index.css[22m
+[2m03:36:47[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/PatientDetail.tsx, /src/index.css[22m
+[2m03:36:53[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/PatientDetail.tsx, /src/index.css[22m
+[2m03:36:59[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/PatientDetail.tsx, /src/index.css[22m
+[2m03:37:09[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/PatientDetail.tsx, /src/index.css[22m
+[2m03:37:35[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/PatientDetail.tsx, /src/index.css[22m
+[2m03:37:47[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/PatientDetail.tsx, /src/index.css[22m
