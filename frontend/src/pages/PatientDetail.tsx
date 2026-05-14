@@ -9,6 +9,7 @@ import {
 } from '../types';
 import PrescriptionModal from '../components/PrescriptionModal';
 import HospitalizationList from '../components/HospitalizationList';
+import PatientAIPanel from '../components/PatientAIPanel';
 import {
   ClipboardList, Printer, Trash2, Loader2, Save, X, Edit2,
   ChevronLeft, Phone, Mail, MapPin, User, Calendar, Plus,
@@ -44,6 +45,16 @@ const PatientDetailPage: React.FC = () => {
   const { data: rdvData } = useQuery({
     queryKey: ['patient-rdv', id],
     queryFn: () => rdvApi.getAll({ patient: id!, limit: 50 }).then(r => r.data.rdvs as RendezVous[]),
+    enabled: !!id,
+  });
+
+  const { data: hospData } = useQuery({
+    queryKey: ['hospitalizations', id],
+    queryFn: async () => {
+      const { hospitalizationApi } = await import('../services/api');
+      const r = await hospitalizationApi.getByPatient(id!);
+      return r.data.hospitalizations as any[];
+    },
     enabled: !!id,
   });
 
@@ -499,6 +510,15 @@ const PatientDetailPage: React.FC = () => {
         />
       </div>
 
+
+      {/* ── Assistant IA patient ── */}
+      <PatientAIPanel
+        patientId={p._id}
+        patientName={`${p.firstName} ${p.lastName}`}
+        hospitalizations={hospData || []}
+      />
+
+      
       {/* Modal ordonnance */}
       {isPrescriptionModalOpen && selectedConsultationId && p && (
         <PrescriptionModal

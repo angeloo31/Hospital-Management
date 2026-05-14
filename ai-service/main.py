@@ -8,7 +8,7 @@ from contextlib import asynccontextmanager
 from loguru import logger
 
 from app.core.config import settings
-from app.api import analyze, health
+from app.api import analyze, health, dicom_convert
 
 
 @asynccontextmanager
@@ -51,6 +51,7 @@ app.add_middleware(
 # Routes
 app.include_router(health.router, prefix="/api", tags=["health"])
 app.include_router(analyze.router, prefix="/api/ai", tags=["AI Analysis"])
+app.include_router(dicom_convert.router, tags=["DICOM"])
 
 
 if __name__ == "__main__":

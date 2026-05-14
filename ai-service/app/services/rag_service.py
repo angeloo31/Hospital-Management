@@ -1,368 +1,441 @@
 """
-rag_service.py — قلب نظام RAG
+rag_service.py — القلب النابض للنظام
 
 يجمع بين:
-1. Retrieval  — البحث عن أقرب chunks من ChromaDB
-2. Generation — إرسالها إلى Ollama مع prompt طبي
-3. Parsing    — تحويل الناتج إلى JSON منظم
+1. MongoDB  → قراءة الدوسية
+2. TextProcessor → تحويل إلى chunks
+3. EmbeddingService → فهرسة + بحث
+4. Ollama LLM → توليد الملخص والتشخيصات
 """
 import time
-import json
-import re
-from typing import Optional, List
+from typing import Optional
 from loguru import logger
 
-import ollama as ollama_client
-
 from app.core.config import settings
-from app.services.embedding_service import EmbeddingService
 from app.services.mongo_service import MongoService
 from app.services.text_processor import TextProcessor
+from app.services.embedding_service import EmbeddingService
 from app.models.schemas import (
-    AnalyzeRequest,
-    AnalysisResult,
-    DiagnosticSuggestion,
+    AnalyzeRequest, AnalysisResult,
+    DiagnosticSuggestion
 )
 
-
-# ── Prompts ───────────────────────────────────────────────────────────────────
-
-SYSTEM_PROMPT = """Tu es un assistant médical expert qui analyse des dossiers médicaux.
-Tu travailles au Centre Hospitalo-Universitaire d'Oran, service du Pr. K. Belkharroubi.
-
-Tes responsabilités:
-1. Lire et comprendre les informations médicales du dossier
-2. Produire un résumé clinique clair et précis
-3. Suggérer des diagnostics différentiels basés sur les données disponibles
-4. Identifier les points clés qui nécessitent attention
-
-RÈGLES IMPORTANTES:
-- Base-toi UNIQUEMENT sur les informations fournies dans le contexte
-- Ne fabrique jamais de données qui ne sont pas dans le dossier
-- Si une information manque, indique-le clairement
-- Tes suggestions diagnostiques sont à titre indicatif, pas définitif
-- Réponds toujours en JSON valide dans le format demandé
-"""
-
-ANALYSIS_PROMPT_FR = """Voici le contexte médical du dossier du patient:
-
-{context}
-
----
-
-En te basant UNIQUEMENT sur ce contexte, génère une analyse médicale complète.
-
-Réponds UNIQUEMENT avec ce JSON valide (sans texte avant ou après):
-
-{{
-  "summary": "Résumé clinique complet en 3-5 phrases claires",
-  "key_findings": [
-    "Constatation clinique importante 1",
-    "Constatation clinique importante 2",
-    "Constatation clinique importante 3"
-  ],
-  "diagnostic_suggestions": [
-    {{
-      "condition": "Nom du diagnostic",
-      "confidence": "élevé|moyen|faible",
-      "reasoning": "Explication basée sur les données du dossier",
-      "recommended_tests": ["Examen recommandé 1", "Examen recommandé 2"]
-    }}
-  ]
-}}"""
-
-ANALYSIS_PROMPT_AR = """فيما يلي السياق الطبي لملف المريض:
-
-{context}
-
----
-
-بناءً على هذا السياق فقط، أنشئ تحليلاً طبياً شاملاً.
-
-أجب فقط بهذا الـ JSON الصالح (بدون أي نص قبله أو بعده):
-
-{{
-  "summary": "ملخص سريري شامل في 3-5 جمل واضحة",
-  "key_findings": [
-    "ملاحظة سريرية مهمة 1",
-    "ملاحظة سريرية مهمة 2",
-    "ملاحظة سريرية مهمة 3"
-  ],
-  "diagnostic_suggestions": [
-    {{
-      "condition": "اسم التشخيص",
-      "confidence": "عالي|متوسط|منخفض",
-      "reasoning": "تفسير مبني على بيانات الملف",
-      "recommended_tests": ["فحص مقترح 1", "فحص مقترح 2"]
-    }}
-  ]
-}}"""
+import ollama
 
 
 class RAGService:
-    """
-    خدمة RAG الكاملة
-
-    Pipeline:
-    patientId → MongoDB → TextProcessor → ChromaDB → Ollama → JSON
-    """
 
     def __init__(self):
-        self.text_processor = TextProcessor()
+        self.processor = TextProcessor()
 
-    # ── Step 1: تحضير الدوسية وفهرستها ─────────────────────────────────────
+    # ─────────────────────────────────────────────────────────────────────────
+    # MAIN ENTRY — تحليل دوسية كاملة
+    # ─────────────────────────────────────────────────────────────────────────
 
-    async def prepare_dossier(
-        self,
-        patient_id: str,
-        hospitalization_id: Optional[str] = None,
-        force_reindex: bool = False,
-    ) -> dict:
+    async def analyze_dossier(self, request: AnalyzeRequest) -> AnalysisResult:
         """
-        يقرأ الدوسية من MongoDB ويفهرسها في ChromaDB
-        يُستدعى قبل أي عملية تحليل
+        الدالة الرئيسية — تأخذ طلب التحليل وترجع النتيجة الكاملة
+
+        الخطوات:
+        1. جلب البيانات من MongoDB
+        2. فهرسة الدوسية في ChromaDB (إذا لم تكن مفهرسة)
+        3. البحث عن السياق الأكثر صلة
+        4. بناء الـ prompt وإرساله لـ Ollama
+        5. تحليل الرد وإرجاع النتيجة
         """
-        # 1. قراءة المريض
+        start_time = time.time()
+        patient_id = request.patient_id
+        hosp_id    = request.hospitalization_id
+
+        # ── 1. جلب البيانات ───────────────────────────────────────────────────
+        logger.info(f"Fetching patient {patient_id}...")
         patient = await MongoService.get_patient(patient_id)
         if not patient:
             raise ValueError(f"Patient not found: {patient_id}")
 
-        # 2. قراءة الاستشفاء
-        hosp = await MongoService.get_hospitalization(patient_id, hospitalization_id)
+        logger.info(f"Fetching hospitalization...")
+        hosp = await MongoService.get_hospitalization(patient_id, hosp_id)
         if not hosp:
             raise ValueError(f"No hospitalization found for patient: {patient_id}")
 
-        # 3. معالجة النص وتقسيمه
-        chunks = self.text_processor.process_dossier(patient, hosp)
-        if not chunks:
-            raise ValueError("Could not extract text from dossier")
+        hosp_id = hosp.id or hosp_id or "unknown"
+        patient_name = f"{patient.first_name or ''} {patient.last_name or ''}".strip()
 
-        # 4. فهرسة في ChromaDB
-        indexed = EmbeddingService.index_chunks(chunks, force_reindex=force_reindex)
+        # ── 2. فهرسة الدوسية إذا لم تكن موجودة ──────────────────────────────
+        await self._ensure_indexed(patient, hosp)
 
-        return {
-            "patient": patient,
-            "hospitalization": hosp,
-            "chunks_count": len(chunks),
-            "newly_indexed": indexed,
-            "hospitalization_id": hosp.id,
-        }
+        # ── 3. بناء الـ queries حسب نوع التحليل ──────────────────────────────
+        queries = self._build_queries(request.analysis_type)
 
-    # ── Step 2: Retrieval ─────────────────────────────────────────────────────
-
-    def retrieve_context(
-        self,
-        query: str,
-        patient_id: str,
-        hospitalization_id: str,
-        top_k: int = None,
-    ) -> str:
-        """
-        يبحث عن أقرب chunks لموضوع التحليل
-        ويجمعها في نص واحد جاهز للـ prompt
-        """
-        results = EmbeddingService.search(
-            query=query,
+        # ── 4. استرجاع السياق الأكثر صلة ─────────────────────────────────────
+        context = self._retrieve_context(
+            queries=queries,
             patient_id=patient_id,
-            hospitalization_id=hospitalization_id,
-            top_k=top_k or settings.rag_top_k,
+            hosp_id=hosp_id
         )
 
-        if not results:
-            logger.warning(f"No chunks found for patient {patient_id}")
-            return ""
-
-        # ترتيب حسب القسم الطبي لمنطقية أفضل
-        section_order = {
-            "informations_generales": 0,
-            "examen_clinique": 1,
-            "anamnese": 2,
-            "bilan_biologique": 3,
-            "suivi_journalier": 4,
-            "general": 5,
-        }
-
-        sorted_results = sorted(
-            results,
-            key=lambda x: section_order.get(x["metadata"].get("section", "general"), 5)
-        )
-
-        # دمج الـ chunks في نص واحد مع فصل واضح
-        context_parts = []
-        for r in sorted_results:
-            section = r["metadata"].get("section", "general")
-            score = r["similarity_score"]
-            context_parts.append(
-                f"[Section: {section} | Relevance: {score:.2f}]\n{r['text']}"
-            )
-
-        return "\n\n---\n\n".join(context_parts)
-
-    # ── Step 3: Generation (Ollama) ───────────────────────────────────────────
-
-    def generate_with_ollama(
-        self,
-        context: str,
-        language: str = "fr",
-    ) -> dict:
-        """
-        يرسل الـ context إلى Ollama ويحصل على التحليل
-        يدعم العربية والفرنسية
-        """
-        # اختيار الـ prompt حسب اللغة
-        if language == "ar":
-            user_prompt = ANALYSIS_PROMPT_AR.format(context=context)
-        else:
-            user_prompt = ANALYSIS_PROMPT_FR.format(context=context)
-
-        logger.info(f"Sending to Ollama ({settings.ollama_model})...")
-        logger.info(f"Context length: {len(context)} chars")
-
-        try:
-            response = ollama_client.chat(
-                model=settings.ollama_model,
-                messages=[
-                    {"role": "system", "content": SYSTEM_PROMPT},
-                    {"role": "user",   "content": user_prompt},
-                ],
-                options={
-                    "temperature": 0.3,    # منخفض للدقة الطبية
-                    "top_p": 0.9,
-                    "num_ctx": 4096,       # حجم السياق
-                    "num_predict": 1024,   # الحد الأقصى للإجابة
-                },
-                stream=False,
-            )
-
-            raw_text = response["message"]["content"]
-            logger.info(f"Ollama response received ({len(raw_text)} chars)")
-            return self._parse_llm_response(raw_text)
-
-        except Exception as e:
-            logger.error(f"Ollama error: {e}")
-            raise RuntimeError(
-                f"Failed to communicate with Ollama. "
-                f"Make sure Ollama is running: ollama serve\n"
-                f"And the model is pulled: ollama pull {settings.ollama_model}\n"
-                f"Error: {str(e)}"
-            )
-
-    def _parse_llm_response(self, raw_text: str) -> dict:
-        """
-        يستخرج JSON من إجابة الـ LLM
-        يتعامل مع حالات الإجابة غير المنسقة
-        """
-        # محاولة 1: استخراج JSON مباشر
-        try:
-            return json.loads(raw_text.strip())
-        except json.JSONDecodeError:
-            pass
-
-        # محاولة 2: البحث عن JSON بين ```json ... ```
-        json_pattern = r"```(?:json)?\s*([\s\S]*?)\s*```"
-        matches = re.findall(json_pattern, raw_text, re.IGNORECASE)
-        for match in matches:
-            try:
-                return json.loads(match.strip())
-            except json.JSONDecodeError:
-                continue
-
-        # محاولة 3: البحث عن أول { ... }
-        brace_start = raw_text.find("{")
-        brace_end   = raw_text.rfind("}")
-        if brace_start != -1 and brace_end != -1 and brace_end > brace_start:
-            try:
-                return json.loads(raw_text[brace_start:brace_end + 1])
-            except json.JSONDecodeError:
-                pass
-
-        # Fallback: بناء رد افتراضي من النص الخام
-        logger.warning("Could not parse JSON from LLM response, using fallback")
-        return {
-            "summary": raw_text[:500] if raw_text else "Analyse non disponible",
-            "key_findings": ["Voir le texte brut de la réponse"],
-            "diagnostic_suggestions": [],
-        }
-
-    # ── Main Pipeline ─────────────────────────────────────────────────────────
-
-    async def analyze(self, request: AnalyzeRequest) -> AnalysisResult:
-        """
-        Pipeline RAG كامل من البداية للنهاية
-
-        1. تحضير وفهرسة الدوسية
-        2. Retrieval حسب نوع التحليل
-        3. Generation بـ Ollama
-        4. إرجاع النتيجة المنظمة
-        """
-        start_time = time.time()
-
-        logger.info(f"Starting RAG analysis for patient: {request.patient_id}")
-
-        # ── 1. تحضير الدوسية ──────────────────────────────────────────────────
-        prep = await self.prepare_dossier(
-            patient_id=request.patient_id,
-            hospitalization_id=request.hospitalization_id,
-        )
-        patient  = prep["patient"]
-        hosp     = prep["hospitalization"]
-        hosp_id  = prep["hospitalization_id"]
-
-        patient_name = (
-            f"{patient.first_name or ''} {patient.last_name or ''}".strip()
-            or "Patient inconnu"
-        )
-
-        # ── 2. Retrieval — اختيار الـ query حسب نوع التحليل ──────────────────
-        query_map = {
-            "full":        "diagnostic clinique analyses biologiques histoire maladie examen",
-            "summary":     "résumé état général diagnostic motif hospitalisation",
-            "diagnostics": "diagnostic différentiel symptômes analyses signes cliniques",
-            "followup":    "évolution quotidienne suivi post-opératoire complications",
-        }
-        query = query_map.get(request.analysis_type, query_map["full"])
-
-        context = self.retrieve_context(
-            query=query,
-            patient_id=request.patient_id,
-            hospitalization_id=hosp_id,
-        )
-
+        # إذا فشل الـ retrieval، نستخدم النص الكامل مباشرة
         if not context:
-            # إذا لم يجد شيئاً في ChromaDB، نبني النص يدوياً
-            logger.warning("No context from ChromaDB, building from dossier directly")
-            context = self.text_processor.build_dossier_text(patient, hosp)
+            logger.warning("Retrieval returned nothing, using full text")
+            context = self.processor.build_dossier_text(patient, hosp)
 
-        # ── 3. Generation ──────────────────────────────────────────────────────
-        llm_output = self.generate_with_ollama(
+        # ── 5. توليد التحليل عبر Ollama ────────────────────────────────────
+        logger.info(f"Sending to Ollama ({settings.ollama_model})...")
+        summary, diagnostics, findings = await self._generate_analysis(
             context=context,
+            patient_name=patient_name,
+            analysis_type=request.analysis_type,
             language=request.language,
         )
 
-        # ── 4. بناء النتيجة المنظمة ────────────────────────────────────────────
-        suggestions = [
-            DiagnosticSuggestion(
-                condition=s.get("condition", ""),
-                confidence=s.get("confidence", "faible"),
-                reasoning=s.get("reasoning", ""),
-                recommended_tests=s.get("recommended_tests", []),
-            )
-            for s in llm_output.get("diagnostic_suggestions", [])
-            if s.get("condition")
-        ]
-
         elapsed = round(time.time() - start_time, 2)
-        logger.info(f"Analysis completed in {elapsed}s for patient {patient_name}")
+        logger.info(f"Analysis completed in {elapsed}s")
 
         return AnalysisResult(
-            patient_id=request.patient_id,
+            patient_id=patient_id,
             hospitalization_id=hosp_id,
             patient_name=patient_name,
-            summary=llm_output.get("summary", ""),
-            diagnostic_suggestions=suggestions,
-            key_findings=llm_output.get("key_findings", []),
+            summary=summary,
+            diagnostic_suggestions=diagnostics,
+            key_findings=findings,
             retrieved_context=context[:500] + "..." if len(context) > 500 else context,
             model_used=settings.ollama_model,
             processing_time_seconds=elapsed,
             language=request.language,
         )
+
+    # ─────────────────────────────────────────────────────────────────────────
+    # HELPERS
+    # ─────────────────────────────────────────────────────────────────────────
+
+    async def _ensure_indexed(self, patient, hosp) -> None:
+        """فهرسة الدوسية في ChromaDB إذا لم تكن موجودة"""
+        hosp_id = hosp.id or ""
+        collection = EmbeddingService.get_collection()
+
+        # التحقق من وجود الفهرسة
+        try:
+            existing = collection.get(
+                where={"hospitalization_id": hosp_id},
+                limit=1
+            )
+            if existing["ids"]:
+                logger.info(f"Hospitalization {hosp_id} already indexed")
+                return
+        except Exception:
+            pass
+
+        # فهرسة جديدة
+        chunks = self.processor.process_dossier(patient, hosp)
+        if chunks:
+            count = EmbeddingService.index_chunks(chunks)
+            logger.info(f"Indexed {count} chunks for hospitalization {hosp_id}")
+
+    def _build_queries(self, analysis_type: str) -> list[str]:
+        """بناء قائمة queries حسب نوع التحليل المطلوب"""
+        base_queries = {
+            "full": [
+                "ملخص الحالة المرضية والتشخيص",
+                "الفحص السريري ونتائج الفحوصات",
+                "السوابق الطبية وتاريخ المرض",
+                "نتائج تحاليل الدم والفحوصات البيولوجية",
+                "المتابعة اليومية وتطور الحالة",
+            ],
+            "summary": [
+                "ملخص الحالة والتشخيص الرئيسي",
+                "سبب الدخول والمعلومات العامة",
+            ],
+            "diagnostics": [
+                "التشخيص والأعراض والعلامات السريرية",
+                "نتائج الفحوصات المخبرية",
+                "السوابق المرضية والحساسية",
+            ],
+            "followup": [
+                "المتابعة اليومية وتطور الحالة",
+                "التحسن أو التدهور في الحالة",
+            ],
+        }
+        return base_queries.get(analysis_type, base_queries["full"])
+
+    def _retrieve_context(
+        self,
+        queries: list[str],
+        patient_id: str,
+        hosp_id: str
+    ) -> str:
+        """
+        استرجاع السياق الأكثر صلة من ChromaDB
+        يبحث بـ queries متعددة ويدمج النتائج بدون تكرار
+        """
+        seen_texts = set()
+        all_chunks = []
+
+        for query in queries:
+            results = EmbeddingService.search(
+                query=query,
+                hospitalization_id=hosp_id,
+                top_k=2  # top 2 per query
+            )
+            for r in results:
+                text = r["text"]
+                if text not in seen_texts:
+                    seen_texts.add(text)
+                    all_chunks.append({
+                        "text": text,
+                        "score": r["similarity_score"],
+                        "section": r["metadata"].get("section", "general")
+                    })
+
+        # ترتيب حسب الـ score
+        all_chunks.sort(key=lambda x: x["score"], reverse=True)
+
+        # بناء السياق المدمج
+        context_parts = [c["text"] for c in all_chunks[:settings.rag_top_k]]
+        return "\n\n---\n\n".join(context_parts)
+
+    async def _generate_analysis(
+        self,
+        context: str,
+        patient_name: str,
+        analysis_type: str,
+        language: str,
+    ) -> tuple[str, list[DiagnosticSuggestion], list[str]]:
+        """
+        إرسال الـ prompt لـ Ollama وتحليل الرد
+        """
+        prompt = self._build_prompt(
+            context, patient_name, analysis_type, language
+        )
+
+        try:
+            response = ollama.chat(
+                model=settings.ollama_model,
+                messages=[
+                    {
+                        "role": "system",
+                        "content": self._system_prompt(language),
+                    },
+                    {
+                        "role": "user",
+                        "content": prompt,
+                    }
+                ],
+                options={
+                    "temperature": 0.2,    # منخفض للدقة الطبية
+                    "top_p": 0.9,
+                    "num_predict": 1024,   # حد أقصى للرد
+                }
+            )
+            raw_response = response["message"]["content"]
+            logger.debug(f"Ollama raw response: {raw_response[:200]}...")
+
+        except Exception as e:
+            logger.error(f"Ollama error: {e}")
+            raise RuntimeError(f"LLM generation failed: {e}")
+
+        # تحليل الرد
+        return self._parse_response(raw_response)
+
+    # ─────────────────────────────────────────────────────────────────────────
+    # PROMPT ENGINEERING
+    # ─────────────────────────────────────────────────────────────────────────
+
+    def _system_prompt(self, language: str) -> str:
+        prompts = {
+            "fr": (
+                "Vous êtes un assistant médical expert. "
+                "Analysez les dossiers médicaux avec précision et concision. "
+                "Basez-vous UNIQUEMENT sur les informations fournies dans le contexte. "
+                "Ne jamais inventer ou supposer des informations médicales. "
+                "Répondez toujours avec le format structuré demandé."
+            ),
+            "ar": (
+                "أنت مساعد طبي خبير. "
+                "حلل الملفات الطبية بدقة وإيجاز. "
+                "استند فقط على المعلومات الموجودة في السياق المقدم. "
+                "لا تخترع أو تفترض معلومات طبية. "
+                "أجب دائماً بالتنسيق المنظم المطلوب."
+            ),
+            "en": (
+                "You are an expert medical assistant. "
+                "Analyze medical records with precision and conciseness. "
+                "Base your analysis ONLY on the provided context. "
+                "Never invent or assume medical information. "
+                "Always respond with the requested structured format."
+            ),
+        }
+        return prompts.get(language, prompts["fr"])
+
+    def _build_prompt(
+        self,
+        context: str,
+        patient_name: str,
+        analysis_type: str,
+        language: str,
+    ) -> str:
+        """بناء الـ prompt الكامل"""
+
+        lang_instructions = {
+            "fr": {
+                "intro": f"Analysez le dossier médical de {patient_name}:",
+                "section1": "RÉSUMÉ MÉDICAL:",
+                "section2": "DIAGNOSTICS SUGGÉRÉS:",
+                "section3": "POINTS CLÉS:",
+                "format": (
+                    "Répondez EXACTEMENT dans ce format:\n"
+                    "##SUMMARY##\n[résumé en 3-5 phrases]\n"
+                    "##DIAGNOSTICS##\n"
+                    "1. [Condition] | [Niveau: élevé/moyen/faible] | [Raisonnement] | [Tests: test1, test2]\n"
+                    "2. [Condition] | [Niveau] | [Raisonnement] | [Tests]\n"
+                    "##FINDINGS##\n"
+                    "- [point clé 1]\n- [point clé 2]\n- [point clé 3]"
+                )
+            },
+            "ar": {
+                "intro": f"حلل الملف الطبي للمريض {patient_name}:",
+                "format": (
+                    "أجب بهذا التنسيق بالضبط:\n"
+                    "##SUMMARY##\n[ملخص في 3-5 جمل]\n"
+                    "##DIAGNOSTICS##\n"
+                    "1. [الحالة] | [المستوى: عالي/متوسط/منخفض] | [السبب] | [فحوصات: فحص1, فحص2]\n"
+                    "##FINDINGS##\n"
+                    "- [نقطة مهمة 1]\n- [نقطة مهمة 2]"
+                )
+            },
+            "en": {
+                "intro": f"Analyze the medical dossier of {patient_name}:",
+                "format": (
+                    "Respond EXACTLY in this format:\n"
+                    "##SUMMARY##\n[summary in 3-5 sentences]\n"
+                    "##DIAGNOSTICS##\n"
+                    "1. [Condition] | [Level: high/medium/low] | [Reasoning] | [Tests: test1, test2]\n"
+                    "##FINDINGS##\n"
+                    "- [key finding 1]\n- [key finding 2]"
+                )
+            }
+        }
+
+        lang = lang_instructions.get(language, lang_instructions["fr"])
+
+        return (
+            f"{lang['intro']}\n\n"
+            f"=== CONTEXTE MÉDICAL ===\n{context}\n\n"
+            f"=== INSTRUCTIONS ===\n{lang['format']}"
+        )
+
+    # ─────────────────────────────────────────────────────────────────────────
+    # RESPONSE PARSING
+    # ─────────────────────────────────────────────────────────────────────────
+
+    def _parse_response(
+        self,
+        raw: str
+    ) -> tuple[str, list[DiagnosticSuggestion], list[str]]:
+        """
+        تحليل رد Ollama واستخراج الأقسام الثلاثة
+
+        الناتج: (summary, diagnostics_list, findings_list)
+        """
+        summary      = ""
+        diagnostics  = []
+        findings     = []
+
+        try:
+            # استخراج الملخص
+            if "##SUMMARY##" in raw:
+                parts = raw.split("##SUMMARY##")
+                after = parts[1] if len(parts) > 1 else ""
+                if "##DIAGNOSTICS##" in after:
+                    summary = after.split("##DIAGNOSTICS##")[0].strip()
+                elif "##FINDINGS##" in after:
+                    summary = after.split("##FINDINGS##")[0].strip()
+                else:
+                    summary = after.strip()
+
+            # استخراج التشخيصات
+            if "##DIAGNOSTICS##" in raw:
+                diag_part = raw.split("##DIAGNOSTICS##")[1]
+                if "##FINDINGS##" in diag_part:
+                    diag_part = diag_part.split("##FINDINGS##")[0]
+
+                for line in diag_part.strip().split("\n"):
+                    line = line.strip()
+                    if not line or line.startswith("#"):
+                        continue
+                    # إزالة رقم القائمة
+                    if line[0].isdigit() and ". " in line:
+                        line = line.split(". ", 1)[1]
+
+                    parts = [p.strip() for p in line.split("|")]
+                    if len(parts) >= 3:
+                        # استخراج الفحوصات المقترحة
+                        tests = []
+                        if len(parts) >= 4:
+                            tests_raw = parts[3].replace("Tests:", "").replace("فحوصات:", "").strip()
+                            tests = [t.strip() for t in tests_raw.split(",") if t.strip()]
+
+                        # تطبيع مستوى الثقة
+                        conf_raw = parts[1].lower()
+                        if any(w in conf_raw for w in ["élevé", "high", "عالي", "haut"]):
+                            confidence = "élevé"
+                        elif any(w in conf_raw for w in ["moyen", "medium", "متوسط"]):
+                            confidence = "moyen"
+                        else:
+                            confidence = "faible"
+
+                        diagnostics.append(DiagnosticSuggestion(
+                            condition=parts[0],
+                            confidence=confidence,
+                            reasoning=parts[2],
+                            recommended_tests=tests,
+                        ))
+
+            # استخراج النقاط المهمة
+            if "##FINDINGS##" in raw:
+                find_part = raw.split("##FINDINGS##")[1].strip()
+                for line in find_part.split("\n"):
+                    line = line.strip().lstrip("-•* ").strip()
+                    if line and len(line) > 5:
+                        findings.append(line)
+
+        except Exception as e:
+            logger.warning(f"Response parsing error: {e}")
+            # fallback — إرجاع الرد الخام كملخص
+            summary = raw[:800] if raw else "Analyse non disponible"
+
+        # fallbacks إذا كانت الأقسام فارغة
+        if not summary:
+            summary = raw[:500] if raw else "Analyse non disponible"
+        if not findings:
+            findings = ["Voir le résumé pour les détails"]
+
+        return summary, diagnostics, findings
+
+    # ─────────────────────────────────────────────────────────────────────────
+    # INDEX ONLY (بدون تحليل) — للفهرسة المسبقة
+    # ─────────────────────────────────────────────────────────────────────────
+
+    async def index_patient_dossier(
+        self,
+        patient_id: str,
+        hospitalization_id: Optional[str] = None,
+        force_reindex: bool = False
+    ) -> dict:
+        """فهرسة دوسية في ChromaDB بدون تحليل"""
+        patient = await MongoService.get_patient(patient_id)
+        if not patient:
+            raise ValueError(f"Patient not found: {patient_id}")
+
+        hosp = await MongoService.get_hospitalization(patient_id, hospitalization_id)
+        if not hosp:
+            raise ValueError(f"No hospitalization found")
+
+        chunks = self.processor.process_dossier(patient, hosp)
+        count = EmbeddingService.index_chunks(chunks, force_reindex=force_reindex)
+
+        return {
+            "patient_id": patient_id,
+            "hospitalization_id": hosp.id,
+            "chunks_indexed": count,
+            "status": "indexed" if count > 0 else "already_exists"
+        }

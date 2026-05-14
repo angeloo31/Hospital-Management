@@ -16,44 +16,74 @@ export interface IBilanBiologique {
   fns?: IFns; formuleLeuco?: IFormuleLeuco; autresExamens?: string;
 }
 
-// ── Imaging ───────────────────────────────────────────────────────────────────
+// ── Medical Imaging — New Architecture ───────────────────────────────────────
 
-/** Un seul fichier (ancienne logique, conservée pour compatibilité) */
-export interface IImagingFile {
-  fileId: string;
-  filePath: string;
-  originalName: string;
-  fileType: string;
-  uploadedAt: Date;
-  notes?: string;
+/**
+ * One file inside a study (DICOM slice or standard image).
+ * For DICOM: originalName = original filename, storedName = 0001.dcm (sequential)
+ */
+export interface IStudyFile {
+  fileId:        string;
+  storedName:    string;   // 0001.dcm / 0001.jpg (sequential, deterministic)
+  originalName:  string;   // original upload filename
+  filePath:      string;   // absolute path on disk
+  fileType:      string;   // MIME type
+  // DICOM metadata (populated by Python sorter when available)
+  instanceNumber?:      number;
+  sliceLocation?:       number;
+  imagePositionPatient?: string;  // "x\\y\\z"
+  acquisitionDate?:     string;
+  uploadedAt:    Date;
 }
 
 /**
- * Une série DICOM = un dossier entier d'une acquisition.
- * Peut contenir 1 fichier (radio simple) ou N fichiers (CT 200 coupes).
- * Le viewer les affichera en cine-loop si N > 1.
+ * Viewer type: determines which renderer the frontend uses.
+ * - 'dicom'  → Cornerstone.js WASM renderer
+ * - 'image'  → Standard <img> / canvas renderer
+ * - 'pdf'    → iframe PDF viewer
  */
-export interface IDicomSeries {
-  seriesId: string;           // UUID unique de la série
-  seriesLabel: string;        // ex: "CT Thorax 28/04/2026" ou nom du dossier
-  modality: string;           // RX | US | CT | MR | …
-  imagingType: string;        // radiographie | echographie | scanner | irm
-  folderPath: string;         // chemin du dossier sur disque
-  files: IImagingFile[];      // liste ordonnée des fichiers (triés par nom)
-  frameCount: number;         // nombre total de fichiers (coupes)
-  uploadedAt: Date;
-  notes?: string;
+export type ViewerType = 'dicom' | 'image' | 'pdf';
+
+/**
+ * One imaging study = one acquisition folder or single file.
+ * Replaces old IDicomSeries + IImagingFile.
+ *
+ * Folder structure on disk:
+ *   uploads/patients/{patientId}/hospitalization_{hospN}/{modality}/{studyN}/
+ *     0001.dcm, 0002.dcm, ...
+ */
+export interface IImagingStudy {
+  studyId:       string;          // UUID (internal reference)
+  studyLabel:    string;          // human label: "CT Thorax 12/05/2026"
+  viewerType:    ViewerType;      // 'dicom' | 'image' | 'pdf'
+  modality:      string;          // CT | MR | RX | US | XA | ...
+  imagingType:   string;          // scanner | irm | radiographie | echographie
+  studyFolder:   string;          // absolute path of the study folder on disk
+  seriesNumber:  number;          // 1, 2, 3 ... (per modality per hosp)
+  studyUID?:     string;          // DICOM StudyInstanceUID if available
+  seriesUID?:    string;          // DICOM SeriesInstanceUID if available
+  acquisitionDate?: string;       // DICOM AcquisitionDate YYYYMMDD
+  files:         IStudyFile[];    // ordered slice list
+  sliceCount:    number;          // total number of slices/files
+  uploadedAt:    Date;
+  notes?:        string;
+  description?:  string;          // required text description (shown in print)
 }
 
 export interface IBilanMorphologique {
-  // Ancienne logique fichier unique (rétrocompat)
-  radiographie?: IImagingFile[];
-  echographie?: IImagingFile[];
-  scanner?: IImagingFile[];
-  irm?: IImagingFile[];
+  studies?: IImagingStudy[];
 
-  // Nouvelle logique séries DICOM (dossiers entiers)
-  series?: IDicomSeries[];
+  // ── Legacy single-file arrays (kept for backward compatibility) ─────────────
+  radiographie?: ILegacyFile[];
+  echographie?:  ILegacyFile[];
+  scanner?:      ILegacyFile[];
+  irm?:          ILegacyFile[];
+}
+
+/** Kept only for backward compat with existing uploaded single files */
+export interface ILegacyFile {
+  fileId: string; filePath: string; originalName: string;
+  fileType: string; uploadedAt: Date; notes?: string; description?: string;
 }
 
 // ── Protocole Opératoire ──────────────────────────────────────────────────────
@@ -94,7 +124,8 @@ export interface IHospitalization extends Document<string> {
   createdAt: Date; updatedAt: Date;
 }
 
-// ── Schemas Mongoose ──────────────────────────────────────────────────────────
+// ── Mongoose Schemas ──────────────────────────────────────────────────────────
+
 const FnsSchema = new Schema<IFns>({
   gb: Number, gr: Number, hb: Number, ht: Number,
   vgm: Number, tcmh: Number, ccmh: Number, plq: Number,
@@ -110,30 +141,53 @@ const BilanBiologiqueSchema = new Schema<IBilanBiologique>({
   fns: FnsSchema, formuleLeuco: FormuleLeucoSchema, autresExamens: String,
 }, { _id: false });
 
-const ImagingFileSchema = new Schema<IImagingFile>({
-  fileId: String, filePath: String, originalName: String,
-  fileType: String, uploadedAt: { type: Date, default: Date.now }, notes: String,
+// New architecture: study file schema
+const StudyFileSchema = new Schema<IStudyFile>({
+  fileId:               { type: String, required: true },
+  storedName:           { type: String, required: true },
+  originalName:         { type: String, required: true },
+  filePath:             { type: String, required: true },
+  fileType:             { type: String, default: 'application/dicom' },
+  instanceNumber:       Number,
+  sliceLocation:        Number,
+  imagePositionPatient: String,
+  acquisitionDate:      String,
+  uploadedAt:           { type: Date, default: Date.now },
 }, { _id: false });
 
-/** Schéma d'une série DICOM complète */
-const DicomSeriesSchema = new Schema<IDicomSeries>({
-  seriesId:    { type: String, required: true },
-  seriesLabel: { type: String, required: true },
-  modality:    { type: String, required: true },
-  imagingType: { type: String, required: true },
-  folderPath:  { type: String, required: true },
-  files:       [ImagingFileSchema],
-  frameCount:  { type: Number, default: 0 },
-  uploadedAt:  { type: Date, default: Date.now },
-  notes:       String,
+// New architecture: imaging study schema
+const ImagingStudySchema = new Schema<IImagingStudy>({
+  studyId:        { type: String, required: true },
+  studyLabel:     { type: String, required: true },
+  viewerType:     { type: String, enum: ['dicom', 'image', 'pdf'], required: true },
+  modality:       { type: String, required: true },
+  imagingType:    { type: String, required: true },
+  studyFolder:    { type: String, required: true },
+  seriesNumber:   { type: Number, required: true },
+  studyUID:       String,
+  seriesUID:      String,
+  acquisitionDate: String,
+  files:          [StudyFileSchema],
+  sliceCount:     { type: Number, default: 0 },
+  uploadedAt:     { type: Date, default: Date.now },
+  notes:          String,
+  description:    String,
+}, { _id: false });
+
+// Legacy single-file schema (backward compat)
+const LegacyFileSchema = new Schema<ILegacyFile>({
+  fileId: String, filePath: String, originalName: String,
+  fileType: String, uploadedAt: { type: Date, default: Date.now },
+  notes: String, description: String,
 }, { _id: false });
 
 const BilanMorphologiqueSchema = new Schema<IBilanMorphologique>({
-  radiographie: [ImagingFileSchema],
-  echographie:  [ImagingFileSchema],
-  scanner:      [ImagingFileSchema],
-  irm:          [ImagingFileSchema],
-  series:       [DicomSeriesSchema],   // <-- nouvelle logique dossiers
+  studies:      [ImagingStudySchema],
+  // Legacy arrays kept for backward compat
+  radiographie: [LegacyFileSchema],
+  echographie:  [LegacyFileSchema],
+  scanner:      [LegacyFileSchema],
+  irm:          [LegacyFileSchema],
 }, { _id: false });
 
 const ProtocoleOperatoireSchema = new Schema<IProtocoleOperatoire>({
