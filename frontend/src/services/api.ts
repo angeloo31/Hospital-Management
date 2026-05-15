@@ -275,3 +275,12 @@ export const documentApi = {
   getByPatient: (patientId: string) => api.get(`/documents/patient/${patientId}`),
   delete: (id: string) => api.delete(`/documents/${id}`),
 };
+
+// Analyse Requests
+export const analyseRequestApi = {
+  create: (data: Record<string, unknown>) => api.post('/analyse-requests', data),
+  getById: (id: string) => api.get(`/analyse-requests/${id}`),
+  getByConsultation: (consultationId: string) => api.get(`/analyse-requests/consultation/${consultationId}`),
+  update: (id: string, data: Record<string, unknown>) => api.patch(`/analyse-requests/${id}`, data),
+  delete: (id: string) => api.delete(`/analyse-requests/${id}`),
+};
