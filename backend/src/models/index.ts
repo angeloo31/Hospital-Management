@@ -9,6 +9,8 @@ import RefreshToken from './RefreshToken';
 import Permission from './Permission';
 import Ordonnance from './Ordonnance';
 import AnalyseRequest from './AnalyseRequest';
+import Hospitalization from './Hospitalization';
+import { OnCallSchedule, DoctorAvailability } from './OnCallSchedule';
 
 export {
     User,
@@ -25,4 +27,7 @@ export {
     Permission,
     Ordonnance,
     AnalyseRequest,
+    Hospitalization,
+    OnCallSchedule,
+    DoctorAvailability,
 };

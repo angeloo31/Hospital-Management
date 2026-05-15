@@ -117,11 +117,6 @@ export interface CreateRdvDto {
   status?: RdvStatus;
 }
 
-export interface RdvSuggestion {
-  dateTime: string;
-  duration: number;
-}
-
 // ===== CONSULTATION TYPES =====
 export interface Consultation {
   _id: string;
@@ -187,11 +182,6 @@ export interface Ordonnance {
   consultation: string | Consultation;
   patient: string | Patient;
   medecin: string | User;
-  serviceName: string;
-  pathologie?: string;
-  isUrgent: boolean;
-  reposDays?: number;
-  nextVisitDate?: string;
   medications: Medication[];
   date: string;
   notes?: string;
@@ -202,36 +192,152 @@ export interface Ordonnance {
 export interface CreateOrdonnanceDto {
   consultation: string;
   patient: string;
-  serviceName?: string;
-  pathologie?: string;
-  isUrgent?: boolean;
-  reposDays?: number;
-  nextVisitDate?: string;
   medications: Medication[];
   notes?: string;
 }
 
-export interface AnalyseRequest {
+
+// ===== HOSPITALIZATION TYPES =====
+export interface IFns {
+  gb?: number;
+  gr?: number;
+  hb?: number;
+  ht?: number;
+  vgm?: number;
+  tcmh?: number;
+  ccmh?: number;
+  plq?: number;
+}
+
+export interface IFormuleLeuco {
+  neutrophiles?: number;
+  lymphocytes?: number;
+  monocytes?: number;
+  eosinophiles?: number;
+  basophiles?: number;
+}
+
+export interface IBilanBiologique {
+  uree?: number;
+  creatinine?: number;
+  positif?: string;
+  negatif?: string;
+  fns?: IFns;
+  formuleLeuco?: IFormuleLeuco;
+  autresExamens?: string;
+}
+
+export interface IImagingFile {
+  fileId: string;
+  filePath: string;
+  originalName: string;
+  fileType: string;
+  uploadedAt: string;
+  notes?: string;
+}
+
+export interface IDicomSeriesFile {
+  fileId: string;
+  filePath: string;
+  originalName: string;
+  fileType: string;
+  uploadedAt: string;
+  notes?: string;
+}
+
+export interface IDicomSeries {
+  seriesId: string;
+  seriesLabel: string;
+  modality: string;       // RX | US | CT | MR
+  imagingType: string;    // radiographie | echographie | scanner | irm
+  folderPath: string;
+  files: IDicomSeriesFile[];
+  frameCount: number;
+  uploadedAt: string;
+  notes?: string;
+}
+
+export interface IBilanMorphologique {
+  radiographie?: IImagingFile[];
+  echographie?: IImagingFile[];
+  scanner?: IImagingFile[];
+  irm?: IImagingFile[];
+  series?: IDicomSeries[];   // nouvelles series DICOM (dossiers complets)
+}
+
+export interface IExamenClinique {
+  etatGeneral?: string;
+  appareilCardioRespiratoire?: string;
+  histoireMaladie?: string;
+  appareilGenitoUrinaire?: string;
+  systemeNerveux?: string;
+  appareilDigestif?: string;
+  autresSystemes?: string;
+}
+
+export interface IDailyFollowup {
+  _id?: string;
+  date: string;
+  notes: string;
+  evolution?: string;
+  createdBy?: string | User;
+}
+
+export interface IProtocoleOperatoire {
+  nomOperateur?: string;
+  aide?: string;
+  anesthesistes?: string;
+  diagnosticOperatoire?: string;
+  contenuProtocole?: string;
+}
+
+export interface Hospitalization {
   _id: string;
-  consultation: string | Consultation;
-  patient: string | Patient;
-  medecin: string | User;
-  serviceName: string;
-  motifDemande?: string;
-  selectedTests: string[];
-  otherTests?: string;
+  patientId: string;
+
+  // Page 1
+  annee?: string;
+  dossierN?: string;
+  noBilletSalle?: string;
+  noLit?: string;
+  groupage?: string;
+  rh?: string;
+  profession?: string;
+  dateEntree?: string;
+  dateSortie?: string;
+  transfert?: string;
+  deces?: string;
+  motifAdmission?: string;
+  diagnostic?: string;
+  chirurgienTraitantId?: User | string;
+  chirurgienTraitantNom?: string;
+
+  // Page 2
+  examenClinique?: IExamenClinique;
+
+  // Page 3
+  motifHospitalisation?: string;
+  histoireMaladie?: string;
+  antecedentsMedicaux?: string;
+  antecedentsChirurgicaux?: string;
+  allergies?: string;
+
+  // Page 4
+  bilanBiologique?: IBilanBiologique;
+
+  // Page 5 - Imagerie
+  bilanMorphologique?: IBilanMorphologique;
+
+  // Page 5b - Protocole opératoire
+  protocoleOperatoire?: IProtocoleOperatoire;
+
+  // Page 6 - Suivi
+  dailyFollowups?: IDailyFollowup[];
+
+  createdBy: User | string;
   createdAt: string;
   updatedAt: string;
 }
-
-export interface CreateAnalyseRequestDto {
-  consultation: string;
-  patient: string;
-  motifDemande?: string;
-  selectedTests: string[];
-  otherTests?: string;
-}
-
 
 // ===== API RESPONSE TYPES =====
 export interface ApiError {

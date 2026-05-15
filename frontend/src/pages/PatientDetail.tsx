@@ -1,11 +1,19 @@
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useParams } from 'react-router-dom';
-import { patientApi, rdvApi, consultationApi, ordonnanceApi, documentApi, analyseRequestApi } from '../services/api';
-import { Patient, RendezVous, Consultation, RdvStatusLabels, RdvStatusColors, Ordonnance, CreateOrdonnanceDto, Role, MedicalDocument, DocumentType, AnalyseRequest, CreateAnalyseRequestDto } from '../types';
+import { patientApi, rdvApi, consultationApi, ordonnanceApi } from '../services/api';
+import {
+  Patient, RendezVous, Consultation,
+  RdvStatusLabels, RdvStatusColors,
+  Ordonnance, CreateOrdonnanceDto, MedicalDocument,
+} from '../types';
 import PrescriptionModal from '../components/PrescriptionModal';
-import AnalysisRequestModal from '../components/AnalysisRequestModal';
-import { ClipboardList, Printer, Trash2, Loader2, Save, X, Edit2, ChevronLeft, Phone, Mail, MapPin, User, Calendar, Plus, FileText, Upload, Image as ImageIcon, FileSearch, Activity, FileCheck, Eye, FlaskConical } from 'lucide-react';
+import HospitalizationList from '../components/HospitalizationList';
+import {
+  ClipboardList, Printer, Trash2, Loader2, Save, X, Edit2,
+  ChevronLeft, Phone, Mail, MapPin, User, Calendar, Plus,
+  FileText,
+} from 'lucide-react';
 import { format, differenceInYears, Locale } from 'date-fns';
 import { ar, fr, enUS } from 'date-fns/locale';
 import { usePermissions } from '../hooks/usePermissions';
@@ -17,58 +25,46 @@ const PatientDetailPage: React.FC = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { t, i18n } = useTranslation();
-  const { canViewConsultations, isSecretaire, canCreateConsultations, canManagePrescriptions, isAdmin, isDoctor, hasRole } = usePermissions();
+  const { canViewConsultations, isAdmin, isDoctor } = usePermissions();
   const [isEditing, setIsEditing] = useState(false);
-  // const [activeTab, setActiveTab] = useState<'info' | 'rdv' | 'consultations'>('info'); // Tabs removed for unified view
-
   const [isPrescriptionModalOpen, setIsPrescriptionModalOpen] = useState(false);
-  const [isAnalysisModalOpen, setIsAnalysisModalOpen] = useState(false);
   const [selectedConsultationId, setSelectedConsultationId] = useState<string | null>(null);
   const [editingOrdonnance, setEditingOrdonnance] = useState<Ordonnance | null>(null);
-  const [editingAnalyseRequest, setEditingAnalyseRequest] = useState<AnalyseRequest | null>(null);
-  const [patientOrdonnances, setPatientOrdonnances] = useState<Ordonnance[]>([]);
-  const [isUploading, setIsUploading] = useState(false);
-  const [selectedFileType, setSelectedFileType] = useState<DocumentType>(DocumentType.IMAGE);
-  const [fileNotes, setFileNotes] = useState('');
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
   const locales: Record<string, Locale> = { fr, ar, en: enUS };
   const currentLocale = locales[i18n.language.substring(0, 2)] || enUS;
 
+  // ── Queries ──────────────────────────────────────────────────────────────────
   const { data: patientData, isLoading: patientLoading } = useQuery({
     queryKey: ['patient', id],
-    queryFn: () => patientApi.getById(id!).then((r) => r.data.patient as Patient),
+    queryFn: () => patientApi.getById(id!).then(r => r.data.patient as Patient),
     enabled: !!id,
   });
 
   const { data: rdvData } = useQuery({
     queryKey: ['patient-rdv', id],
-    queryFn: () => rdvApi.getAll({ patient: id!, limit: 50 }).then((r) => r.data.rdvs as RendezVous[]),
+    queryFn: () => rdvApi.getAll({ patient: id!, limit: 50 }).then(r => r.data.rdvs as RendezVous[]),
     enabled: !!id,
   });
+
   const { data: consultationData } = useQuery({
     queryKey: ['patient-consultations', id],
-    queryFn: () => consultationApi.getByPatient(id!).then((r) => r.data.consultations as Consultation[]),
+    queryFn: () => consultationApi.getByPatient(id!).then(r => r.data.consultations as Consultation[]),
     enabled: !!id && canViewConsultations(),
   });
 
-
-  const { data: ordonnancesData, refetch: refetchOrdonnances } = useQuery({
+  const { data: ordonnancesData } = useQuery({
     queryKey: ['patient-ordonnances', id],
-    queryFn: () => Promise.all((consultationData || []).map(c => 
-      ordonnanceApi.getByConsultation(c._id).then(r => r.data.ordonnances as Ordonnance[])
-    )).then(results => results.flat()),
+    queryFn: () =>
+      Promise.all(
+        (consultationData || []).map(c =>
+          ordonnanceApi.getByConsultation(c._id).then(r => r.data.ordonnances as Ordonnance[])
+        )
+      ).then(r => r.flat()),
     enabled: !!id && !!consultationData && consultationData.length > 0,
   });
 
-  const { data: analyseRequestsData } = useQuery({
-    queryKey: ['patient-analyse-requests', id],
-    queryFn: () => Promise.all((consultationData || []).map(c =>
-      analyseRequestApi.getByConsultation(c._id).then(r => r.data.analyseRequests as AnalyseRequest[])
-    )).then(results => results.flat()),
-    enabled: !!id && !!consultationData && consultationData.length > 0,
-  });
-
+  // ── Mutations ─────────────────────────────────────────────────────────────
   const updateMutation = useMutation({
     mutationFn: (data: Record<string, unknown>) => patientApi.update(id!, data),
     onSuccess: () => {
@@ -79,7 +75,7 @@ const PatientDetailPage: React.FC = () => {
 
   const createOrdonnanceMutation = useMutation({
     mutationFn: (data: CreateOrdonnanceDto) => ordonnanceApi.create(data),
-    onSuccess: (res) => {
+    onSuccess: res => {
       queryClient.invalidateQueries({ queryKey: ['patient-ordonnances', id] });
       setIsPrescriptionModalOpen(false);
       navigate(`/ordonnance/${res.data.ordonnance._id}/print`);
@@ -88,13 +84,11 @@ const PatientDetailPage: React.FC = () => {
 
   const deleteOrdonnanceMutation = useMutation({
     mutationFn: (ordId: string) => ordonnanceApi.delete(ordId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['patient-ordonnances', id] });
-    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['patient-ordonnances', id] }),
   });
 
   const updateOrdonnanceMutation = useMutation({
-    mutationFn: ({ ordId, data }: { ordId: string, data: any }) => ordonnanceApi.update(ordId, data),
+    mutationFn: ({ ordId, data }: { ordId: string; data: any }) => ordonnanceApi.update(ordId, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['patient-ordonnances', id] });
       setEditingOrdonnance(null);
@@ -102,81 +96,14 @@ const PatientDetailPage: React.FC = () => {
     },
   });
 
-  const createAnalyseRequestMutation = useMutation({
-    mutationFn: (data: CreateAnalyseRequestDto) => analyseRequestApi.create(data),
-    onSuccess: (res) => {
-      queryClient.invalidateQueries({ queryKey: ['patient-analyse-requests', id] });
-      setIsAnalysisModalOpen(false);
-      navigate(`/analyses/${res.data.analyseRequest._id}/print`);
-    },
-  });
-
-  const updateAnalyseRequestMutation = useMutation({
-    mutationFn: ({ analyseId, data }: { analyseId: string, data: any }) => analyseRequestApi.update(analyseId, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['patient-analyse-requests', id] });
-      setEditingAnalyseRequest(null);
-      setIsAnalysisModalOpen(false);
-    },
-  });
-
-  const deleteAnalyseRequestMutation = useMutation({
-    mutationFn: (analyseId: string) => analyseRequestApi.delete(analyseId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['patient-analyse-requests', id] });
-    },
-  });
-
   const deleteConsultationMutation = useMutation({
-    mutationFn: (id: string) => consultationApi.delete(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['patient-consultations', id] });
-    },
+    mutationFn: (cId: string) => consultationApi.delete(cId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['patient-consultations', id] }),
   });
 
-  const { data: documentsData } = useQuery({
-    queryKey: ['patient-documents', id],
-    queryFn: () => documentApi.getByPatient(id!).then((r) => r.data.documents as MedicalDocument[]),
-    enabled: !!id,
-  });
+  const { register, handleSubmit, formState: { errors } } = useForm<Patient>({ values: patientData });
 
-  const uploadDocumentMutation = useMutation({
-    mutationFn: (formData: FormData) => documentApi.upload(formData),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['patient-documents', id] });
-      setIsUploading(false);
-      setSelectedFile(null);
-      setFileNotes('');
-    },
-    onError: (err: any) => {
-      alert(err.response?.data?.message || 'Erreur lors du téléchargement');
-    }
-  });
-
-  const deleteDocumentMutation = useMutation({
-    mutationFn: (docId: string) => documentApi.delete(docId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['patient-documents', id] });
-    }
-  });
-
-  const handleFileUpload = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!selectedFile || !id) return;
-
-    const formData = new FormData();
-    formData.append('file', selectedFile);
-    formData.append('patient', id);
-    formData.append('type', selectedFileType);
-    formData.append('notes', fileNotes);
-
-    uploadDocumentMutation.mutate(formData);
-  };
-
-  const { register, handleSubmit, formState: { errors } } = useForm<Patient>({
-    values: patientData,
-  });
-
+  // ── Guards ────────────────────────────────────────────────────────────────
   if (patientLoading) {
     return (
       <div className="flex items-center justify-center py-20">
@@ -184,7 +111,6 @@ const PatientDetailPage: React.FC = () => {
       </div>
     );
   }
-
   if (!patientData) {
     return (
       <div className="text-center py-20">
@@ -210,14 +136,16 @@ const PatientDetailPage: React.FC = () => {
     });
   };
 
+  // ── RENDER ────────────────────────────────────────────────────────────────
   return (
     <div className="space-y-6 max-w-5xl mx-auto">
-      {/* Back */}
+
+      {/* Retour */}
       <button onClick={() => navigate('/patients')} className="btn-ghost px-0 text-gray-500">
         <ChevronLeft className="w-4 h-4" /> {t('common.back_to_patients')}
       </button>
 
-      {/* Patient banner */}
+      {/* ── Banner patient ──────────────────────────────────────────────── */}
       <div className="card">
         <div className="flex items-start gap-5">
           <div className="w-16 h-16 bg-gradient-to-br from-primary-500 to-teal-500 rounded-2xl flex items-center justify-center flex-shrink-0">
@@ -240,7 +168,9 @@ const PatientDetailPage: React.FC = () => {
                   {p.bloodGroup && (
                     <>
                       <span className="text-gray-300">•</span>
-                      <span className="badge bg-red-100 text-red-700">{t('patients.blood_group')} {p.bloodGroup}</span>
+                      <span className="badge bg-red-100 text-red-700">
+                        {t('patients.blood_group')} {p.bloodGroup}
+                      </span>
                     </>
                   )}
                 </div>
@@ -249,21 +179,21 @@ const PatientDetailPage: React.FC = () => {
                 <span className="text-xs font-mono text-teal-700 bg-teal-50 px-3 py-1.5 rounded-lg font-semibold">
                   {p.dossierNumber}
                 </span>
-                {!isEditing && (
+                {!isEditing && (isDoctor || isAdmin) && (
                   <button onClick={() => setIsEditing(true)} className="btn-secondary text-sm py-2">
                     <Edit2 className="w-3.5 h-3.5" /> {t('common.edit')}
                   </button>
                 )}
               </div>
             </div>
-
             <div className="flex flex-wrap items-center gap-4 mt-3 text-sm text-gray-500">
               <span className="flex items-center gap-1.5"><Phone className="w-3.5 h-3.5" /> {p.phone}</span>
               {p.email && <span className="flex items-center gap-1.5"><Mail className="w-3.5 h-3.5" /> {p.email}</span>}
               {p.address && <span className="flex items-center gap-1.5"><MapPin className="w-3.5 h-3.5" /> {p.address}</span>}
               {p.createdBy && typeof p.createdBy !== 'string' && (
                 <span className="flex items-center gap-1.5 bg-gray-50 dark:bg-slate-700/50 text-gray-600 dark:text-gray-300 px-2 py-0.5 rounded-md text-xs font-medium border border-gray-100 dark:border-slate-600">
-                  <User className="w-3 h-3 text-gray-400 dark:text-gray-500" /> {t('common.created_by', { defaultValue: 'Créé par' })}: <b>{p.createdBy.firstName} {p.createdBy.lastName}</b>
+                  <User className="w-3 h-3 text-gray-400" />
+                  {t('common.created_by', { defaultValue: 'Créé par' })}: <b>{p.createdBy.firstName} {p.createdBy.lastName}</b>
                 </span>
               )}
             </div>
@@ -271,9 +201,9 @@ const PatientDetailPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Edit form */}
+      {/* ── Formulaire d'édition patient ───────────────────────────────── */}
       {isEditing && (
-        <div className="card">
+        <div className="card border-2 border-primary-100 dark:border-primary-900/40">
           <h3 className="section-title mb-4">{t('profile.edit_profile')}</h3>
           <form onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
@@ -294,18 +224,17 @@ const PatientDetailPage: React.FC = () => {
             </div>
             <div>
               <label className="label">{t('common.birth_date') || 'Date de naissance'}</label>
-              <input 
-                type="date" 
-                className={`input-field ${errors.birthDate ? 'input-error border-red-500 shadow-[0_0_0_2px_rgba(239,68,68,0.1)]' : ''}`} 
+              <input
+                type="date"
+                className={`input-field ${errors.birthDate ? 'border-red-500' : ''}`}
                 max={new Date().toISOString().split('T')[0]}
                 {...register('birthDate', {
-                  validate: (v) => {
+                  validate: v => {
                     if (!v) return true;
-                    const date = new Date(v);
-                    if (date > new Date()) return t('patients.invalid_birth_date', { defaultValue: 'La date de naissance ne peut pas être dans le futur' });
+                    if (new Date(v) > new Date()) return t('patients.invalid_birth_date', { defaultValue: 'Date invalide' });
                     return true;
-                  }
-                })} 
+                  },
+                })}
               />
               {errors.birthDate && <p className="text-red-500 text-xs mt-1">{errors.birthDate.message}</p>}
             </div>
@@ -326,26 +255,31 @@ const PatientDetailPage: React.FC = () => {
         </div>
       )}
 
-      {/* Unified Dashboard Content */}
+      {/* ── SECTION 1 : Infos + RDV (sidebar) + Consultations (main) ─────── */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left Column: Sidebar with Info and Appointments */}
+
+        {/* Left sidebar : infos détaillées + RDV */}
         <div className="lg:col-span-1 space-y-6">
-          {/* Detailed info card */}
+
+          {/* Infos détaillées */}
           <div className="card">
             <h3 className="text-sm font-bold text-gray-400 uppercase tracking-wider mb-4 flex items-center gap-2">
-              <User className="w-4 h-4 text-primary-500" /> {t('patients.info_title', { defaultValue: 'Informations' })}
+              <User className="w-4 h-4 text-primary-500" />
+              {t('patients.info_title', { defaultValue: 'Informations Générales' })}
             </h3>
-            <div className="space-y-4">
+            <div className="space-y-3">
               <div className="flex items-center gap-3 p-3 bg-gray-50 dark:bg-slate-900/50 rounded-xl border border-gray-100 dark:border-slate-700/50">
                 <div className="w-8 h-8 rounded-lg bg-white dark:bg-slate-800 flex items-center justify-center shadow-sm">
                   <Calendar className="w-4 h-4 text-primary-500" />
                 </div>
                 <div>
                   <p className="text-[10px] uppercase tracking-wider text-gray-400 font-bold">{t('common.birth_date')}</p>
-                  <p className="text-sm font-medium">{p.birthDate ? format(new Date(p.birthDate), 'dd MMMM yyyy', { locale: currentLocale }) : '-'}</p>
+                  <p className="text-sm font-medium">
+                    {p.birthDate ? format(new Date(p.birthDate), 'dd MMMM yyyy', { locale: currentLocale }) : '-'}
+                  </p>
                 </div>
               </div>
-              
+
               <div className="flex items-center gap-3 p-3 bg-gray-50 dark:bg-slate-900/50 rounded-xl border border-gray-100 dark:border-slate-700/50">
                 <div className="w-8 h-8 rounded-lg bg-white dark:bg-slate-800 flex items-center justify-center shadow-sm">
                   <MapPin className="w-4 h-4 text-teal-500" />
@@ -370,32 +304,26 @@ const PatientDetailPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Appointments section */}
+          {/* Rendez-vous */}
           <div className="card">
-            <div className="flex justify-between items-center mb-4">
-              <h3 className="text-sm font-bold text-gray-400 uppercase tracking-wider flex items-center gap-2">
-                <Calendar className="w-4 h-4 text-primary-500" /> {t('nav.appointments')}
-              </h3>
-            </div>
+            <h3 className="text-sm font-bold text-gray-400 uppercase tracking-wider mb-4 flex items-center gap-2">
+              <Calendar className="w-4 h-4 text-primary-500" /> {t('nav.appointments')}
+            </h3>
             {!rdvData || rdvData.length === 0 ? (
               <div className="text-center py-8 bg-gray-50 dark:bg-slate-900/30 rounded-xl border border-dashed border-gray-200 dark:border-slate-700">
                 <p className="text-xs text-gray-400">{t('appointments.no_rdv_found')}</p>
               </div>
             ) : (
-              <div className="space-y-3 max-h-[400px] overflow-y-auto pr-2 custom-scrollbar">
-                {rdvData.map((rdv) => (
+              <div className="space-y-3 max-h-[350px] overflow-y-auto pr-1 custom-scrollbar">
+                {rdvData.map(rdv => (
                   <div
                     key={rdv._id}
                     onClick={() => navigate(`/appointments/${rdv._id}`)}
                     className="p-3 bg-white dark:bg-slate-800/50 rounded-xl border border-gray-100 dark:border-slate-700 hover:border-primary-200 hover:shadow-md cursor-pointer transition-all flex items-center gap-3 group"
                   >
                     <div className="text-center min-w-[3.5rem] py-1 px-2 bg-gray-50 dark:bg-slate-900/50 rounded-lg">
-                      <p className="text-xs font-bold text-primary-600">
-                        {format(new Date(rdv.dateTime), 'HH:mm')}
-                      </p>
-                      <p className="text-[10px] text-gray-400">
-                        {format(new Date(rdv.dateTime), 'dd/MM')}
-                      </p>
+                      <p className="text-xs font-bold text-primary-600">{format(new Date(rdv.dateTime), 'HH:mm')}</p>
+                      <p className="text-[10px] text-gray-400">{format(new Date(rdv.dateTime), 'dd/MM')}</p>
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="font-semibold text-gray-900 dark:text-white text-xs truncate group-hover:text-primary-600 transition-colors">{rdv.motif}</p>
@@ -408,131 +336,19 @@ const PatientDetailPage: React.FC = () => {
               </div>
             )}
           </div>
-          
-          {/* Medical Documents Section */}
-          <div className="card">
-            <div className="flex justify-between items-center mb-4">
-              <h3 className="text-sm font-bold text-gray-400 uppercase tracking-wider flex items-center gap-2">
-                <FileSearch className="w-4 h-4 text-primary-500" /> {t('patients.documents_title', { defaultValue: 'Documents Médicaux' })}
-              </h3>
-              {(isDoctor || isAdmin) && (
-                <button
-                  onClick={() => setIsUploading(!isUploading)}
-                  className="p-1.5 bg-primary-50 hover:bg-primary-100 text-primary-600 rounded-lg transition-colors"
-                  title={t('common.upload', { defaultValue: 'Télécharger' })}
-                >
-                  <Upload className="w-4 h-4" />
-                </button>
-              )}
-            </div>
-
-            {isUploading && (
-              <form onSubmit={handleFileUpload} className="mb-4 p-3 bg-gray-50 dark:bg-slate-900/50 rounded-xl border border-primary-100 dark:border-primary-900/20 space-y-3">
-                <div className="flex justify-between items-center">
-                  <span className="text-[10px] font-bold text-primary-700 uppercase tracking-wider">Nouveau Document</span>
-                  <button type="button" onClick={() => setIsUploading(false)} className="text-gray-400 hover:text-gray-600"><X className="w-3.5 h-3.5" /></button>
-                </div>
-                
-                <div className="grid grid-cols-2 gap-2">
-                  <select 
-                    className="input-field py-1.5 text-xs"
-                    value={selectedFileType}
-                    onChange={(e) => setSelectedFileType(e.target.value as DocumentType)}
-                  >
-                    <option value={DocumentType.IMAGE}>{t('documents.image', { defaultValue: 'Image' })}</option>
-                    <option value={DocumentType.RADIO}>{t('documents.radio', { defaultValue: 'Radio' })}</option>
-                    <option value={DocumentType.IRM}>{t('documents.irm', { defaultValue: 'IRM' })}</option>
-                    <option value={DocumentType.REPORT}>{t('documents.report', { defaultValue: 'Compte-rendu' })}</option>
-                    <option value={DocumentType.OTHER}>{t('documents.other', { defaultValue: 'Autre' })}</option>
-                  </select>
-                  <input
-                    type="file"
-                    className="hidden"
-                    id="file-upload"
-                    onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
-                    accept=".jpg,.jpeg,.png,.pdf"
-                  />
-                  <label htmlFor="file-upload" className="btn-secondary py-1.5 text-xs cursor-pointer flex items-center justify-center gap-1">
-                    <ImageIcon className="w-3 h-3" /> {selectedFile ? (selectedFile.name.length > 15 ? selectedFile.name.substring(0, 12) + '...' : selectedFile.name) : t('common.choose_file', { defaultValue: 'Choisir' })}
-                  </label>
-                </div>
-
-                <input
-                  className="input-field py-1.5 text-xs"
-                  placeholder={t('common.notes', { defaultValue: 'Notes (ex: Radio thorax face)' })}
-                  value={fileNotes}
-                  onChange={(e) => setFileNotes(e.target.value)}
-                />
-
-                <button
-                  type="submit"
-                  disabled={!selectedFile || uploadDocumentMutation.isPending}
-                  className="btn-primary w-full py-1.5 text-xs"
-                >
-                  {uploadDocumentMutation.isPending ? <Loader2 className="w-3 h-3 animate-spin" /> : <Upload className="w-3 h-3" />}
-                  {t('common.save')}
-                </button>
-              </form>
-            )}
-
-            {!documentsData || documentsData.length === 0 ? (
-              <div className="text-center py-6 bg-gray-50 dark:bg-slate-900/30 rounded-xl border border-dashed border-gray-200 dark:border-slate-700">
-                <p className="text-[10px] text-gray-400">{t('documents.no_documents', { defaultValue: 'Aucun document trouvé' })}</p>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 gap-2 max-h-[300px] overflow-y-auto pr-1 custom-scrollbar">
-                {documentsData.map((doc) => (
-                  <div key={doc._id} className="p-2.5 bg-white dark:bg-slate-800/50 rounded-xl border border-gray-100 dark:border-slate-700 flex items-center gap-3 group hover:border-primary-200 transition-all">
-                    <div className="p-2 bg-gray-50 dark:bg-slate-900/50 rounded-lg">
-                      {doc.type === DocumentType.IMAGE && <ImageIcon className="w-4 h-4 text-blue-500" />}
-                      {doc.type === DocumentType.RADIO && <Activity className="w-4 h-4 text-purple-500" />}
-                      {doc.type === DocumentType.IRM && <Activity className="w-4 h-4 text-indigo-500" />}
-                      {doc.type === DocumentType.REPORT && <FileText className="w-4 h-4 text-teal-500" />}
-                      {doc.type === DocumentType.OTHER && <FileSearch className="w-4 h-4 text-gray-500" />}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-[11px] font-bold text-gray-900 dark:text-white truncate">{doc.originalName}</p>
-                      <p className="text-[9px] text-gray-400 capitalize">{doc.type.toLowerCase()} • {format(new Date(doc.createdAt), 'dd/MM/yyyy')}</p>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <a 
-                        href={`${(import.meta as any).env.VITE_API_URL || 'http://localhost:5005'}/${doc.filePath}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="p-1.5 text-gray-400 hover:text-primary-500 transition-colors"
-                        title={t('common.view', { defaultValue: 'Voir' })}
-                      >
-                        <Eye className="w-3.5 h-3.5" />
-                      </a>
-                      {(isDoctor || isAdmin) && (
-                        <button
-                          onClick={() => {
-                            if (window.confirm(t('common.confirm_delete'))) {
-                              deleteDocumentMutation.mutate(doc._id);
-                            }
-                          }}
-                          className="p-1.5 text-gray-400 hover:text-red-500 transition-colors"
-                        >
-                          {deleteDocumentMutation.isPending && deleteDocumentMutation.variables === doc._id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
         </div>
 
-        {/* Right Column: Medical History (Consultations) */}
+        {/* Right column : Consultations médicales */}
         <div className="lg:col-span-2 space-y-6">
-          <div className="card bg-medical-card dark:bg-slate-800 p-6 min-h-[600px]">
+          <div className="card bg-medical-card dark:bg-slate-800 p-6 min-h-[400px]">
             <div className="flex justify-between items-center mb-6">
               <div>
                 <h3 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
                   <ClipboardList className="w-5 h-5 text-primary-500" /> {t('consultations.title')}
                 </h3>
-                <p className="text-xs text-gray-500">{t('consultations.history_subtitle', { defaultValue: 'Historique des examens et ordonnances' })}</p>
+                <p className="text-xs text-gray-500">
+                  {t('consultations.history_subtitle', { defaultValue: 'Historique des consultations et examens médicaux' })}
+                </p>
               </div>
               {(isDoctor || isAdmin) && (
                 <button
@@ -545,83 +361,58 @@ const PatientDetailPage: React.FC = () => {
             </div>
 
             {!consultationData || consultationData.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-20 bg-gray-50 dark:bg-slate-900/30 rounded-3xl border-2 border-dashed border-gray-200 dark:border-slate-700">
+              <div className="flex flex-col items-center justify-center py-16 bg-gray-50 dark:bg-slate-900/30 rounded-3xl border-2 border-dashed border-gray-200 dark:border-slate-700">
                 <div className="w-16 h-16 bg-white dark:bg-slate-800 rounded-2xl flex items-center justify-center mb-4 shadow-sm">
                   <FileText className="w-8 h-8 text-gray-200" />
                 </div>
-                <p className="text-gray-400 font-medium">{t('consultations.no_consultations', { defaultValue: 'Aucun dossier médical pour le moment' })}</p>
+                <p className="text-gray-400 font-medium">
+                  {t('consultations.no_consultations', { defaultValue: 'Aucune consultation pour le moment' })}
+                </p>
               </div>
             ) : (
               <div className="space-y-6 relative before:absolute before:left-6 before:top-2 before:bottom-2 before:w-0.5 before:bg-gray-100 dark:before:bg-slate-700">
-                {consultationData.map((c) => {
+                {consultationData.map(c => {
                   const consultationOrdonnances = (ordonnancesData || []).filter(o => o.consultation === c._id);
-                  const consultationAnalyseRequests = (analyseRequestsData || []).filter(a => a.consultation === c._id);
-                  
                   return (
                     <div key={c._id} className="relative pl-12 group">
-                      {/* Timeline dot */}
-                      <div className="absolute left-4.5 top-2 w-3.5 h-3.5 rounded-full border-2 border-white dark:border-slate-800 bg-primary-500 z-10 shadow-sm group-hover:scale-125 transition-transform"></div>
-                      
+                      <div className="absolute left-4.5 top-2 w-3.5 h-3.5 rounded-full border-2 border-white dark:border-slate-800 bg-primary-500 z-10 shadow-sm group-hover:scale-125 transition-transform" />
                       <div className="card overflow-hidden border-none shadow-sm hover:shadow-md transition-shadow ring-1 ring-gray-100 dark:ring-slate-700/50">
                         <div className="flex items-center justify-between px-5 py-3 bg-gray-50/80 dark:bg-slate-800/80 border-b border-gray-100 dark:border-slate-700/50">
                           <p className="text-xs font-bold text-gray-500 flex items-center gap-2">
-                             <Calendar className="w-3.5 h-3.5 text-primary-500" />
-                             {format(new Date(c.createdAt), 'dd MMMM yyyy HH:mm', { locale: currentLocale })}
+                            <Calendar className="w-3.5 h-3.5 text-primary-500" />
+                            {format(new Date(c.createdAt), 'dd MMMM yyyy HH:mm', { locale: currentLocale })}
                           </p>
                           <div className="flex items-center gap-1">
                             {(isDoctor || isAdmin) && (
                               <>
-                                <button 
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    navigate(`/consultations/${c._id}`);
-                                  }}
+                                <button
+                                  onClick={() => navigate(`/consultations/${c._id}`)}
                                   className="p-1.5 text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-900/20 rounded-lg transition-all"
-                                  title={t('common.edit')}
                                 >
                                   <Edit2 className="w-3.5 h-3.5" />
                                 </button>
-                                <button 
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    if (window.confirm(t('common.confirm_delete', { defaultValue: 'Êtes-vous sûr de vouloir supprimer cette consultation ?' }))) {
+                                <button
+                                  onClick={() => {
+                                    if (window.confirm(t('common.confirm_delete', { defaultValue: 'Supprimer cette consultation ?' }))) {
                                       deleteConsultationMutation.mutate(c._id);
                                     }
                                   }}
                                   className="p-1.5 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-all"
-                                  title={t('common.delete')}
                                 >
-                                  {deleteConsultationMutation.isPending && deleteConsultationMutation.variables === c._id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
+                                  {deleteConsultationMutation.isPending && deleteConsultationMutation.variables === c._id
+                                    ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                    : <Trash2 className="w-3.5 h-3.5" />}
+                                </button>
+                                <button
+                                  onClick={() => { setSelectedConsultationId(c._id); setIsPrescriptionModalOpen(true); }}
+                                  className="ml-2 py-1 px-3 bg-primary-100 hover:bg-primary-200 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 text-[10px] font-bold rounded-lg transition-all flex items-center gap-1.5"
+                                >
+                                  <Plus className="w-3 h-3" /> Prescription
                                 </button>
                               </>
                             )}
-                            {(isDoctor || isAdmin) && (
-                              <button 
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setSelectedConsultationId(c._id);
-                                  setIsPrescriptionModalOpen(true);
-                                }}
-                                className="ml-2 py-1 px-3 bg-primary-100 hover:bg-primary-200 dark:bg-primary-900/30 dark:hover:bg-primary-900/50 text-primary-700 dark:text-primary-400 text-[10px] font-bold rounded-lg transition-all flex items-center gap-1.5"
-                              >
-                                <Plus className="w-3 h-3" /> {t('ordonnance.add', { defaultValue: 'Prescription' })}
-                              </button>
-                            )}
-                            {(isDoctor || isAdmin) && (
-                              <button 
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setSelectedConsultationId(c._id);
-                                  setIsAnalysisModalOpen(true);
-                                }}
-                                className="ml-2 py-1 px-3 bg-teal-100 hover:bg-teal-200 dark:bg-teal-900/30 dark:hover:bg-teal-900/50 text-teal-700 dark:text-teal-300 text-[10px] font-bold rounded-lg transition-all flex items-center gap-1.5"
-                              >
-                                <FlaskConical className="w-3 h-3" /> Demande d'examen
-                              </button>
-                            )}
                           </div>
                         </div>
-                        
                         <div className="p-5 space-y-4">
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
@@ -633,14 +424,12 @@ const PatientDetailPage: React.FC = () => {
                               <p className="text-sm text-gray-600 dark:text-gray-400 italic">"{c.conclusion}"</p>
                             </div>
                           </div>
-
-                          {/* Prescriptions nested list */}
                           {consultationOrdonnances.length > 0 && (
                             <div className="mt-4 pt-4 border-t border-gray-50 dark:border-slate-800">
                               <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-3">{t('ordonnance.title')}</p>
                               <div className="grid grid-cols-1 gap-2">
                                 {consultationOrdonnances.map(ord => (
-                                  <div key={ord._id} className="flex items-center justify-between p-2.5 bg-gray-50 dark:bg-slate-900/50 rounded-xl border border-gray-100 dark:border-slate-700/50 group/ord hover:border-primary-200 transition-all">
+                                  <div key={ord._id} className="flex items-center justify-between p-2.5 bg-gray-50 dark:bg-slate-900/50 rounded-xl border border-gray-100 dark:border-slate-700/50 hover:border-primary-200 transition-all">
                                     <div className="flex items-center gap-3">
                                       <div className="p-1.5 bg-white dark:bg-slate-800 rounded-lg shadow-sm">
                                         <ClipboardList className="w-3.5 h-3.5 text-primary-500" />
@@ -649,114 +438,27 @@ const PatientDetailPage: React.FC = () => {
                                         <p className="text-xs font-bold text-gray-900 dark:text-white">
                                           {ord.medications.length} {t('ordonnance.medications_count', { count: ord.medications.length })}
                                         </p>
-                                        <p className="text-[9px] text-gray-400">
-                                          {format(new Date(ord.createdAt), 'HH:mm')}
-                                        </p>
+                                        <p className="text-[9px] text-gray-400">{format(new Date(ord.createdAt), 'HH:mm')}</p>
                                       </div>
                                     </div>
                                     <div className="flex items-center gap-1">
-                                      <button 
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          navigate(`/ordonnance/${ord._id}/print`);
-                                        }}
-                                        className="p-1.5 text-gray-400 hover:text-primary-500 transition-colors"
-                                        title={t('common.print')}
-                                      >
+                                      <button onClick={() => navigate(`/ordonnance/${ord._id}/print`)} className="p-1.5 text-gray-400 hover:text-primary-500 transition-colors">
                                         <Printer className="w-3.5 h-3.5" />
                                       </button>
                                       {(isDoctor || isAdmin) && (
                                         <>
-                                          <button 
-                                            onClick={(e) => {
-                                              e.stopPropagation();
-                                              setEditingOrdonnance(ord);
-                                              setSelectedConsultationId(c._id);
-                                              setIsPrescriptionModalOpen(true);
-                                            }}
+                                          <button
+                                            onClick={() => { setEditingOrdonnance(ord); setSelectedConsultationId(c._id); setIsPrescriptionModalOpen(true); }}
                                             className="p-1.5 text-gray-400 hover:text-amber-500 transition-colors"
-                                            title={t('common.edit')}
                                           >
                                             <Edit2 className="w-3.5 h-3.5" />
                                           </button>
-                                          <button 
+                                          <button
                                             disabled={deleteOrdonnanceMutation.isPending}
-                                            onClick={(e) => {
-                                              e.stopPropagation();
-                                              if (confirm(t('common.confirm_delete'))) {
-                                                deleteOrdonnanceMutation.mutate(ord._id);
-                                              }
-                                            }}
+                                            onClick={() => { if (confirm(t('common.confirm_delete'))) deleteOrdonnanceMutation.mutate(ord._id); }}
                                             className="p-1.5 text-gray-400 hover:text-red-500 transition-colors"
-                                            title={t('common.delete')}
                                           >
                                             {deleteOrdonnanceMutation.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
-                                          </button>
-                                        </>
-                                      )}
-                                    </div>
-                                  </div>
-                                ))}
-                              </div>
-                            </div>
-                          )}
-
-                          {consultationAnalyseRequests.length > 0 && (
-                            <div className="mt-4 pt-4 border-t border-gray-50 dark:border-slate-800">
-                              <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-3">Demandes d'examen</p>
-                              <div className="grid grid-cols-1 gap-2">
-                                {consultationAnalyseRequests.map((analyse) => (
-                                  <div key={analyse._id} className="flex items-center justify-between p-2.5 bg-teal-50/50 dark:bg-teal-900/10 rounded-xl border border-teal-100 dark:border-teal-900/20 group/ord hover:border-teal-300 transition-all">
-                                    <div className="flex items-center gap-3">
-                                      <div className="p-1.5 bg-white dark:bg-slate-800 rounded-lg shadow-sm">
-                                        <FlaskConical className="w-3.5 h-3.5 text-teal-600" />
-                                      </div>
-                                      <div>
-                                        <p className="text-xs font-bold text-gray-900 dark:text-white">
-                                          {analyse.selectedTests.length} analyse(s)
-                                        </p>
-                                        <p className="text-[9px] text-gray-400">
-                                          {analyse.motifDemande || 'Demande d\'examen'}
-                                        </p>
-                                      </div>
-                                    </div>
-                                    <div className="flex items-center gap-1">
-                                      <button
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          navigate(`/analyses/${analyse._id}/print`);
-                                        }}
-                                        className="p-1.5 text-gray-400 hover:text-teal-500 transition-colors"
-                                        title={t('common.print')}
-                                      >
-                                        <Printer className="w-3.5 h-3.5" />
-                                      </button>
-                                      {(isDoctor || isAdmin) && (
-                                        <>
-                                          <button
-                                            onClick={(e) => {
-                                              e.stopPropagation();
-                                              setEditingAnalyseRequest(analyse);
-                                              setSelectedConsultationId(c._id);
-                                              setIsAnalysisModalOpen(true);
-                                            }}
-                                            className="p-1.5 text-gray-400 hover:text-amber-500 transition-colors"
-                                            title={t('common.edit')}
-                                          >
-                                            <Edit2 className="w-3.5 h-3.5" />
-                                          </button>
-                                          <button
-                                            disabled={deleteAnalyseRequestMutation.isPending}
-                                            onClick={(e) => {
-                                              e.stopPropagation();
-                                              if (confirm(t('common.confirm_delete'))) {
-                                                deleteAnalyseRequestMutation.mutate(analyse._id);
-                                              }
-                                            }}
-                                            className="p-1.5 text-gray-400 hover:text-red-500 transition-colors"
-                                            title={t('common.delete')}
-                                          >
-                                            {deleteAnalyseRequestMutation.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
                                           </button>
                                         </>
                                       )}
@@ -777,14 +479,32 @@ const PatientDetailPage: React.FC = () => {
         </div>
       </div>
 
+      {/* ── SECTION 2 : Hospitalisations — pleine largeur EN BAS ──────────── */}
+      {/* Les images médicales (RX, Echo, Scanner, IRM) sont dans l'onglet     */}
+      {/* "Imagerie" du formulaire d'hospitalisation — pas de doublon ici.      */}
+      <div className="card">
+        <HospitalizationList
+          patientId={p._id}
+          patientData={{
+            firstName: p.firstName,
+            lastName: p.lastName,
+            dossierNumber: p.dossierNumber,
+            bloodGroup: p.bloodGroup,
+            gender: p.gender,
+            birthDate: p.birthDate,
+            phone: p.phone,
+            address: p.address,
+          }}
+          canEdit={isDoctor || isAdmin}
+        />
+      </div>
+
+      {/* Modal ordonnance */}
       {isPrescriptionModalOpen && selectedConsultationId && p && (
         <PrescriptionModal
           isOpen={isPrescriptionModalOpen}
-          onClose={() => {
-            setIsPrescriptionModalOpen(false);
-            setEditingOrdonnance(null);
-          }}
-          onSubmit={(data) => {
+          onClose={() => { setIsPrescriptionModalOpen(false); setEditingOrdonnance(null); }}
+          onSubmit={data => {
             if (editingOrdonnance) {
               updateOrdonnanceMutation.mutate({ ordId: editingOrdonnance._id, data });
             } else {
@@ -797,36 +517,7 @@ const PatientDetailPage: React.FC = () => {
           patientName={`${p.firstName} ${p.lastName}`}
           initialMedications={editingOrdonnance?.medications}
           initialNotes={editingOrdonnance?.notes}
-          initialPathologie={editingOrdonnance?.pathologie}
-          initialIsUrgent={editingOrdonnance?.isUrgent}
-          initialReposDays={editingOrdonnance?.reposDays}
-          initialNextVisitDate={editingOrdonnance?.nextVisitDate}
           isEdit={!!editingOrdonnance}
-        />
-      )}
-
-      {isAnalysisModalOpen && selectedConsultationId && p && (
-        <AnalysisRequestModal
-          isOpen={isAnalysisModalOpen}
-          onClose={() => {
-            setIsAnalysisModalOpen(false);
-            setEditingAnalyseRequest(null);
-          }}
-          onSubmit={(data) => {
-            if (editingAnalyseRequest) {
-              updateAnalyseRequestMutation.mutate({ analyseId: editingAnalyseRequest._id, data });
-            } else {
-              createAnalyseRequestMutation.mutate(data);
-            }
-          }}
-          isSubmitting={createAnalyseRequestMutation.isPending || updateAnalyseRequestMutation.isPending}
-          patientId={p._id}
-          consultationId={selectedConsultationId}
-          patientName={`${p.firstName} ${p.lastName}`}
-          initialSelectedTests={editingAnalyseRequest?.selectedTests}
-          initialMotifDemande={editingAnalyseRequest?.motifDemande}
-          initialOtherTests={editingAnalyseRequest?.otherTests}
-          isEdit={!!editingAnalyseRequest}
         />
       )}
     </div>

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Plus, Trash2, Loader2, ClipboardList, Save } from 'lucide-react';
+import { X, Plus, Trash2, Printer, Loader2, ClipboardList } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Medication, CreateOrdonnanceDto } from '../types';
 
@@ -13,10 +13,6 @@ interface PrescriptionModalProps {
   patientName: string;
   initialMedications?: Medication[];
   initialNotes?: string;
-  initialPathologie?: string;
-  initialIsUrgent?: boolean;
-  initialReposDays?: number;
-  initialNextVisitDate?: string;
   isEdit?: boolean;
 }
 
@@ -30,32 +26,19 @@ const PrescriptionModal: React.FC<PrescriptionModalProps> = ({
   patientName,
   initialMedications = [],
   initialNotes = '',
-  initialPathologie = '',
-  initialIsUrgent = false,
-  initialReposDays,
-  initialNextVisitDate = '',
   isEdit = false
 }) => {
   const { t } = useTranslation();
-  const serviceName = 'Chirurgie Generale et Cancerogene';
   const [medications, setMedications] = useState<Medication[]>(
     initialMedications.length > 0 ? initialMedications : [{ name: '', dosage: '', duration: '', instructions: '' }]
   );
   const [notes, setNotes] = useState(initialNotes);
-  const [pathologie, setPathologie] = useState(initialPathologie);
-  const [isUrgent, setIsUrgent] = useState(initialIsUrgent);
-  const [reposDays, setReposDays] = useState(initialReposDays?.toString() || '');
-  const [nextVisitDate, setNextVisitDate] = useState(initialNextVisitDate ? initialNextVisitDate.slice(0, 10) : '');
 
   // Update states when initial values change
   React.useEffect(() => {
     if (initialMedications.length > 0) setMedications(initialMedications);
-    setNotes(initialNotes || '');
-    setPathologie(initialPathologie || '');
-    setIsUrgent(Boolean(initialIsUrgent));
-    setReposDays(initialReposDays !== undefined ? String(initialReposDays) : '');
-    setNextVisitDate(initialNextVisitDate ? initialNextVisitDate.slice(0, 10) : '');
-  }, [initialMedications, initialNotes, initialPathologie, initialIsUrgent, initialReposDays, initialNextVisitDate]);
+    if (initialNotes) setNotes(initialNotes);
+  }, [initialMedications, initialNotes]);
 
   if (!isOpen) return null;
 
@@ -91,11 +74,6 @@ const PrescriptionModal: React.FC<PrescriptionModalProps> = ({
     onSubmit({
       consultation: consultationId,
       patient: patientId,
-      serviceName,
-      pathologie,
-      isUrgent,
-      reposDays: reposDays ? Number(reposDays) : undefined,
-      nextVisitDate: nextVisitDate || undefined,
       medications: filteredMeds,
       notes,
     });
@@ -129,69 +107,6 @@ const PrescriptionModal: React.FC<PrescriptionModalProps> = ({
 
         {/* Body */}
         <form onSubmit={handleFormSubmit} className="flex-1 overflow-y-auto p-6 space-y-6">
-          <div className="rounded-2xl border border-primary-100 bg-primary-50/70 px-4 py-3">
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary-700">
-              Service
-            </p>
-            <p className="mt-1 text-sm font-semibold text-primary-900">
-              {serviceName}
-            </p>
-          </div>
-
-          <div className="space-y-2">
-            <h4 className="text-sm font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider">
-              {t('ordonnance.pathologie', { defaultValue: 'Pathologie / Diagnostic' })}
-            </h4>
-            <input
-              type="text"
-              className="input-field py-3 text-sm"
-              placeholder={t('ordonnance.pathologie_placeholder', { defaultValue: 'Ex: HTA, diabÃ¨te, infection post-opÃ©ratoire...' })}
-              value={pathologie}
-              onChange={(e) => setPathologie(e.target.value)}
-            />
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <label className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 flex items-center gap-3 cursor-pointer">
-              <input
-                type="checkbox"
-                className="h-4 w-4"
-                checked={isUrgent}
-                onChange={(e) => setIsUrgent(e.target.checked)}
-              />
-              <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-amber-700">Priorite</p>
-                <p className="text-sm font-medium text-amber-900">Urgente</p>
-              </div>
-            </label>
-
-            <div>
-              <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest block mb-1">
-                Repos conseille (jours)
-              </label>
-              <input
-                type="number"
-                min="0"
-                className="input-field py-2 text-sm"
-                placeholder="Ex: 7"
-                value={reposDays}
-                onChange={(e) => setReposDays(e.target.value)}
-              />
-            </div>
-
-            <div>
-              <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest block mb-1">
-                Prochain controle
-              </label>
-              <input
-                type="date"
-                className="input-field py-2 text-sm"
-                value={nextVisitDate}
-                onChange={(e) => setNextVisitDate(e.target.value)}
-              />
-            </div>
-          </div>
-
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <h4 className="text-sm font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider">

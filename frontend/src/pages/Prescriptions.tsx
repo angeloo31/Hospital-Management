@@ -183,40 +183,6 @@ const PrescriptionsPage: React.FC = () => {
                                         </div>
 
                                         <div className="py-2">
-                                            <div className="mb-3 flex flex-wrap gap-2">
-                                                <span className="rounded-full bg-primary-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-primary-700">
-                                                    {p.serviceName || 'Chirurgie Generale et Cancerogene'}
-                                                </span>
-                                                {p.isUrgent && (
-                                                    <span className="rounded-full bg-amber-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-700">
-                                                        Urgente
-                                                    </span>
-                                                )}
-                                            </div>
-                                            {p.pathologie && (
-                                                <div className="mb-3 rounded-lg bg-amber-50 dark:bg-amber-900/10 border border-amber-100 dark:border-amber-900/30 px-3 py-2">
-                                                    <p className="text-[10px] font-bold text-amber-700 uppercase tracking-widest">
-                                                        {t('ordonnance.pathologie', { defaultValue: 'Pathologie' })}
-                                                    </p>
-                                                    <p className="text-xs font-medium text-amber-900 dark:text-amber-200 mt-1">
-                                                        {p.pathologie}
-                                                    </p>
-                                                </div>
-                                            )}
-                                            {(p.reposDays !== undefined || p.nextVisitDate) && (
-                                                <div className="mb-3 grid grid-cols-1 gap-2">
-                                                    {p.reposDays !== undefined && (
-                                                        <div className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-700">
-                                                            <span className="font-semibold">Repos conseille:</span> {p.reposDays} jour(x)
-                                                        </div>
-                                                    )}
-                                                    {p.nextVisitDate && (
-                                                        <div className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-700">
-                                                            <span className="font-semibold">Prochain controle:</span> {format(new Date(p.nextVisitDate), 'dd/MM/yyyy')}
-                                                        </div>
-                                                    )}
-                                                </div>
-                                            )}
                                             <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2 flex items-center gap-1.5">
                                                 <ClipboardList className="w-3 h-3" />
                                                 {p.medications.length} {t('ordonnance.medications', { defaultValue: 'Médicaments' })}
@@ -273,10 +239,6 @@ const PrescriptionsPage: React.FC = () => {
                     patientName={`${(editingOrdonnance.patient as any)?.firstName} ${(editingOrdonnance.patient as any)?.lastName}`}
                     initialMedications={editingOrdonnance.medications}
                     initialNotes={editingOrdonnance.notes}
-                    initialPathologie={editingOrdonnance.pathologie}
-                    initialIsUrgent={editingOrdonnance.isUrgent}
-                    initialReposDays={editingOrdonnance.reposDays}
-                    initialNextVisitDate={editingOrdonnance.nextVisitDate}
                     isEdit={true}
                 />
             )}

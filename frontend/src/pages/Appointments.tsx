@@ -2,207 +2,308 @@ import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import {
-  Plus,
-  Search,
-  Filter,
-  Calendar,
-  Clock,
-  User,
-  ChevronRight,
-  X,
-  Loader2,
+  Plus, Calendar, Clock, User, ChevronRight, X,
+  Loader2, Filter, RefreshCw, AlertTriangle, Check,
+  Bell, ChevronDown, ChevronUp, Stethoscope, Info,
 } from 'lucide-react';
-import { rdvApi } from '../services/api';
-import { RendezVous, RdvStatus, RdvStatusLabels, RdvStatusColors, Patient, User as UserType } from '../types';
+import { rdvApi, rdvSmartApi, onCallApi } from '../services/api';
+import { RendezVous, RdvStatus, Patient, User as UserType } from '../types';
 import { format } from 'date-fns';
-import { fr, enUS, arSA } from 'date-fns/locale';
-import { useTranslation } from 'react-i18next';
+import { fr } from 'date-fns/locale';
 import { usePermissions } from '../hooks/usePermissions';
+import { useTranslation } from 'react-i18next';
+import SmartRdvModal from '../components/SmartRdvModal';
 
-const dateLocales: Record<string, any> = { fr, en: enUS, ar: arSA };
+const STATUS_OPTIONS = [
+  { value: '',           label: 'Tous les statuts' },
+  { value: 'PLANIFIE',   label: 'Planifie' },
+  { value: 'CONFIRME',   label: 'Confirme' },
+  { value: 'EN_COURS',   label: 'En cours' },
+  { value: 'TERMINE',    label: 'Termine' },
+  { value: 'ANNULE',     label: 'Annule' },
+  { value: 'ABSENT',     label: 'Absent' },
+];
+
+const STATUS_BADGE: Record<string, string> = {
+  PLANIFIE: 'badge badge-blue',
+  CONFIRME: 'badge badge-cyan',
+  EN_COURS: 'badge badge-amber',
+  TERMINE:  'badge badge-green',
+  ANNULE:   'badge badge-red',
+  ABSENT:   'badge badge-slate',
+};
+
+const STATUS_DOT: Record<string, string> = {
+  PLANIFIE: 'status-dot status-dot-blue',
+  CONFIRME: 'status-dot status-dot-blue',
+  EN_COURS: 'status-dot status-dot-amber',
+  TERMINE:  'status-dot status-dot-green',
+  ANNULE:   'status-dot status-dot-red',
+  ABSENT:   'status-dot status-dot-slate',
+};
 
 const AppointmentsPage: React.FC = () => {
-  const navigate = useNavigate();
-  const queryClient = useQueryClient();
-  const { t, i18n } = useTranslation();
-  const currentLocale = dateLocales[i18n.language] || fr;
+  const navigate      = useNavigate();
+  const qc            = useQueryClient();
+  const { t }         = useTranslation();
+  const { isAdmin }   = usePermissions();
 
-  const statusOptions: { value: RdvStatus | ''; label: string }[] = [
-    { value: '', label: t('appointments.all_statuses') },
-    { value: 'PLANIFIE', label: t('appointments.planifie') },
-    { value: 'CONFIRME', label: t('appointments.confirme') },
-    { value: 'EN_COURS', label: t('appointments.en_cours') },
-    { value: 'TERMINE', label: t('appointments.termine') },
-    { value: 'ANNULE', label: t('appointments.annule') },
-  ];
+  const [statusFilter,    setStatusFilter]    = useState<RdvStatus | ''>('');
+  const [dateFrom,        setDateFrom]        = useState('');
+  const [dateTo,          setDateTo]          = useState('');
+  const [cancelId,        setCancelId]        = useState<string | null>(null);
+  const [cancelReason,    setCancelReason]    = useState('');
+  const [freedSlot,       setFreedSlot]       = useState<any>(null);
+  const [showSmartModal,  setShowSmartModal]  = useState(false);
+  const [showCancelled,   setShowCancelled]   = useState(false);
 
-  const [statusFilter, setStatusFilter] = useState<RdvStatus | ''>('');
-  const [dateFrom, setDateFrom] = useState('');
-  const [dateTo, setDateTo] = useState('');
-  const [cancelId, setCancelId] = useState<string | null>(null);
-  const [cancelReason, setCancelReason] = useState('');
+  const hasFilters = !!(statusFilter || dateFrom || dateTo);
 
-  const { data, isLoading } = useQuery({
+  // ── Queries ───────────────────────────────────────────────────────────────
+
+  const { data: rdvData, isLoading } = useQuery({
     queryKey: ['rdv', statusFilter, dateFrom, dateTo],
     queryFn: () =>
-      rdvApi
-        .getAll({
-          ...(statusFilter && { status: statusFilter }),
-          ...(dateFrom && { dateFrom }),
-          ...(dateTo && { dateTo }),
-          limit: 100,
-        })
-        .then((r) => r.data.rdvs),
+      rdvApi.getAll({
+        ...(statusFilter && { status: statusFilter }),
+        ...(dateFrom     && { dateFrom }),
+        ...(dateTo       && { dateTo }),
+        limit: 100,
+      }).then(r => r.data.rdvs as RendezVous[]),
   });
+
+  // Créneaux libérés (annulations récentes 7 jours)
+  const { data: cancelledData } = useQuery({
+    queryKey: ['cancelled-slots'],
+    queryFn: () => {
+      const from = new Date().toISOString().split('T')[0];
+      const to   = new Date(Date.now() + 7 * 86400000).toISOString().split('T')[0];
+      return rdvSmartApi.getCancelledSlots({ from, to }).then(r => r.data.cancelledSlots);
+    },
+    refetchInterval: 60_000,   // toutes les minutes
+  });
+
+  // ── Mutations ─────────────────────────────────────────────────────────────
 
   const cancelMutation = useMutation({
     mutationFn: ({ id, reason }: { id: string; reason: string }) =>
-      rdvApi.cancel(id, reason),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['rdv'] });
-      queryClient.invalidateQueries({ queryKey: ['dashboard-stats'] });
+      rdvSmartApi.cancel(id, reason),
+    onSuccess: (res) => {
+      qc.invalidateQueries({ queryKey: ['rdv'] });
+      qc.invalidateQueries({ queryKey: ['cancelled-slots'] });
+      const slot = res.data.freedSlot;
+      if (slot) setFreedSlot(slot);
       setCancelId(null);
       setCancelReason('');
     },
   });
 
-  const rdvs: RendezVous[] = data || [];
+  const rdvs:          RendezVous[] = rdvData      || [];
+  const cancelledSlots: any[]       = cancelledData || [];
+
+  const clearFilters = () => { setStatusFilter(''); setDateFrom(''); setDateTo(''); };
+
+  // ── RENDER ────────────────────────────────────────────────────────────────
 
   return (
-    <div className="space-y-5">
-      {/* Toolbar */}
-      <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between">
-        <div className="flex items-center gap-2 flex-wrap">
-          {/* Status filter */}
-          <div className="relative">
-            <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-            <select
-              className="input-field pl-9 py-2.5 pr-8 text-sm w-44 appearance-none cursor-pointer"
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value as RdvStatus | '')}
-            >
-              {statusOptions.map((o) => (
-                <option key={o.value} value={o.value}>{o.label}</option>
-              ))}
-            </select>
-          </div>
+    <div className="space-y-5 animate-fade-in">
 
-          {/* Date filters */}
-          <input
-            type="date"
-            className="input-field py-2.5 text-sm w-40"
-            value={dateFrom}
-            onChange={(e) => setDateFrom(e.target.value)}
-            placeholder={t('appointments.date_from')}
-          />
-          <input
-            type="date"
-            className="input-field py-2.5 text-sm w-40"
-            value={dateTo}
-            onChange={(e) => setDateTo(e.target.value)}
-            placeholder={t('appointments.date_to')}
-          />
-
-          {(statusFilter || dateFrom || dateTo) && (
-            <button
-              onClick={() => { setStatusFilter(''); setDateFrom(''); setDateTo(''); }}
-              className="btn-ghost text-xs py-2"
-            >
-              <X className="w-3 h-3" /> {t('common.reset')}
-            </button>
-          )}
+      {/* ── Header ────────────────────────────────────────────────────────── */}
+      <div className="page-header">
+        <div>
+          <h1 className="page-title">{t('appointments.title', 'Rendez-vous')}</h1>
+          <p className="page-subtitle">
+            {rdvs.length} resultat{rdvs.length !== 1 ? 's' : ''}
+            {hasFilters ? ' (filtre)' : ''}
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          {/* Bouton RDV Intelligent (avec guide creneaux disponibles) */}
+          <button
+            onClick={() => setShowSmartModal(true)}
+            className="btn-secondary py-2 px-4 text-sm flex items-center gap-2"
+            title="Creer un RDV en choisissant parmi les creneaux disponibles"
+          >
+            <Stethoscope className="w-4 h-4 text-teal-500" />
+            RDV Intelligent
+          </button>
+          <button onClick={() => navigate('/appointments/new')} className="btn-primary">
+            <Plus className="w-4 h-4" /> Nouveau RDV
+          </button>
         </div>
       </div>
 
-      {/* List */}
-      <div className="card p-0 overflow-hidden">
-        <div className="px-6 py-4 border-b border-gray-100 dark:border-slate-700/60 flex items-center justify-between">
-          <h3 className="section-title">{t('appointments.title')} ({rdvs.length})</h3>
+      {/* ── Alerte creneaux liberes ────────────────────────────────────────── */}
+      {cancelledSlots.length > 0 && (
+        <div className="card border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/10 p-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Bell className="w-4 h-4 text-amber-500" />
+              <p className="text-sm font-semibold text-amber-800 dark:text-amber-400">
+                {cancelledSlots.length} creneau{cancelledSlots.length > 1 ? 'x liberes' : ' libere'} suite aux annulations recentes
+              </p>
+            </div>
+            <button onClick={() => setShowCancelled(v => !v)}
+              className="text-amber-600 dark:text-amber-400 hover:text-amber-700 transition flex items-center gap-1 text-xs font-semibold">
+              {showCancelled ? <ChevronUp className="w-3.5 h-3.5"/> : <ChevronDown className="w-3.5 h-3.5"/>}
+              {showCancelled ? 'Masquer' : 'Voir les creneaux'}
+            </button>
+          </div>
+
+          {showCancelled && (
+            <div className="mt-3 space-y-2">
+              {cancelledSlots.map((s: any, i: number) => {
+                const doc = s.medecin;
+                const pat = s.patient;
+                return (
+                  <div key={i} className="flex items-center justify-between p-3 bg-white dark:bg-slate-800 rounded-xl border border-amber-100 dark:border-amber-800/30">
+                    <div>
+                      <p className="text-sm font-semibold text-gray-800 dark:text-gray-200">
+                        <span className="text-amber-600 font-bold">{s.from} – {s.to}</span>
+                        {' '}avec Dr. {doc?.firstName} {doc?.lastName}
+                      </p>
+                      <p className="text-xs text-gray-500">
+                        {s.date} — Annulation de {pat?.firstName} {pat?.lastName} ({s.motif})
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => setShowSmartModal(true)}
+                      className="btn-primary py-1.5 px-3 text-xs flex items-center gap-1.5 flex-shrink-0">
+                      <Plus className="w-3 h-3" /> Prendre ce creneau
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ── Filtres ────────────────────────────────────────────────────────── */}
+      <div className="card p-4 flex flex-col sm:flex-row gap-3 items-start sm:items-center">
+        <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 uppercase tracking-wide flex-shrink-0">
+          <Filter className="w-3.5 h-3.5" /> Filtres
+        </div>
+        <select className="select-field flex-1 sm:flex-none sm:w-44 text-sm"
+          value={statusFilter} onChange={e => setStatusFilter(e.target.value as RdvStatus | '')}>
+          {STATUS_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+        </select>
+        <div className="flex items-center gap-2 flex-1">
+          <input type="date" className="input-field text-sm flex-1 sm:flex-none sm:w-40"
+            value={dateFrom} onChange={e => setDateFrom(e.target.value)} />
+          <span className="text-slate-400 text-xs">—</span>
+          <input type="date" className="input-field text-sm flex-1 sm:flex-none sm:w-40"
+            value={dateTo} onChange={e => setDateTo(e.target.value)} />
+        </div>
+        {hasFilters && (
+          <button onClick={clearFilters} className="btn-ghost btn-sm gap-1.5 flex-shrink-0">
+            <RefreshCw className="w-3 h-3" /> Reinitialiser
+          </button>
+        )}
+      </div>
+
+      {/* ── Liste principale ───────────────────────────────────────────────── */}
+      <div className="card-flat overflow-hidden">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-xl bg-primary-50 dark:bg-primary-900/30 flex items-center justify-center">
+              <Calendar className="w-4 h-4 text-primary-600 dark:text-primary-400" />
+            </div>
+            <span className="section-title">
+              {t('appointments.title', 'Rendez-vous')}
+              <span className="ml-2 badge badge-slate font-mono text-[10px]">{rdvs.length}</span>
+            </span>
+          </div>
         </div>
 
         {isLoading ? (
-          <div className="flex items-center justify-center py-16">
+          <div className="flex flex-col items-center justify-center py-20 gap-3">
             <Loader2 className="w-8 h-8 text-primary-400 animate-spin" />
+            <p className="text-sm text-slate-400">Chargement...</p>
           </div>
         ) : rdvs.length === 0 ? (
-          <div className="text-center py-16">
-            <div className="w-16 h-16 bg-gray-50 dark:bg-slate-800/60 rounded-2xl flex items-center justify-center mx-auto mb-3 border border-gray-100 dark:border-slate-700">
-              <Calendar className="w-7 h-7 text-gray-300 dark:text-slate-600" />
-            </div>
-            <p className="text-gray-400 dark:text-slate-500 font-medium">{t('appointments.no_rdv_found')}</p>
+          <div className="empty-state">
+            <div className="empty-state-icon"><Calendar className="w-7 h-7 text-slate-400" /></div>
+            <p className="text-sm font-semibold text-slate-600 dark:text-slate-400">
+              Aucun rendez-vous trouve
+            </p>
+            {hasFilters && (
+              <button onClick={clearFilters} className="btn-ghost btn-sm mt-3">Effacer les filtres</button>
+            )}
           </div>
         ) : (
-          <div className="divide-y divide-gray-50 dark:divide-slate-700/40">
+          <div className="divide-y divide-slate-100 dark:divide-slate-800">
             {rdvs.map((rdv) => {
               const patient = rdv.patient as Patient;
               const medecin = rdv.medecin as UserType;
               const isActive = ['PLANIFIE', 'CONFIRME'].includes(rdv.status);
+              const rdvDate  = new Date(rdv.dateTime);
+
               return (
-                <div
-                  key={rdv._id}
-                  className="px-6 py-4 flex items-center gap-4 hover:bg-slate-50/80 dark:hover:bg-slate-700/30 transition-colors group"
-                >
-                  {/* Date/Time */}
-                  <div className="min-w-[5rem] text-center">
-                    <p className="text-xs text-gray-400 font-medium">
-                      {format(new Date(rdv.dateTime), 'dd MMM', { locale: currentLocale })}
+                <div key={rdv._id}
+                  className="px-6 py-4 flex items-center gap-5 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors group">
+
+                  {/* Bloc date */}
+                  <div className="flex-shrink-0 text-center w-16">
+                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">
+                      {format(rdvDate, 'MMM', { locale: fr })}
                     </p>
-                    <p className="text-base font-bold text-primary-600">
-                      {format(new Date(rdv.dateTime), 'HH:mm')}
+                    <p className="text-xl font-black text-slate-900 dark:text-white leading-none">
+                      {format(rdvDate, 'dd')}
+                    </p>
+                    <p className="text-sm font-bold text-primary-600 dark:text-primary-400 mt-0.5">
+                      {format(rdvDate, 'HH:mm')}
                     </p>
                   </div>
 
-                  {/* Patient info */}
+                  <div className="w-px h-14 bg-slate-100 dark:bg-slate-800 flex-shrink-0" />
+
+                  {/* Info */}
                   <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-gray-900 dark:text-slate-100 truncate">
-                      {patient?.firstName} {patient?.lastName}
-                    </p>
-                    <p className="text-sm text-gray-500 dark:text-slate-400 truncate">{rdv.motif}</p>
-                    <div className="flex items-center gap-3 mt-1 text-xs text-gray-400 dark:text-slate-500">
+                    <div className="flex items-center gap-2 mb-1">
+                      <div className={STATUS_DOT[rdv.status]} />
+                      <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">
+                        {patient?.firstName} {patient?.lastName}
+                      </p>
+                    </div>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 truncate">{rdv.motif}</p>
+                    <div className="flex items-center gap-3 mt-1.5 text-[11px] text-slate-400">
                       <span className="flex items-center gap-1">
                         <User className="w-3 h-3" />
                         Dr. {medecin?.firstName} {medecin?.lastName}
                       </span>
-                      <span className="flex items-center gap-1">
-                        <Clock className="w-3 h-3" />
-                        {rdv.duration} {t('common.minutes')}
-                      </span>
+                      {(rdv as any).duration && (
+                        <span className="flex items-center gap-1">
+                          <Clock className="w-3 h-3" />
+                          {(rdv as any).duration} min
+                        </span>
+                      )}
                     </div>
                   </div>
 
-                  {/* Status */}
-                  <span className={`badge ${RdvStatusColors[rdv.status]}`}>
-                    {t(`appointments.${rdv.status.toLowerCase()}`)}
+                  {/* Badge statut */}
+                  <span className={STATUS_BADGE[rdv.status] || 'badge badge-slate'}>
+                    {STATUS_OPTIONS.find(o => o.value === rdv.status)?.label || rdv.status}
                   </span>
 
                   {/* Actions */}
-                  <div className="flex items-center gap-2">
-                    {/* New Consultation button - for active/confirmed/in-progress appointments */}
-                    {['CONFIRME', 'EN_COURS', 'PLANIFIE', 'TERMINE'].includes(rdv.status) && (
-                      <button
-                        onClick={(e) => { e.stopPropagation(); navigate(`/consultations/new?rdvId=${rdv._id}`); }}
-                        className="text-xs px-2.5 py-1.5 bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200 rounded-lg transition-colors font-medium whitespace-nowrap"
-                        title="Nouvelle consultation"
-                      >
+                  <div className="flex items-center gap-2 flex-shrink-0">
+                    {['CONFIRME','EN_COURS','PLANIFIE','TERMINE'].includes(rdv.status) && (
+                      <button onClick={e => { e.stopPropagation(); navigate(`/consultations/new?rdvId=${rdv._id}`); }}
+                        className="btn-success btn-sm">
                         + Consultation
                       </button>
                     )}
                     {isActive && (
-                      <button
-                        onClick={(e) => { e.stopPropagation(); setCancelId(rdv._id); }}
-                        className="text-red-400 hover:text-red-600 text-xs px-2 py-1 rounded-lg hover:bg-red-50 transition-colors"
-                      >
-                        {t('common.cancel')}
+                      <button onClick={e => { e.stopPropagation(); setCancelId(rdv._id); }}
+                        className="btn-ghost btn-sm text-danger-500 hover:bg-danger-50 dark:hover:bg-danger-900/20">
+                        Annuler
                       </button>
                     )}
-                    <button
-                      onClick={() => navigate(`/appointments/${rdv._id}`)}
-                      className="btn-ghost py-1.5 px-2.5 text-xs flex items-center gap-1"
-                      title="Modifier le RDV"
-                    >
-                      <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+                    <button onClick={() => navigate(`/appointments/${rdv._id}`)} className="btn-secondary btn-sm">
                       Modifier
                     </button>
+                    <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-primary-500 transition-colors" />
                   </div>
                 </div>
               );
@@ -211,39 +312,69 @@ const AppointmentsPage: React.FC = () => {
         )}
       </div>
 
-      {/* Cancel modal */}
+      {/* ── Modal annulation ───────────────────────────────────────────────── */}
       {cancelId && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border border-gray-100 dark:border-slate-700 max-w-md w-full p-6">
-            <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">{t('appointments.cancel_rdv_title')}</h3>
-            <p className="text-gray-500 dark:text-slate-400 text-sm mb-4">
-              {t('appointments.cancel_rdv_msg')}
-            </p>
-            <textarea
-              className="input-field resize-none"
-              rows={3}
-              placeholder={t('appointments.cancel_reason_placeholder')}
-              value={cancelReason}
-              onChange={(e) => setCancelReason(e.target.value)}
-            />
-            <div className="flex gap-3 mt-4">
-              <button
-                onClick={() => { setCancelId(null); setCancelReason(''); }}
-                className="btn-secondary flex-1"
-              >
-                {t('common.back')}
+        <div className="modal-overlay">
+          <div className="modal-box">
+            <div className="modal-header">
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">Annuler le rendez-vous</h3>
+              <button onClick={() => { setCancelId(null); setCancelReason(''); }} className="btn-icon w-8 h-8 rounded-lg">
+                <X className="w-4 h-4" />
               </button>
-              <button
-                onClick={() => cancelMutation.mutate({ id: cancelId, reason: cancelReason })}
-                disabled={cancelMutation.isPending}
-                className="btn-danger flex-1"
-              >
-                {cancelMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
-                {t('appointments.confirm_cancel')}
+            </div>
+            <div className="modal-body space-y-3">
+              <p className="text-sm text-slate-500 dark:text-slate-400">
+                Apres annulation, le creneau libere sera signale a la secretaire pour etre reutilise.
+              </p>
+              <div className="form-group">
+                <label className="label">Motif d'annulation</label>
+                <textarea className="textarea-field" rows={3}
+                  placeholder="Ex: Patient absent, urgence medicale..."
+                  value={cancelReason} onChange={e => setCancelReason(e.target.value)} />
+              </div>
+            </div>
+            <div className="modal-footer">
+              <button onClick={() => { setCancelId(null); setCancelReason(''); }} className="btn-secondary flex-1">
+                Retour
+              </button>
+              <button onClick={() => cancelMutation.mutate({ id: cancelId, reason: cancelReason })}
+                disabled={cancelMutation.isPending} className="btn-danger flex-1">
+                {cancelMutation.isPending && <Loader2 className="w-4 h-4 animate-spin" />}
+                Confirmer l'annulation
               </button>
             </div>
           </div>
         </div>
+      )}
+
+      {/* ── Notification creneau libere ─────────────────────────────────────── */}
+      {freedSlot && (
+        <div className="fixed bottom-6 right-6 z-50 w-80 bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-teal-200 dark:border-teal-800 p-4 animate-slide-in">
+          <div className="flex items-start gap-3">
+            <div className="p-2 bg-teal-100 dark:bg-teal-900/40 rounded-xl flex-shrink-0">
+              <Check className="w-4 h-4 text-teal-600" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-bold text-gray-900 dark:text-white">Creneau libere</p>
+              <p className="text-xs text-gray-500 mt-0.5">
+                {freedSlot.from} – {freedSlot.to} avec {freedSlot.doctorName}
+              </p>
+              <p className="text-xs text-gray-400">{freedSlot.date}</p>
+              <button onClick={() => { setFreedSlot(null); setShowSmartModal(true); }}
+                className="btn-primary py-1.5 px-3 text-xs mt-2 w-full">
+                Assigner un nouveau patient
+              </button>
+            </div>
+            <button onClick={() => setFreedSlot(null)} className="text-gray-400 hover:text-gray-600 flex-shrink-0">
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* ── Modal RDV Intelligent ──────────────────────────────────────────── */}
+      {showSmartModal && (
+        <SmartRdvModal onClose={() => setShowSmartModal(false)} />
       )}
     </div>
   );

@@ -25,3 +25,30 @@
 [2m03:37:09[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/PatientDetail.tsx, /src/index.css[22m
 [2m03:37:35[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/PatientDetail.tsx, /src/index.css[22m
 [2m03:37:47[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/PatientDetail.tsx, /src/index.css[22m
+[2m10:11:06[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/layout/FloatingActionMenu.tsx, /src/index.css[22m
+[2m10:11:07[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/App.tsx, /src/index.css[22m
+[2m10:11:07[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/Appointments.tsx, /src/index.css[22m
+[2m10:11:07[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/index.css[22m
+[2m10:11:07[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/PrescriptionModal.tsx, /src/index.css[22m
+[2m10:11:07[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/layout/Header.tsx, /src/index.css[22m
+[2m10:11:07[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/layout/MainLayout.tsx, /src/index.css[22m
+[2m10:11:07[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/layout/Sidebar.tsx, /src/index.css[22m
+[2m10:11:07[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/index.css, /src/contexts/AuthContext.tsx, /src/pages/CreatePatient.tsx, /src/pages/PrescriptionPrint.tsx, /src/pages/Patients.tsx, /src/pages/ActivityLogs.tsx, /src/pages/Consultations.tsx, /src/pages/Dashboard.tsx, /src/pages/Prescriptions.tsx, /src/pages/Calendar.tsx, /src/pages/UserManagement.tsx, /src/pages/Appointments.tsx, /src/pages/PatientDetail.tsx, /src/pages/Profile.tsx, /src/pages/CreateEditRdv.tsx, /src/components/CreatableOptionBox.tsx, /src/components/CreateUserModal.tsx, /src/components/EditUserModal.tsx, /src/components/CreatePatientModal.tsx, /src/pages/AnalysisRequestPrint.tsx[22m
+[2m10:11:07[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/index.css, /src/pages/Signup.tsx, /src/pages/Dashboard.tsx, /src/pages/Calendar.tsx, /src/pages/UserManagement.tsx, /src/pages/Appointments.tsx, /src/pages/PatientDetail.tsx, /src/pages/Profile.tsx, /src/components/layout/Sidebar.tsx, /src/pages/Patients.tsx, /src/pages/Consultations.tsx, /src/pages/Prescriptions.tsx, /src/pages/CreateEditRdv.tsx, /src/components/CreatableOptionBox.tsx, /src/components/layout/FloatingActionMenu.tsx, /src/components/CreateUserModal.tsx, /src/components/EditUserModal.tsx[22m
+[2m10:11:07[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/Appointments.tsx, /src/index.css[22m
+[2m10:11:07[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/Consultations.tsx, /src/index.css[22m
+[2m10:11:07[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/CreateEditRdv.tsx, /src/index.css[22m
+[2m10:11:07[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/Dashboard.tsx, /src/index.css[22m
+[2m10:11:07[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/Login.tsx, /src/index.css[22m
+[2m10:11:07[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/PatientDetail.tsx, /src/index.css[22m
+[2m10:11:07[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/Patients.tsx, /src/index.css[22m
+[2m10:11:07[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/PrescriptionPrint.tsx, /src/index.css[22m
+[2m10:11:07[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/Prescriptions.tsx, /src/index.css[22m
+[2m10:11:07[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/Signup.tsx, /src/index.css[22m
+[2m10:11:07[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/UserManagement.tsx, /src/index.css[22m
+[2m10:11:07[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2mtailwind.config.ts[22m
+[2m10:11:07[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/App.tsx, /src/index.css[22m
+[2m10:11:51[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/App.tsx, /src/index.css[22m
+[2m10:11:52[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/App.tsx, /src/index.css[22m
+[2m10:11:59[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/App.tsx, /src/index.css[22m
+[2m10:12:00[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/App.tsx, /src/index.css[22m

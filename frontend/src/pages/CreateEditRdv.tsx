@@ -4,7 +4,7 @@ import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { ChevronLeft, Save, Loader2, AlertCircle, Plus, X } from 'lucide-react';
 import { rdvApi, patientApi, authApi, consultationApi, serviceApi } from '../services/api';
-import { RendezVous, Patient, User, CreateRdvDto, CreateConsultationDto, Service, Consultation, RdvSuggestion } from '../types';
+import { RendezVous, Patient, User, CreateRdvDto, CreateConsultationDto, Service, Consultation } from '../types';
 import { useAuth } from '../hooks/useAuth';
 import { usePermissions } from '../hooks/usePermissions';
 import { AxiosError } from 'axios';
@@ -20,7 +20,6 @@ export const CreateEditRdvPage: React.FC = () => {
   const { user } = useAuth();
   const { isSenior, isSecretaire } = usePermissions();
   const [error, setError] = useState('');
-  const [conflictSuggestions, setConflictSuggestions] = useState<RdvSuggestion[]>([]);
   const [showPatientModal, setShowPatientModal] = useState(false);
   const [isAddingService, setIsAddingService] = useState(false);
   const [newServiceName, setNewServiceName] = useState('');
@@ -55,14 +54,12 @@ export const CreateEditRdvPage: React.FC = () => {
         ? rdvApi.update(id!, data as unknown as Record<string, unknown>)
         : rdvApi.create(data as unknown as Record<string, unknown>),
     onSuccess: () => {
-      setConflictSuggestions([]);
       queryClient.invalidateQueries({ queryKey: ['rdv'] });
       queryClient.invalidateQueries({ queryKey: ['dashboard-stats'] });
       navigate('/appointments');
     },
-    onError: (err: AxiosError<{ message: string; suggestions?: RdvSuggestion[] }>) => {
+    onError: (err: AxiosError<{ message: string }>) => {
       setError(err.response?.data?.message || 'Erreur lors de la sauvegarde');
-      setConflictSuggestions(err.response?.data?.suggestions || []);
     },
   });
 
@@ -129,43 +126,15 @@ export const CreateEditRdvPage: React.FC = () => {
         </h2>
 
         {error && (
-          <div className="bg-red-50 border border-red-200 rounded-xl p-3 mb-4 space-y-3">
-            <div className="flex gap-2">
-              <AlertCircle className="w-4 h-4 text-red-500 flex-shrink-0 mt-0.5" />
-              <p className="text-red-600 text-sm">{error}</p>
-            </div>
-
-            {conflictSuggestions.length > 0 && (
-              <div className="rounded-lg bg-white/70 border border-red-100 p-3">
-                <p className="text-xs font-semibold text-gray-700 mb-2">
-                  Horaires suggÃ©rÃ©s pour ce mÃ©decin
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {conflictSuggestions.map((suggestion) => (
-                    <button
-                      key={suggestion.dateTime}
-                      type="button"
-                      onClick={() => {
-                        setValue('dateTime', new Date(suggestion.dateTime).toISOString().slice(0, 16), { shouldValidate: true });
-                        setValue('duration', suggestion.duration, { shouldValidate: true });
-                        setError('');
-                        setConflictSuggestions([]);
-                      }}
-                      className="px-3 py-1.5 rounded-lg border border-primary-200 bg-primary-50 text-primary-700 text-xs font-medium hover:bg-primary-100 transition-colors"
-                    >
-                      {format(new Date(suggestion.dateTime), 'dd/MM HH:mm')}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
+          <div className="bg-red-50 border border-red-200 rounded-xl p-3 mb-4 flex gap-2">
+            <AlertCircle className="w-4 h-4 text-red-500 flex-shrink-0 mt-0.5" />
+            <p className="text-red-600 text-sm">{error}</p>
           </div>
         )}
 
         <form
           onSubmit={handleSubmit((data) => {
             setError('');
-            setConflictSuggestions([]);
             mutation.mutate(data);
           })}
           className="space-y-5"
@@ -292,10 +261,10 @@ export const CreateEditRdvPage: React.FC = () => {
             {/* Quick date buttons */}
             <div className="flex flex-wrap gap-2 mb-2">
               {[
-                { key: 'now', label: '⚡ Maintenant' },
-                { key: 'in_hour', label: '⏱ Dans 1h' },
-                { key: 'today', label: '📅 Aujourd\'hui' },
-                { key: 'tomorrow', label: '🌄 Demain' },
+                { key: 'now', label: ' Maintenant' },
+                { key: 'in_hour', label: ' Dans 1h' },
+                { key: 'today', label: ' Aujourd\'hui' },
+                { key: 'tomorrow', label: ' Demain' },
               ].map(({ key, label }) => (
                 <button
                   key={key}

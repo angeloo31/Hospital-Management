@@ -13,11 +13,6 @@ export interface IOrdonnance extends Document<string> {
   consultation: string;
   patient: string;
   medecin: string;
-  serviceName: string;
-  pathologie?: string;
-  isUrgent: boolean;
-  reposDays?: number;
-  nextVisitDate?: Date;
   medications: IMedication[];
   date: Date;
   notes?: string;
@@ -38,11 +33,6 @@ const OrdonnanceSchema = new Schema<IOrdonnance>(
     consultation: { type: String, ref: 'Consultation', required: true },
     patient: { type: String, ref: 'Patient', required: true },
     medecin: { type: String, ref: 'User', required: true },
-    serviceName: { type: String, required: true, default: 'Chirurgie Generale et Cancerogene' },
-    pathologie: { type: String, trim: true },
-    isUrgent: { type: Boolean, default: false },
-    reposDays: { type: Number, min: 0 },
-    nextVisitDate: { type: Date },
     medications: [MedicationSchema],
     date: { type: Date, default: Date.now },
     notes: { type: String },

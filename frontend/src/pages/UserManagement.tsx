@@ -14,8 +14,7 @@ import {
     Filter,
     UserPlus,
     Pencil,
-    Download,
-    AlertCircle
+    Download
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { userApi } from '../services/api';

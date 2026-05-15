@@ -9,7 +9,7 @@ import { AuditAction } from '../models/AuditLog';
 
 const createRdvSchema = z.object({
   patient: z.string().min(1, 'Patient requis'),
-  medecin: z.string().min(1, 'MÃ©decin requis'),
+  medecin: z.string().min(1, 'Médecin requis'),
   service: z.string().min(1, 'Service requis'),
   dateTime: z.string().refine((d) => !isNaN(Date.parse(d)), 'Date/heure invalide'),
   duration: z.number().min(15).max(240).default(30),
@@ -31,7 +31,7 @@ const checkRdvConflict = async (medecinId: string, dateTime: Date, duration: num
     status: { $in: [RdvStatus.PLANIFIE, RdvStatus.CONFIRME, RdvStatus.EN_COURS] },
     $and: [
       { dateTime: { $lt: end } },
-      {
+      { 
         $expr: {
           $gt: [
             { $add: ['$dateTime', { $multiply: ['$duration', 60000] }] },
@@ -48,61 +48,6 @@ const checkRdvConflict = async (medecinId: string, dateTime: Date, duration: num
 
   const existing = await RendezVous.findOne(query).populate('patient', 'firstName lastName');
   return existing;
-};
-
-const moveToBusinessHours = (date: Date) => {
-  const adjusted = new Date(date);
-  const hour = adjusted.getHours();
-
-  if (hour < 8) {
-    adjusted.setHours(8, 0, 0, 0);
-  } else if (hour >= 18) {
-    adjusted.setDate(adjusted.getDate() + 1);
-    adjusted.setHours(8, 0, 0, 0);
-  }
-
-  return adjusted;
-};
-
-const roundUpToQuarterHour = (date: Date) => {
-  const rounded = new Date(date);
-  const remainder = rounded.getMinutes() % 15;
-
-  if (remainder !== 0) {
-    rounded.setMinutes(rounded.getMinutes() + (15 - remainder), 0, 0);
-  } else {
-    rounded.setSeconds(0, 0);
-  }
-
-  return rounded;
-};
-
-const getSuggestedSlots = async (
-  medecinId: string,
-  requestedDate: Date,
-  duration: number,
-  excludeId?: string
-) => {
-  const suggestions: Array<{ dateTime: string; duration: number }> = [];
-  let cursor = moveToBusinessHours(roundUpToQuarterHour(new Date(requestedDate.getTime() + 15 * 60000)));
-  const searchLimit = new Date(requestedDate);
-  searchLimit.setDate(searchLimit.getDate() + 3);
-
-  while (suggestions.length < 4 && cursor < searchLimit) {
-    cursor = moveToBusinessHours(cursor);
-
-    const conflict = await checkRdvConflict(medecinId, cursor, duration, excludeId);
-    if (!conflict) {
-      suggestions.push({
-        dateTime: new Date(cursor).toISOString(),
-        duration,
-      });
-    }
-
-    cursor = new Date(cursor.getTime() + 15 * 60000);
-  }
-
-  return suggestions;
 };
 
 export const getAllRdv = async (req: AuthRequest, res: Response): Promise<void> => {
@@ -170,7 +115,7 @@ export const getAllRdv = async (req: AuthRequest, res: Response): Promise<void> 
     });
   } catch (error) {
     logger.error('Get rdv error:', error);
-    res.status(500).json({ message: 'Erreur lors de la rÃ©cupÃ©ration des rendez-vous' });
+    res.status(500).json({ message: 'Erreur lors de la récupération des rendez-vous' });
   }
 };
 
@@ -189,13 +134,13 @@ export const getRdvById = async (req: AuthRequest, res: Response): Promise<void>
 
     // JUNIOR can only see their own
     if (req.user?.role === Role.MEDECIN && (req.user as any).grade === Grade.JUNIOR && rdv.medecin.toString() !== req.user._id.toString()) {
-      res.status(403).json({ message: 'AccÃ¨s refusÃ©' });
+      res.status(403).json({ message: 'Accès refusé' });
       return;
     }
 
     res.json({ rdv });
   } catch (error) {
-    res.status(500).json({ message: 'Erreur lors de la rÃ©cupÃ©ration du rendez-vous' });
+    res.status(500).json({ message: 'Erreur lors de la récupération du rendez-vous' });
   }
 };
 
@@ -203,7 +148,7 @@ export const createRdv = async (req: AuthRequest, res: Response): Promise<void> 
   try {
     const result = createRdvSchema.safeParse(req.body);
     if (!result.success) {
-      res.status(400).json({ message: result.error.issues[0].message, errors: result.error.issues });
+      res.status(400).json({ message: result.error.errors[0].message, errors: result.error.errors });
       return;
     }
 
@@ -219,11 +164,9 @@ export const createRdv = async (req: AuthRequest, res: Response): Promise<void> 
 
     const conflict = await checkRdvConflict(medecinId, rdvDate, duration);
     if (conflict) {
-      const suggestions = await getSuggestedSlots(medecinId, rdvDate, duration);
-      res.status(400).json({
-        message: `Le mÃ©decin a dÃ©jÃ  un rendez-vous Ã  cette heure (${(conflict.patient as any).firstName} ${(conflict.patient as any).lastName})`,
-        conflict,
-        suggestions,
+      res.status(400).json({ 
+        message: `Le médecin a déjà un rendez-vous à cette heure (${(conflict.patient as any).firstName} ${(conflict.patient as any).lastName})`,
+        conflict 
       });
       return;
     }
@@ -241,7 +184,7 @@ export const createRdv = async (req: AuthRequest, res: Response): Promise<void> 
       { path: 'service', select: 'nomService' },
     ]);
 
-    res.status(201).json({ rdv: populated, message: 'Rendez-vous crÃ©Ã© avec succÃ¨s' });
+    res.status(201).json({ rdv: populated, message: 'Rendez-vous créé avec succès' });
 
     // Audit Log
     logAction({
@@ -249,12 +192,12 @@ export const createRdv = async (req: AuthRequest, res: Response): Promise<void> 
       resourceType: 'RendezVous',
       resourceId: rdv._id,
       performedBy: req.user?._id || 'SYSTEM',
-      description: `CrÃ©Ã© un rendez-vous pour le patient ${(populated.patient as any).firstName} ${(populated.patient as any).lastName}`,
+      description: `Créé un rendez-vous pour le patient ${populated.patient.firstName} ${populated.patient.lastName}`,
       newState: populated.toObject()
     });
   } catch (error) {
     logger.error('Create rdv error:', error);
-    res.status(500).json({ message: 'Erreur lors de la crÃ©ation du rendez-vous' });
+    res.status(500).json({ message: 'Erreur lors de la création du rendez-vous' });
   }
 };
 
@@ -262,7 +205,7 @@ export const updateRdv = async (req: AuthRequest, res: Response): Promise<void> 
   try {
     const result = updateRdvSchema.safeParse(req.body);
     if (!result.success) {
-      res.status(400).json({ message: result.error.issues[0].message });
+      res.status(400).json({ message: result.error.errors[0].message });
       return;
     }
 
@@ -280,7 +223,7 @@ export const updateRdv = async (req: AuthRequest, res: Response): Promise<void> 
 
     // Can't modify a TERMINE or ANNULE rdv
     if ([RdvStatus.TERMINE, RdvStatus.ANNULE].includes(rdv.status)) {
-      res.status(400).json({ message: 'Impossible de modifier un rendez-vous terminÃ© ou annulÃ©' });
+      res.status(400).json({ message: 'Impossible de modifier un rendez-vous terminé ou annulé' });
       return;
     }
 
@@ -292,16 +235,14 @@ export const updateRdv = async (req: AuthRequest, res: Response): Promise<void> 
     // Check conflict if date or doctor or duration changes
     if (updateData.dateTime || updateData.medecin || updateData.duration) {
       const finalMedecin = updateData.medecin || rdv.medecin.toString();
-      const finalDate = (updateData.dateTime || rdv.dateTime) as Date;
+      const finalDate = updateData.dateTime || rdv.dateTime;
       const finalDuration = updateData.duration || rdv.duration;
 
       const conflict = await checkRdvConflict(finalMedecin, finalDate, finalDuration, rdv._id.toString());
       if (conflict) {
-        const suggestions = await getSuggestedSlots(finalMedecin, finalDate, finalDuration, rdv._id.toString());
-        res.status(400).json({
-          message: `Conflit d'horaire: le mÃ©decin est dÃ©jÃ  occupÃ© (${(conflict.patient as any).firstName} ${(conflict.patient as any).lastName})`,
-          conflict,
-          suggestions,
+        res.status(400).json({ 
+          message: `Conflit d'horaire: le médecin est déjà occupé (${(conflict.patient as any).firstName} ${(conflict.patient as any).lastName})`,
+          conflict 
         });
         return;
       }
@@ -322,7 +263,7 @@ export const updateRdv = async (req: AuthRequest, res: Response): Promise<void> 
       return;
     }
 
-    res.json({ rdv: updated, message: 'Rendez-vous mis Ã  jour avec succÃ¨s' });
+    res.json({ rdv: updated, message: 'Rendez-vous mis à jour avec succès' });
 
     // Audit Log
     logAction({
@@ -330,13 +271,13 @@ export const updateRdv = async (req: AuthRequest, res: Response): Promise<void> 
       resourceType: 'RendezVous',
       resourceId: updated._id,
       performedBy: req.user?._id || 'SYSTEM',
-      description: `Mis Ã  jour le rendez-vous de ${(updated.patient as any).firstName} ${(updated.patient as any).lastName}`,
+      description: `Mis à jour le rendez-vous de ${updated.patient.firstName} ${updated.patient.lastName}`,
       previousState: oldRdvState,
       newState: updated.toObject()
     });
   } catch (error) {
     logger.error('Update rdv error:', error);
-    res.status(500).json({ message: 'Erreur lors de la mise Ã  jour du rendez-vous' });
+    res.status(500).json({ message: 'Erreur lors de la mise à jour du rendez-vous' });
   }
 };
 
@@ -351,21 +292,21 @@ export const cancelRdv = async (req: AuthRequest, res: Response): Promise<void> 
     }
 
     if (rdv.status === RdvStatus.ANNULE) {
-      res.status(400).json({ message: 'Ce rendez-vous est dÃ©jÃ  annulÃ©' });
+      res.status(400).json({ message: 'Ce rendez-vous est déjà annulé' });
       return;
     }
 
     if (rdv.status === RdvStatus.TERMINE) {
-      res.status(400).json({ message: 'Impossible d\'annuler un rendez-vous terminÃ©' });
+      res.status(400).json({ message: 'Impossible d\'annuler un rendez-vous terminé' });
       return;
     }
 
     const oldState = rdv.toObject();
     rdv.status = RdvStatus.ANNULE;
-    rdv.cancelReason = cancelReason || 'AnnulÃ© par l\'utilisateur';
+    rdv.cancelReason = cancelReason || 'Annulé par l\'utilisateur';
     await rdv.save();
 
-    res.json({ rdv, message: 'Rendez-vous annulÃ© avec succÃ¨s' });
+    res.json({ rdv, message: 'Rendez-vous annulé avec succès' });
 
     // Audit Log
     logAction({
@@ -373,7 +314,7 @@ export const cancelRdv = async (req: AuthRequest, res: Response): Promise<void> 
       resourceType: 'RendezVous',
       resourceId: rdv._id,
       performedBy: req.user?._id || 'SYSTEM',
-      description: `AnnulÃ© le rendez-vous de ${(rdv.patient as any).firstName} ${(rdv.patient as any).lastName}`,
+      description: `Annulé le rendez-vous de ${(rdv.patient as any).firstName} ${(rdv.patient as any).lastName}`,
       previousState: oldState,
       newState: rdv.toObject()
     });
@@ -391,7 +332,7 @@ export const deleteRdv = async (req: AuthRequest, res: Response): Promise<void> 
       res.status(404).json({ message: 'Rendez-vous introuvable' });
       return;
     }
-    res.json({ message: 'Rendez-vous supprimÃ© avec succÃ¨s' });
+    res.json({ message: 'Rendez-vous supprimé avec succès' });
 
     // Audit Log
     if (oldRdv) {
@@ -400,7 +341,7 @@ export const deleteRdv = async (req: AuthRequest, res: Response): Promise<void> 
         resourceType: 'RendezVous',
         resourceId: oldRdv._id,
         performedBy: req.user?._id || 'SYSTEM',
-        description: `SupprimÃ© le rendez-vous de ${(oldRdv.patient as any).firstName} ${(oldRdv.patient as any).lastName}`,
+        description: `Supprimé le rendez-vous de ${(oldRdv.patient as any).firstName} ${(oldRdv.patient as any).lastName}`,
         previousState: oldRdv.toObject()
       });
     }
@@ -431,7 +372,7 @@ export const getTodayRdv = async (req: AuthRequest, res: Response): Promise<void
 
     res.json({ rdvs });
   } catch (error) {
-    res.status(500).json({ message: 'Erreur lors de la rÃ©cupÃ©ration des rendez-vous du jour' });
+    res.status(500).json({ message: 'Erreur lors de la récupération des rendez-vous du jour' });
   }
 };
 
@@ -465,6 +406,6 @@ export const getDashboardStats = async (req: AuthRequest, res: Response): Promis
       },
     });
   } catch (error) {
-    res.status(500).json({ message: 'Erreur lors de la rÃ©cupÃ©ration des statistiques' });
+    res.status(500).json({ message: 'Erreur lors de la récupération des statistiques' });
   }
 };
