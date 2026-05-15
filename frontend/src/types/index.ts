@@ -19,7 +19,6 @@ export interface User {
   role: Role;
   phone?: string;
   isActive: boolean;
-  // Medical/Staff specific fields
   grade?: Grade;
   specialite?: string;
   numeroOrdre?: string;
@@ -144,9 +143,6 @@ export interface CreateConsultationDto {
   notes?: string;
 }
 
-// ===== ORDONNANCE TYPES =====
-// ... (existing code)
-
 // ===== DOCUMENT TYPES =====
 export enum DocumentType {
   RADIO = 'RADIO',
@@ -170,6 +166,7 @@ export interface MedicalDocument {
   createdAt: string;
   updatedAt: string;
 }
+
 export interface Medication {
   name: string;
   dosage: string;
@@ -199,34 +196,22 @@ export interface CreateOrdonnanceDto {
 
 // ===== HOSPITALIZATION TYPES =====
 export interface IFns {
-  gb?: number;
-  gr?: number;
-  hb?: number;
-  ht?: number;
-  vgm?: number;
-  tcmh?: number;
-  ccmh?: number;
-  plq?: number;
+  gb?: number; gr?: number; hb?: number; ht?: number;
+  vgm?: number; tcmh?: number; ccmh?: number; plq?: number;
 }
 
 export interface IFormuleLeuco {
-  neutrophiles?: number;
-  lymphocytes?: number;
-  monocytes?: number;
-  eosinophiles?: number;
-  basophiles?: number;
+  neutrophiles?: number; lymphocytes?: number; monocytes?: number;
+  eosinophiles?: number; basophiles?: number;
 }
 
 export interface IBilanBiologique {
-  uree?: number;
-  creatinine?: number;
-  positif?: string;
-  negatif?: string;
-  fns?: IFns;
-  formuleLeuco?: IFormuleLeuco;
-  autresExamens?: string;
+  uree?: number; creatinine?: number;
+  positif?: string; negatif?: string;
+  fns?: IFns; formuleLeuco?: IFormuleLeuco; autresExamens?: string;
 }
 
+// ── Legacy single-file (used in old radiographie/echographie/scanner/irm arrays) ──
 export interface IImagingFile {
   fileId: string;
   filePath: string;
@@ -234,8 +219,10 @@ export interface IImagingFile {
   fileType: string;
   uploadedAt: string;
   notes?: string;
+  description?: string;
 }
 
+// ── Legacy DICOM series types (kept so DicomSeriesViewerModal still compiles) ──
 export interface IDicomSeriesFile {
   fileId: string;
   filePath: string;
@@ -248,8 +235,8 @@ export interface IDicomSeriesFile {
 export interface IDicomSeries {
   seriesId: string;
   seriesLabel: string;
-  modality: string;       // RX | US | CT | MR
-  imagingType: string;    // radiographie | echographie | scanner | irm
+  modality: string;
+  imagingType: string;
   folderPath: string;
   files: IDicomSeriesFile[];
   frameCount: number;
@@ -257,12 +244,54 @@ export interface IDicomSeries {
   notes?: string;
 }
 
+// ── NEW imaging architecture ──────────────────────────────────────────────────
+export type ViewerType = 'dicom' | 'image' | 'pdf';
+
+/** One file inside a study (DICOM slice or standard image). */
+export interface IStudyFile {
+  fileId:               string;
+  storedName:           string;   // 0001.dcm (sequential, deterministic)
+  originalName:         string;
+  filePath:             string;
+  fileType:             string;
+  instanceNumber?:      number;
+  sliceLocation?:       number;
+  imagePositionPatient?: string;
+  acquisitionDate?:     string;
+  uploadedAt:           string;
+}
+
+/** One imaging study = one acquisition folder or single file. */
+export interface IImagingStudy {
+  studyId:          string;
+  studyLabel:       string;
+  viewerType:       ViewerType;
+  modality:         string;       // CT | MR | RX | US | …
+  imagingType:      string;       // scanner | irm | radiographie | echographie
+  studyFolder:      string;
+  seriesNumber:     number;
+  studyUID?:        string;
+  seriesUID?:       string;
+  acquisitionDate?: string;
+  files:            IStudyFile[];
+  sliceCount:       number;
+  uploadedAt:       string;
+  notes?:           string;
+  description?:     string;
+}
+
 export interface IBilanMorphologique {
+  // ── New: unified study array (all modalities) ─────────────────────────────
+  studies?: IImagingStudy[];
+
+  // ── Legacy single-file arrays (backward compat) ───────────────────────────
   radiographie?: IImagingFile[];
   echographie?: IImagingFile[];
   scanner?: IImagingFile[];
   irm?: IImagingFile[];
-  series?: IDicomSeries[];   // nouvelles series DICOM (dossiers complets)
+
+  // Legacy series field (old name — superseded by studies)
+  series?: IDicomSeries[];
 }
 
 export interface IExamenClinique {

@@ -1,160 +1,195 @@
 """
-analyze.py — endpoints التحليل الطبي بالـ RAG
+analyze.py — endpoints رئيسية للتحليل الطبي
+
+Routes:
+  POST /api/ai/analyze          — تحليل كامل لدوسية مريض
+  POST /api/ai/index            — فهرسة دوسية بدون تحليل
+  DELETE /api/ai/patient/{id}   — حذف بيانات مريض من الـ vector DB
+  GET  /api/ai/stats            — إحصائيات النظام
 """
-from fastapi import APIRouter, HTTPException, BackgroundTasks
+from fastapi import APIRouter, HTTPException, Depends
+from fastapi.responses import StreamingResponse
 from loguru import logger
+import json
+import asyncio
 
 from app.models.schemas import (
-    AnalyzeRequest,
-    AnalysisResult,
-    IndexDossierRequest,
+    AnalyzeRequest, AnalysisResult,
+    IndexDossierRequest
 )
 from app.services.rag_service import RAGService
 from app.services.embedding_service import EmbeddingService
-from app.services.mongo_service import MongoService
 
 router = APIRouter()
 
 # Singleton للـ RAG service
-_rag_service = RAGService()
+_rag_service: RAGService | None = None
 
 
-# ── POST /api/ai/analyze ──────────────────────────────────────────────────────
+def get_rag_service() -> RAGService:
+    global _rag_service
+    if _rag_service is None:
+        _rag_service = RAGService()
+    return _rag_service
 
-@router.post(
-    "/analyze",
-    response_model=AnalysisResult,
-    summary="تحليل الدوسية الطبية بالـ RAG",
-    description="""
-    يقرأ دوسية المريض من MongoDB،
-    يفهرسها في ChromaDB (مرة واحدة فقط),
-    ثم يولد تحليلاً طبياً بـ Ollama.
-    
+
+# ── POST /analyze ─────────────────────────────────────────────────────────────
+
+@router.post("/analyze", response_model=AnalysisResult)
+async def analyze_dossier(
+    request: AnalyzeRequest,
+    rag: RAGService = Depends(get_rag_service)
+):
+    """
+    تحليل دوسية طبية كاملة
+
+    - يقرأ بيانات المريض والاستشفاء من MongoDB
+    - يفهرس الدوسية في ChromaDB (تلقائي إذا لم تكن مفهرسة)
+    - يبحث عن السياق الأكثر صلة
+    - يولد ملخص + تشخيصات عبر Ollama
+
     analysis_type:
-    - full: تحليل شامل (افتراضي)
-    - summary: ملخص فقط
-    - diagnostics: تشخيصات مقترحة فقط
-    - followup: تحليل المتابعة اليومية
-    """,
-)
-async def analyze_dossier(request: AnalyzeRequest) -> AnalysisResult:
+      - full:        تحليل شامل (الافتراضي)
+      - summary:     ملخص فقط
+      - diagnostics: تشخيصات فقط
+      - followup:    متابعة يومية فقط
+
+    language: fr | ar | en
     """
-    Endpoint رئيسي للتحليل الطبي
-    
-    مثال الطلب:
-    {
-        "patient_id": "64abc123...",
-        "language": "fr",
-        "analysis_type": "full"
-    }
-    """
+    logger.info(
+        f"Analyze request — patient: {request.patient_id}, "
+        f"type: {request.analysis_type}, lang: {request.language}"
+    )
+
     try:
-        logger.info(
-            f"Analyze request: patient={request.patient_id} "
-            f"type={request.analysis_type} lang={request.language}"
-        )
-        result = await _rag_service.analyze(request)
+        result = await rag.analyze_dossier(request)
         return result
 
     except ValueError as e:
-        # خطأ في البيانات (مريض غير موجود, دوسية فارغة...)
         raise HTTPException(status_code=404, detail=str(e))
-
     except RuntimeError as e:
-        # خطأ في Ollama
         raise HTTPException(status_code=503, detail=str(e))
-
     except Exception as e:
         logger.error(f"Unexpected error in analyze: {e}")
-        raise HTTPException(status_code=500, detail=f"Internal error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Internal server error")
 
 
-# ── POST /api/ai/index ────────────────────────────────────────────────────────
+# ── POST /index ───────────────────────────────────────────────────────────────
 
-@router.post(
-    "/index",
-    summary="فهرسة دوسية في ChromaDB",
-    description="يفهرس الدوسية مسبقاً بدون تحليل — مفيد للـ pre-indexing",
-)
-async def index_dossier(request: IndexDossierRequest):
+@router.post("/index")
+async def index_dossier(
+    request: IndexDossierRequest,
+    rag: RAGService = Depends(get_rag_service)
+):
     """
-    فهرسة دوسية مسبقة
-    يمكن استدعاؤها في background عند إنشاء/تعديل الدوسية
+    فهرسة دوسية في ChromaDB بدون تحليل
+    مفيد لـ pre-indexing عند إضافة مريض جديد
     """
+    logger.info(f"Index request — patient: {request.patient_id}")
+
     try:
-        prep = await _rag_service.prepare_dossier(
+        result = await rag.index_patient_dossier(
             patient_id=request.patient_id,
             hospitalization_id=request.hospitalization_id,
-            force_reindex=request.force_reindex,
+            force_reindex=request.force_reindex
         )
-        return {
-            "success": True,
-            "patient_id": request.patient_id,
-            "hospitalization_id": prep["hospitalization_id"],
-            "chunks_count": prep["chunks_count"],
-            "newly_indexed": prep["newly_indexed"],
-            "message": (
-                f"Indexed {prep['newly_indexed']} new chunks"
-                if prep["newly_indexed"] > 0
-                else "Already indexed, skipped"
-            ),
-        }
+        return result
+
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
     except Exception as e:
         logger.error(f"Index error: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="Indexing failed")
 
 
-# ── DELETE /api/ai/patient/{patient_id} ───────────────────────────────────────
+# ── DELETE /patient/{patient_id} ──────────────────────────────────────────────
 
-@router.delete(
-    "/patient/{patient_id}",
-    summary="حذف بيانات مريض من ChromaDB",
-    description="مهم للـ GDPR — يحذف كل vectors المريض من قاعدة البيانات",
-)
+@router.delete("/patient/{patient_id}")
 async def delete_patient_data(patient_id: str):
-    """حذف كامل لبيانات مريض من ChromaDB"""
-    deleted = EmbeddingService.delete_patient_data(patient_id)
+    """
+    حذف كل بيانات مريض من ChromaDB
+    مهم للخصوصية وحماية البيانات
+    """
+    logger.info(f"Delete request — patient: {patient_id}")
+    count = EmbeddingService.delete_patient_data(patient_id)
     return {
-        "success": True,
         "patient_id": patient_id,
-        "deleted_chunks": deleted,
-        "message": f"Deleted {deleted} chunks for patient {patient_id}",
+        "chunks_deleted": count,
+        "status": "deleted"
     }
 
 
-# ── GET /api/ai/stats ─────────────────────────────────────────────────────────
+# ── GET /stats ────────────────────────────────────────────────────────────────
 
-@router.get(
-    "/stats",
-    summary="إحصائيات ChromaDB",
-)
+@router.get("/stats")
 async def get_stats():
-    """إحصائيات قاعدة البيانات الـ vectorielle"""
-    return EmbeddingService.get_stats()
-
-
-# ── POST /api/ai/search ───────────────────────────────────────────────────────
-
-@router.post(
-    "/search",
-    summary="بحث مباشر في ChromaDB",
-    description="للتطوير والاختبار — يبحث في الـ vectors مباشرة",
-)
-async def search_chunks(
-    query: str,
-    patient_id: str = None,
-    top_k: int = 5,
-):
-    """بحث مباشر — مفيد لاختبار جودة الـ retrieval"""
-    results = EmbeddingService.search(
-        query=query,
-        patient_id=patient_id,
-        top_k=top_k,
-    )
+    """إحصائيات النظام"""
+    chroma_stats = EmbeddingService.get_stats()
     return {
-        "query": query,
-        "results_count": len(results),
-        "results": results,
+        "chroma_db": chroma_stats,
+        "status": "ok"
     }
+
+
+# ── POST /analyze/stream ──────────────────────────────────────────────────────
+
+@router.post("/analyze/stream")
+async def analyze_stream(request: AnalyzeRequest):
+    """
+    نسخة streaming من التحليل
+    تُرجع النتائج تدريجياً كـ Server-Sent Events
+    مفيد لعرض النتائج في الـ UI بدون انتظار
+    """
+    import ollama as _ollama
+    from app.services.mongo_service import MongoService
+    from app.services.text_processor import TextProcessor
+    from app.core.config import settings
+
+    async def generate():
+        try:
+            # جلب البيانات
+            patient = await MongoService.get_patient(request.patient_id)
+            hosp = await MongoService.get_hospitalization(
+                request.patient_id, request.hospitalization_id
+            )
+
+            if not patient or not hosp:
+                yield f"data: {json.dumps({'error': 'Patient or hospitalization not found'})}\n\n"
+                return
+
+            processor = TextProcessor()
+            context = processor.build_dossier_text(patient, hosp)
+
+            # إرسال رسالة البداية
+            yield f"data: {json.dumps({'type': 'start', 'message': 'Analysis started...'})}\n\n"
+
+            # Streaming من Ollama
+            patient_name = f"{patient.first_name} {patient.last_name}"
+            prompt = (
+                f"Analysez ce dossier médical de {patient_name}:\n\n"
+                f"{context[:2000]}\n\n"
+                "Donnez un résumé médical concis et les diagnostics probables."
+            )
+
+            stream = _ollama.chat(
+                model=settings.ollama_model,
+                messages=[{"role": "user", "content": prompt}],
+                stream=True,
+                options={"temperature": 0.2, "num_predict": 512}
+            )
+
+            for chunk in stream:
+                token = chunk["message"]["content"]
+                yield f"data: {json.dumps({'type': 'token', 'content': token})}\n\n"
+                await asyncio.sleep(0)   # السماح للـ event loop بالتنفس
+
+            yield f"data: {json.dumps({'type': 'done'})}\n\n"
+
+        except Exception as e:
+            yield f"data: {json.dumps({'type': 'error', 'message': str(e)})}\n\n"
+
+    return StreamingResponse(
+        generate(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
+    )

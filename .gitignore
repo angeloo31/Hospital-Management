@@ -33,3 +33,24 @@ out/
 *.njsproj
 *.sln
 backend/logs/*.log
+
+# Python
+*.pyc
+__pycache__/
+venv/
+ai-service/venv/
+
+# AI service cache
+ai-service/**/__pycache__/
+
+# AI generated data
+ai-service/data/
+
+# Uploads
+backend/uploads/
+
+# Python test cache
+.pytest_cache/
+
+# Jupyter
+.ipynb_checkpoints/
