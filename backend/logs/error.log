@@ -1076,3 +1076,180 @@ Use mongoose.model(name, schema)
     at FindCursor.fetchBatch (C:\Users\asus\OneDrive\Bureau\usto\ING4\S2\Hospital\Hospital-Management\backend\node_modules\mongodb\src\cursor\abstract_cursor.ts:987:7)
     at FindCursor.next (C:\Users\asus\OneDrive\Bureau\usto\ING4\S2\Hospital\Hospital-Management\backend\node_modules\mongodb\src\cursor\abstract_cursor.ts:608:9)
     at Collection.findOne (C:\Users\asus\OneDrive\Bureau\usto\ING4\S2\Hospital\Hospital-Management\backend\node_modules\mongodb\src\collection.ts:552:20)
+2026-04-27 21:51:22 [error]: MongoDB connection error (Attempt 1/5): MongooseServerSelectionError: connect ECONNREFUSED ::1:27017, connect ECONNREFUSED 127.0.0.1:27017
+2026-04-27 21:51:22 [error]: MongoDB error: MongoServerSelectionError: connect ECONNREFUSED ::1:27017, connect ECONNREFUSED 127.0.0.1:27017
+2026-04-27 21:51:53 [error]: MongoDB connection error (Attempt 2/5): MongooseServerSelectionError: connect ECONNREFUSED ::1:27017, connect ECONNREFUSED 127.0.0.1:27017
+2026-04-27 21:51:53 [error]: MongoDB error: MongoServerSelectionError: connect ECONNREFUSED ::1:27017, connect ECONNREFUSED 127.0.0.1:27017
+2026-04-27 21:52:25 [error]: MongoDB connection error (Attempt 3/5): MongooseServerSelectionError: connect ECONNREFUSED ::1:27017, connect ECONNREFUSED 127.0.0.1:27017
+2026-04-27 21:52:25 [error]: MongoDB error: MongoServerSelectionError: connect ECONNREFUSED ::1:27017, connect ECONNREFUSED 127.0.0.1:27017
+2026-04-27 21:52:59 [error]: MongoDB connection error (Attempt 4/5): MongooseServerSelectionError: connect ECONNREFUSED ::1:27017, connect ECONNREFUSED 127.0.0.1:27017
+2026-04-27 21:52:59 [error]: MongoDB error: MongoServerSelectionError: connect ECONNREFUSED ::1:27017, connect ECONNREFUSED 127.0.0.1:27017
+2026-04-27 21:53:27 [error]: MongooseError: Operation `users.findOne()` buffering timed out after 10000ms
+    at Timeout.<anonymous> (C:\Users\USER\Desktop\tp_td_4eme_anne\s8\project\yahia_version\Hospital-Management\backend\node_modules\mongoose\lib\drivers\node-mongodb-native\collection.js:187:23)
+    at listOnTimeout (node:internal/timers:588:17)
+    at processTimers (node:internal/timers:523:7)
+2026-04-27 21:53:37 [error]: MongoDB connection error (Attempt 5/5): MongooseServerSelectionError: connect ECONNREFUSED ::1:27017, connect ECONNREFUSED 127.0.0.1:27017
+2026-04-27 22:06:17 [error]: MongoDB connection error (Attempt 1/5): Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-27 22:06:17 [error]: MongoDB error: Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-27 22:07:05 [error]: MongoDB connection error (Attempt 2/5): Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-27 22:07:05 [error]: MongoDB error: Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-27 22:07:59 [error]: MongoDB connection error (Attempt 3/5): Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-27 22:07:59 [error]: MongoDB error: Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-27 22:08:57 [error]: MongoDB connection error (Attempt 4/5): Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-27 22:08:57 [error]: MongoDB error: Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-27 22:09:56 [error]: MongoDB connection error (Attempt 5/5): Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-27 22:28:00 [error]: MongooseError: Operation `users.findOne()` buffering timed out after 10000ms
+    at Timeout.<anonymous> (C:\Users\USER\Desktop\tp_td_4eme_anne\s8\project\yahia_version\Hospital-Management\backend\node_modules\mongoose\lib\drivers\node-mongodb-native\collection.js:187:23)
+    at listOnTimeout (node:internal/timers:588:17)
+    at processTimers (node:internal/timers:523:7)
+2026-04-27 22:28:24 [error]: MongoDB connection error (Attempt 1/5): Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-27 22:28:24 [error]: MongoDB error: Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-27 22:28:30 [error]: MongooseError: Operation `users.findOne()` buffering timed out after 10000ms
+    at Timeout.<anonymous> (C:\Users\USER\Desktop\tp_td_4eme_anne\s8\project\yahia_version\Hospital-Management\backend\node_modules\mongoose\lib\drivers\node-mongodb-native\collection.js:187:23)
+    at listOnTimeout (node:internal/timers:588:17)
+    at processTimers (node:internal/timers:523:7)
+2026-04-27 22:29:06 [error]: MongooseError: Operation `users.findOne()` buffering timed out after 10000ms
+    at Timeout.<anonymous> (C:\Users\USER\Desktop\tp_td_4eme_anne\s8\project\yahia_version\Hospital-Management\backend\node_modules\mongoose\lib\drivers\node-mongodb-native\collection.js:187:23)
+    at listOnTimeout (node:internal/timers:588:17)
+    at processTimers (node:internal/timers:523:7)
+2026-04-27 22:29:21 [error]: MongoDB connection error (Attempt 2/5): Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-27 22:29:21 [error]: MongoDB error: Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-27 22:29:46 [error]: MongooseError: Operation `users.findOne()` buffering timed out after 10000ms
+    at Timeout.<anonymous> (C:\Users\USER\Desktop\tp_td_4eme_anne\s8\project\yahia_version\Hospital-Management\backend\node_modules\mongoose\lib\drivers\node-mongodb-native\collection.js:187:23)
+    at listOnTimeout (node:internal/timers:588:17)
+    at processTimers (node:internal/timers:523:7)
+2026-04-27 22:30:07 [error]: MongoDB connection error (Attempt 3/5): Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-27 22:30:07 [error]: MongoDB error: Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-27 22:30:58 [error]: MongoDB connection error (Attempt 4/5): Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-27 22:30:58 [error]: MongoDB error: Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-27 22:31:53 [error]: MongoDB connection error (Attempt 5/5): Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-29 09:57:58 [error]: MongoDB connection error (Attempt 1/5): Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-29 09:57:58 [error]: MongoDB error: Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-29 09:58:51 [error]: MongoDB connection error (Attempt 2/5): Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-29 09:58:51 [error]: MongoDB error: Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-29 09:59:41 [error]: MongoDB connection error (Attempt 3/5): Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-29 09:59:41 [error]: MongoDB error: Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-29 10:00:29 [error]: MongoDB connection error (Attempt 4/5): Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-29 10:00:29 [error]: MongoDB error: Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-29 10:01:29 [error]: MongoDB connection error (Attempt 5/5): Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-29 15:29:03 [error]: MongoDB connection error (Attempt 1/5): Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-29 15:29:03 [error]: MongoDB error: Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-29 15:29:51 [error]: MongoDB connection error (Attempt 2/5): Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-29 15:29:51 [error]: MongoDB error: Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-29 15:30:43 [error]: MongoDB connection error (Attempt 3/5): Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-29 15:30:43 [error]: MongoDB error: Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-29 15:31:41 [error]: MongoDB connection error (Attempt 4/5): Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-29 15:31:41 [error]: MongoDB error: Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-29 15:32:37 [error]: MongoDB connection error (Attempt 5/5): Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-29 15:38:30 [error]: MongoDB connection error (Attempt 1/5): Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-29 15:38:30 [error]: MongoDB error: Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-29 15:39:14 [error]: MongoDB connection error (Attempt 2/5): Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-29 15:39:14 [error]: MongoDB error: Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-29 15:40:03 [error]: MongoDB connection error (Attempt 3/5): Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-29 15:40:03 [error]: MongoDB error: Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-29 15:40:49 [error]: MongoDB connection error (Attempt 4/5): Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-29 15:40:49 [error]: MongoDB error: Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-29 19:04:56 [error]: MongoServerSelectionError: getaddrinfo ENOTFOUND ac-ucmyxns-shard-00-00.ri1mrg4.mongodb.net
+    at Topology.selectServer (C:\Users\USER\Desktop\tp_td_4eme_anne\s8\project\yahia_version\Hospital-Management\backend\node_modules\mongodb\src\sdam\topology.ts:635:30)
+    at tryOperation (C:\Users\USER\Desktop\tp_td_4eme_anne\s8\project\yahia_version\Hospital-Management\backend\node_modules\mongodb\src\operations\execute_operation.ts:202:16)
+    at executeOperation (C:\Users\USER\Desktop\tp_td_4eme_anne\s8\project\yahia_version\Hospital-Management\backend\node_modules\mongodb\src\operations\execute_operation.ts:119:12)
+    at FindCursor._initialize (C:\Users\USER\Desktop\tp_td_4eme_anne\s8\project\yahia_version\Hospital-Management\backend\node_modules\mongodb\src\cursor\find_cursor.ts:92:22)
+    at FindCursor.cursorInit (C:\Users\USER\Desktop\tp_td_4eme_anne\s8\project\yahia_version\Hospital-Management\backend\node_modules\mongodb\src\cursor\abstract_cursor.ts:949:21)
+    at FindCursor.fetchBatch (C:\Users\USER\Desktop\tp_td_4eme_anne\s8\project\yahia_version\Hospital-Management\backend\node_modules\mongodb\src\cursor\abstract_cursor.ts:987:7)
+    at FindCursor.next (C:\Users\USER\Desktop\tp_td_4eme_anne\s8\project\yahia_version\Hospital-Management\backend\node_modules\mongodb\src\cursor\abstract_cursor.ts:608:9)
+    at Collection.findOne (C:\Users\USER\Desktop\tp_td_4eme_anne\s8\project\yahia_version\Hospital-Management\backend\node_modules\mongodb\src\collection.ts:552:20)
+    at model.Query._findOne (C:\Users\USER\Desktop\tp_td_4eme_anne\s8\project\yahia_version\Hospital-Management\backend\node_modules\mongoose\lib\query.js:2710:15)
+    at model.Query.exec (C:\Users\USER\Desktop\tp_td_4eme_anne\s8\project\yahia_version\Hospital-Management\backend\node_modules\mongoose\lib\query.js:4627:63)
+2026-04-29 22:48:27 [error]: MongooseError: Operation `refreshtokens.findOne()` buffering timed out after 10000ms
+    at Timeout.<anonymous> (C:\Users\USER\Desktop\tp_td_4eme_anne\s8\project\yahia_version\Hospital-Management\backend\node_modules\mongoose\lib\drivers\node-mongodb-native\collection.js:187:23)
+    at listOnTimeout (node:internal/timers:588:17)
+    at processTimers (node:internal/timers:523:7)
+2026-04-29 22:48:52 [error]: MongooseError: Operation `users.findOne()` buffering timed out after 10000ms
+    at Timeout.<anonymous> (C:\Users\USER\Desktop\tp_td_4eme_anne\s8\project\yahia_version\Hospital-Management\backend\node_modules\mongoose\lib\drivers\node-mongodb-native\collection.js:187:23)
+    at listOnTimeout (node:internal/timers:588:17)
+    at processTimers (node:internal/timers:523:7)
+2026-04-29 22:48:55 [error]: MongoDB connection error (Attempt 1/5): Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-29 22:48:55 [error]: MongoDB error: Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-29 22:49:21 [error]: MongooseError: Operation `users.findOne()` buffering timed out after 10000ms
+    at Timeout.<anonymous> (C:\Users\USER\Desktop\tp_td_4eme_anne\s8\project\yahia_version\Hospital-Management\backend\node_modules\mongoose\lib\drivers\node-mongodb-native\collection.js:187:23)
+    at listOnTimeout (node:internal/timers:588:17)
+    at processTimers (node:internal/timers:523:7)
+2026-04-29 22:49:39 [error]: MongoDB connection error (Attempt 2/5): Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-29 22:49:39 [error]: MongoDB error: Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-29 22:50:00 [error]: MongooseError: Operation `users.findOne()` buffering timed out after 10000ms
+    at Timeout.<anonymous> (C:\Users\USER\Desktop\tp_td_4eme_anne\s8\project\yahia_version\Hospital-Management\backend\node_modules\mongoose\lib\drivers\node-mongodb-native\collection.js:187:23)
+    at listOnTimeout (node:internal/timers:588:17)
+    at processTimers (node:internal/timers:523:7)
+2026-04-29 22:50:31 [error]: MongoDB connection error (Attempt 3/5): Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-29 22:50:31 [error]: MongoDB error: Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-29 22:51:21 [error]: MongooseError: Operation `users.findOne()` buffering timed out after 10000ms
+    at Timeout.<anonymous> (C:\Users\USER\Desktop\tp_td_4eme_anne\s8\project\yahia_version\Hospital-Management\backend\node_modules\mongoose\lib\drivers\node-mongodb-native\collection.js:187:23)
+    at listOnTimeout (node:internal/timers:588:17)
+    at processTimers (node:internal/timers:523:7)
+2026-04-29 22:51:24 [error]: MongoDB connection error (Attempt 4/5): Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-29 22:51:24 [error]: MongoDB error: Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-29 22:52:16 [error]: MongoDB connection error (Attempt 5/5): Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-30 05:56:01 [error]: MongoDB connection error (Attempt 1/5): Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-30 05:56:01 [error]: MongoDB error: Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-30 05:56:49 [error]: MongooseError: Operation `refreshtokens.findOne()` buffering timed out after 10000ms
+    at Timeout.<anonymous> (C:\Users\USER\Desktop\tp_td_4eme_anne\s8\project\yahia_version\Hospital-Management\backend\node_modules\mongoose\lib\drivers\node-mongodb-native\collection.js:187:23)
+    at listOnTimeout (node:internal/timers:588:17)
+    at processTimers (node:internal/timers:523:7)
+2026-04-30 05:57:18 [error]: MongoDB connection error (Attempt 1/5): Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-30 05:57:18 [error]: MongoDB error: Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-30 05:58:04 [error]: MongoDB connection error (Attempt 2/5): Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-30 05:58:04 [error]: MongoDB error: Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-30 05:58:53 [error]: MongoDB connection error (Attempt 3/5): Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-30 05:58:53 [error]: MongoDB error: Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-30 05:59:45 [error]: MongoDB connection error (Attempt 4/5): Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-30 05:59:45 [error]: MongoDB error: Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-30 06:00:48 [error]: MongoDB connection error (Attempt 5/5): Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-04-30 13:56:52 [error]: MongoServerSelectionError: getaddrinfo ENOTFOUND ac-ucmyxns-shard-00-00.ri1mrg4.mongodb.net
+    at Topology.selectServer (C:\Users\USER\Desktop\tp_td_4eme_anne\s8\project\yahia_version\Hospital-Management\backend\node_modules\mongodb\src\sdam\topology.ts:635:30)
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at processTimers (node:internal/timers:520:9)
+    at tryOperation (C:\Users\USER\Desktop\tp_td_4eme_anne\s8\project\yahia_version\Hospital-Management\backend\node_modules\mongodb\src\operations\execute_operation.ts:202:16)
+    at executeOperation (C:\Users\USER\Desktop\tp_td_4eme_anne\s8\project\yahia_version\Hospital-Management\backend\node_modules\mongodb\src\operations\execute_operation.ts:119:12)
+    at FindCursor._initialize (C:\Users\USER\Desktop\tp_td_4eme_anne\s8\project\yahia_version\Hospital-Management\backend\node_modules\mongodb\src\cursor\find_cursor.ts:92:22)
+    at FindCursor.cursorInit (C:\Users\USER\Desktop\tp_td_4eme_anne\s8\project\yahia_version\Hospital-Management\backend\node_modules\mongodb\src\cursor\abstract_cursor.ts:949:21)
+    at FindCursor.fetchBatch (C:\Users\USER\Desktop\tp_td_4eme_anne\s8\project\yahia_version\Hospital-Management\backend\node_modules\mongodb\src\cursor\abstract_cursor.ts:987:7)
+    at FindCursor.next (C:\Users\USER\Desktop\tp_td_4eme_anne\s8\project\yahia_version\Hospital-Management\backend\node_modules\mongodb\src\cursor\abstract_cursor.ts:608:9)
+    at Collection.findOne (C:\Users\USER\Desktop\tp_td_4eme_anne\s8\project\yahia_version\Hospital-Management\backend\node_modules\mongodb\src\collection.ts:552:20)
+2026-05-01 22:25:22 [error]: MongoDB connection error (Attempt 1/5): Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-05-01 22:25:22 [error]: MongoDB error: Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-05-01 22:26:12 [error]: MongoDB connection error (Attempt 2/5): Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-05-01 22:26:12 [error]: MongoDB error: Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-05-01 22:27:25 [error]: MongoDB connection error (Attempt 1/5): Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-05-01 22:27:25 [error]: MongoDB error: Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-05-01 22:28:11 [error]: MongoDB connection error (Attempt 2/5): Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-05-01 22:28:11 [error]: MongoDB error: Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-05-01 22:29:05 [error]: MongoDB connection error (Attempt 3/5): Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-05-01 22:29:05 [error]: MongoDB error: Error: querySrv ETIMEOUT _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-05-01 22:29:35 [error]: MongoDB connection error (Attempt 4/5): Error: querySrv ECONNREFUSED _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-05-01 22:29:35 [error]: MongoDB error: Error: querySrv ECONNREFUSED _mongodb._tcp.cluster0.ri1mrg4.mongodb.net
+2026-05-02 00:45:53 [error]: MongoServerSelectionError: getaddrinfo ENOTFOUND ac-ucmyxns-shard-00-00.ri1mrg4.mongodb.net
+    at Topology.selectServer (C:\Users\USER\Desktop\tp_td_4eme_anne\s8\project\yahia_version\Hospital-Management\backend\node_modules\mongodb\src\sdam\topology.ts:635:30)
+    at tryOperation (C:\Users\USER\Desktop\tp_td_4eme_anne\s8\project\yahia_version\Hospital-Management\backend\node_modules\mongodb\src\operations\execute_operation.ts:202:16)
+    at executeOperation (C:\Users\USER\Desktop\tp_td_4eme_anne\s8\project\yahia_version\Hospital-Management\backend\node_modules\mongodb\src\operations\execute_operation.ts:119:12)
+    at FindCursor._initialize (C:\Users\USER\Desktop\tp_td_4eme_anne\s8\project\yahia_version\Hospital-Management\backend\node_modules\mongodb\src\cursor\find_cursor.ts:92:22)
+    at FindCursor.cursorInit (C:\Users\USER\Desktop\tp_td_4eme_anne\s8\project\yahia_version\Hospital-Management\backend\node_modules\mongodb\src\cursor\abstract_cursor.ts:949:21)
+    at FindCursor.fetchBatch (C:\Users\USER\Desktop\tp_td_4eme_anne\s8\project\yahia_version\Hospital-Management\backend\node_modules\mongodb\src\cursor\abstract_cursor.ts:987:7)
+    at FindCursor.next (C:\Users\USER\Desktop\tp_td_4eme_anne\s8\project\yahia_version\Hospital-Management\backend\node_modules\mongodb\src\cursor\abstract_cursor.ts:608:9)
+    at Collection.findOne (C:\Users\USER\Desktop\tp_td_4eme_anne\s8\project\yahia_version\Hospital-Management\backend\node_modules\mongodb\src\collection.ts:552:20)
+    at model.Query._findOne (C:\Users\USER\Desktop\tp_td_4eme_anne\s8\project\yahia_version\Hospital-Management\backend\node_modules\mongoose\lib\query.js:2710:15)
+    at model.Query.exec (C:\Users\USER\Desktop\tp_td_4eme_anne\s8\project\yahia_version\Hospital-Management\backend\node_modules\mongoose\lib\query.js:4627:63)
+2026-05-02 01:33:03 [error]: MongoServerSelectionError: getaddrinfo ENOTFOUND ac-ucmyxns-shard-00-00.ri1mrg4.mongodb.net
+    at Topology.selectServer (C:\Users\USER\Desktop\tp_td_4eme_anne\s8\project\yahia_version\Hospital-Management\backend\node_modules\mongodb\src\sdam\topology.ts:635:30)
+    at tryOperation (C:\Users\USER\Desktop\tp_td_4eme_anne\s8\project\yahia_version\Hospital-Management\backend\node_modules\mongodb\src\operations\execute_operation.ts:202:16)
+    at executeOperation (C:\Users\USER\Desktop\tp_td_4eme_anne\s8\project\yahia_version\Hospital-Management\backend\node_modules\mongodb\src\operations\execute_operation.ts:119:12)
+    at FindCursor._initialize (C:\Users\USER\Desktop\tp_td_4eme_anne\s8\project\yahia_version\Hospital-Management\backend\node_modules\mongodb\src\cursor\find_cursor.ts:92:22)
+    at FindCursor.cursorInit (C:\Users\USER\Desktop\tp_td_4eme_anne\s8\project\yahia_version\Hospital-Management\backend\node_modules\mongodb\src\cursor\abstract_cursor.ts:949:21)
+    at FindCursor.fetchBatch (C:\Users\USER\Desktop\tp_td_4eme_anne\s8\project\yahia_version\Hospital-Management\backend\node_modules\mongodb\src\cursor\abstract_cursor.ts:987:7)
+    at FindCursor.next (C:\Users\USER\Desktop\tp_td_4eme_anne\s8\project\yahia_version\Hospital-Management\backend\node_modules\mongodb\src\cursor\abstract_cursor.ts:608:9)
+    at Collection.findOne (C:\Users\USER\Desktop\tp_td_4eme_anne\s8\project\yahia_version\Hospital-Management\backend\node_modules\mongodb\src\collection.ts:552:20)
+    at model.Query._findOne (C:\Users\USER\Desktop\tp_td_4eme_anne\s8\project\yahia_version\Hospital-Management\backend\node_modules\mongoose\lib\query.js:2710:15)
+    at model.Query.exec (C:\Users\USER\Desktop\tp_td_4eme_anne\s8\project\yahia_version\Hospital-Management\backend\node_modules\mongoose\lib\query.js:4627:63)
+2026-05-02 16:48:47 [error]: Error: Refresh token révoqué
+    at verifyRefreshToken (C:\Users\USER\Desktop\tp_td_4eme_anne\s8\project\yahia_version\Hospital-Management\backend\src\utils\jwt.ts:42:11)
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at refreshToken (C:\Users\USER\Desktop\tp_td_4eme_anne\s8\project\yahia_version\Hospital-Management\backend\src\controllers\authController.ts:131:29)

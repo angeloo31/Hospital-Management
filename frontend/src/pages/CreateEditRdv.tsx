@@ -261,10 +261,10 @@ export const CreateEditRdvPage: React.FC = () => {
             {/* Quick date buttons */}
             <div className="flex flex-wrap gap-2 mb-2">
               {[
-                { key: 'now', label: '⚡ Maintenant' },
-                { key: 'in_hour', label: '⏱ Dans 1h' },
-                { key: 'today', label: '📅 Aujourd\'hui' },
-                { key: 'tomorrow', label: '🌄 Demain' },
+                { key: 'now', label: ' Maintenant' },
+                { key: 'in_hour', label: ' Dans 1h' },
+                { key: 'today', label: ' Aujourd\'hui' },
+                { key: 'tomorrow', label: ' Demain' },
               ].map(({ key, label }) => (
                 <button
                   key={key}

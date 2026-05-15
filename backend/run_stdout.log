@@ -1,0 +1,90 @@
+
+> hospital-rdv-backend@1.0.0 dev
+> ts-node-dev --respawn --transpile-only src/index.ts
+
+[INFO] 02:40:34 ts-node-dev ver. 2.0.0 (using ts-node ver. 10.9.2, typescript ver. 5.9.3)
+2026-05-09 02:40:36 [[32minfo[39m]: 🏥 Hospital RDV Backend running on port 5005
+2026-05-09 02:40:36 [[32minfo[39m]: Environment: development
+2026-05-09 02:40:36 [[32minfo[39m]: MongoDB Connected: 127.0.0.1
+2026-05-09 02:42:05 [[31merror[39m]: 404 - Route non trouvée: / - / - GET - ::1
+2026-05-09 02:42:05 [[31merror[39m]: 404 - Route non trouvée: /favicon.ico - /favicon.ico - GET - ::1
+2026-05-09 02:42:28 [[32minfo[39m]: Fetching pending users for Admin admin@hospital.dz. Found: 0
+2026-05-09 02:46:08 [[32minfo[39m]: User admin@hospital.dz logged in successfully
+2026-05-09 02:46:08 [[32minfo[39m]: Fetching pending users for Admin admin@hospital.dz. Found: 0
+2026-05-09 02:46:20 [[32minfo[39m]: User admin@hospital.dz logged in successfully
+2026-05-09 02:46:27 [[32minfo[39m]: Fetching all users for Admin admin@hospital.dz. Found: 4
+2026-05-09 02:46:27 [[32minfo[39m]: Fetching all users for Admin admin@hospital.dz. Found: 4
+2026-05-09 02:46:39 [[32minfo[39m]: Fetching all users for Admin admin@hospital.dz. Found: 4
+2026-05-09 02:46:44 [[32minfo[39m]: Fetching pending users for Admin admin@hospital.dz. Found: 0
+2026-05-09 02:47:44 [[32minfo[39m]: Fetching pending users for Admin admin@hospital.dz. Found: 0
+2026-05-09 02:48:45 [[32minfo[39m]: Fetching pending users for Admin admin@hospital.dz. Found: 0
+2026-05-09 02:55:49 [[32minfo[39m]: Fetching pending users for Admin admin@hospital.dz. Found: 0
+2026-05-09 03:03:04 [[32minfo[39m]: Fetching pending users for Admin admin@hospital.dz. Found: 0
+2026-05-09 03:12:26 [[32minfo[39m]: User senior@hospital.dz logged in successfully
+[INFO] 03:13:06 Restarting: C:\Users\Firass\Desktop\4eme\Hospital-Management-main\Hospital-Management-main\backend\src\models\Ordonnance.ts has been modified
+2026-05-09 03:13:07 [[32minfo[39m]: 🏥 Hospital RDV Backend running on port 5005
+2026-05-09 03:13:07 [[32minfo[39m]: Environment: development
+2026-05-09 03:13:07 [[32minfo[39m]: MongoDB Connected: 127.0.0.1
+[INFO] 03:14:08 Restarting: C:\Users\Firass\Desktop\4eme\Hospital-Management-main\Hospital-Management-main\backend\src\controllers\ordonnanceController.ts has been modified
+2026-05-09 03:14:09 [[32minfo[39m]: 🏥 Hospital RDV Backend running on port 5005
+2026-05-09 03:14:09 [[32minfo[39m]: Environment: development
+2026-05-09 03:14:09 [[32minfo[39m]: MongoDB Connected: 127.0.0.1
+[INFO] 03:33:57 Restarting: C:\Users\Firass\Desktop\4eme\Hospital-Management-main\Hospital-Management-main\backend\src\models\index.ts has been modified
+2026-05-09 03:33:58 [[32minfo[39m]: 🏥 Hospital RDV Backend running on port 5005
+2026-05-09 03:33:58 [[32minfo[39m]: Environment: development
+2026-05-09 03:33:58 [[32minfo[39m]: MongoDB Connected: 127.0.0.1
+[INFO] 03:34:37 Restarting: C:\Users\Firass\Desktop\4eme\Hospital-Management-main\Hospital-Management-main\backend\src\index.ts has been modified
+2026-05-09 03:34:38 [[32minfo[39m]: 🏥 Hospital RDV Backend running on port 5005
+2026-05-09 03:34:38 [[32minfo[39m]: Environment: development
+2026-05-09 03:34:38 [[32minfo[39m]: MongoDB Connected: 127.0.0.1
+2026-05-09 06:45:19 [[33mwarn[39m]: MongoDB disconnected
+2026-05-09 16:01:20 [[33mwarn[39m]: MongoDB disconnected
+2026-05-09 16:36:38 [[33mwarn[39m]: MongoDB disconnected
+2026-05-09 21:32:50 [[33mwarn[39m]: MongoDB disconnected
+2026-05-10 07:20:02 [[33mwarn[39m]: MongoDB disconnected
+2026-05-11 02:01:05 [[33mwarn[39m]: MongoDB disconnected
+2026-05-11 06:20:23 [[33mwarn[39m]: MongoDB disconnected
+2026-05-12 01:26:54 [[33mwarn[39m]: MongoDB disconnected
+2026-05-12 07:04:06 [[33mwarn[39m]: MongoDB disconnected
+2026-05-14 10:20:33 [[33mwarn[39m]: MongoDB disconnected
+2026-05-14 13:54:30 [[33mwarn[39m]: MongoDB disconnected
+2026-05-15 00:51:45 [[33mwarn[39m]: MongoDB disconnected
+[INFO] 10:11:06 Restarting: C:\Users\Firass\Desktop\4eme\Hospital-Management-main\Hospital-Management-main\backend\src\config\db.ts has been modified
+[ERROR] 10:11:07 ⨯ Unable to compile TypeScript:
+src/index.ts(20,1): error TS1185: Merge conflict marker encountered.
+src/index.ts(22,1): error TS1185: Merge conflict marker encountered.
+src/index.ts(26,1): error TS1185: Merge conflict marker encountered.
+src/index.ts(83,1): error TS1185: Merge conflict marker encountered.
+src/index.ts(85,1): error TS1185: Merge conflict marker encountered.
+src/index.ts(89,1): error TS1185: Merge conflict marker encountered.
+src/index.ts(96,1): error TS1185: Merge conflict marker encountered.
+src/index.ts(98,1): error TS1185: Merge conflict marker encountered.
+src/index.ts(100,1): error TS1185: Merge conflict marker encountered.
+
+[INFO] 10:11:29 Restarting: C:\Users\Firass\Desktop\4eme\Hospital-Management-main\Hospital-Management-main\backend\src\index.ts has been modified
+[ERROR] 10:11:29 ⨯ Unable to compile TypeScript:
+src/index.ts(80,1): error TS1185: Merge conflict marker encountered.
+src/index.ts(82,1): error TS1185: Merge conflict marker encountered.
+src/index.ts(86,1): error TS1185: Merge conflict marker encountered.
+src/index.ts(93,1): error TS1185: Merge conflict marker encountered.
+src/index.ts(95,1): error TS1185: Merge conflict marker encountered.
+src/index.ts(97,1): error TS1185: Merge conflict marker encountered.
+
+[INFO] 10:11:32 Restarting: C:\Users\Firass\Desktop\4eme\Hospital-Management-main\Hospital-Management-main\backend\src\index.ts has been modified
+[ERROR] 10:11:32 ⨯ Unable to compile TypeScript:
+src/index.ts(90,1): error TS1185: Merge conflict marker encountered.
+src/index.ts(92,1): error TS1185: Merge conflict marker encountered.
+src/index.ts(94,1): error TS1185: Merge conflict marker encountered.
+
+[INFO] 10:11:40 Restarting: C:\Users\Firass\Desktop\4eme\Hospital-Management-main\Hospital-Management-main\backend\src\index.ts has been modified
+[ERROR] 10:11:40 ⨯ Unable to compile TypeScript:
+src/config/db.ts(10,1): error TS1185: Merge conflict marker encountered.
+src/config/db.ts(13,1): error TS1185: Merge conflict marker encountered.
+src/config/db.ts(16,1): error TS1185: Merge conflict marker encountered.
+
+[INFO] 10:11:48 Restarting: C:\Users\Firass\Desktop\4eme\Hospital-Management-main\Hospital-Management-main\backend\src\index.ts has been modified
+[ERROR] 10:11:48 ⨯ Unable to compile TypeScript:
+src/config/db.ts(10,1): error TS1185: Merge conflict marker encountered.
+src/config/db.ts(13,1): error TS1185: Merge conflict marker encountered.
+src/config/db.ts(16,1): error TS1185: Merge conflict marker encountered.
+

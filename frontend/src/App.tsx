@@ -24,6 +24,8 @@ import UserManagementPage from './pages/UserManagement';
 import ActivityLogsPage from './pages/ActivityLogs';
 import PrescriptionPrintPage from './pages/PrescriptionPrint';
 import PrescriptionsPage from './pages/Prescriptions';
+import AnalysisRequestPrintPage from './pages/AnalysisRequestPrint';
+import OnCallSchedulePage from './pages/OnCallSchedulePage';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -70,8 +72,10 @@ const App: React.FC = () => {
                   <Route path="/patients/:id" element={<PatientDetailPage />} />
                   <Route path="/consultations" element={<ConsultationsPage />} />
                   <Route path="/prescriptions" element={<PrescriptionsPage />} />
+                  <Route path="/planning" element={<OnCallSchedulePage />} />
                   <Route path="/profile" element={<ProfilePage />} />
                   <Route path="/ordonnance/:id/print" element={<PrescriptionPrintPage />} />
+                  <Route path="/analyses/:id/print" element={<AnalysisRequestPrintPage />} />
 
                   {/* Admin-only routes */}
                   <Route

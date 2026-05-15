@@ -21,6 +21,8 @@ export interface IRendezVous extends Document<string> {
   motif: string;
   notes?: string;
   cancelReason?: string;
+  cancelledAt?: Date;
+  cancelledBy?: string;
   createdBy: string;
   createdAt: Date;
   updatedAt: Date;
@@ -42,6 +44,8 @@ const RendezVousSchema = new Schema<IRendezVous>(
     motif: { type: String, required: true, trim: true },
     notes: { type: String },
     cancelReason: { type: String },
+    cancelledAt:  { type: Date },
+    cancelledBy:  { type: String, ref: 'User' },
     createdBy: { type: String, ref: 'User', required: true },
   },
   {

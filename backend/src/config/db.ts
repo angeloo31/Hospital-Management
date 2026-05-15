@@ -7,8 +7,8 @@ const connectDB = async (retryCount = 0): Promise<void> => {
 
   try {
     const conn = await mongoose.connect(mongoUri, {
-      serverSelectionTimeoutMS: 30000, 
-      socketTimeoutMS: 45000,
+      serverSelectionTimeoutMS: 60000,
+      socketTimeoutMS: 60000,
     });
     logger.info(`MongoDB Connected: ${conn.connection.host}`);
   } catch (error) {
