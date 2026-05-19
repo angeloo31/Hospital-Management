@@ -156,7 +156,9 @@ const Header: React.FC<HeaderProps> = ({ setMobileOpen }) => {
           >
             <Bell className="w-4.5 h-4.5 text-slate-500 dark:text-slate-400" />
             {/* Unread dot */}
-            <span className="absolute top-2 right-2 w-2 h-2 bg-danger-500 rounded-full ring-2 ring-white dark:ring-slate-900" />
+            {0 > 0 && (
+              <span className="absolute top-2 right-2 w-2 h-2 bg-danger-500 rounded-full ring-2 ring-white dark:ring-slate-900" />
+            )}
           </button>
 
           {notifOpen && (
@@ -165,7 +167,9 @@ const Header: React.FC<HeaderProps> = ({ setMobileOpen }) => {
                 <p className="text-sm font-bold text-slate-900 dark:text-white">
                   {t('header.notifications', 'Notifications')}
                 </p>
-                <span className="badge badge-blue">0 nouveau</span>
+                <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+                  0 nouveau
+                </span>
               </div>
               <div className="empty-state py-12">
                 <div className="empty-state-icon w-12 h-12 rounded-xl">
