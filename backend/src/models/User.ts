@@ -6,6 +6,7 @@ export enum Role {
   SECRETAIRE = 'SECRETAIRE',
   MEDECIN = 'MEDECIN',
   INFIRMIER = 'INFIRMIER',
+  INFORMATICIEN = 'INFORMATICIEN',
 }
 
 export enum Grade {
@@ -22,6 +23,10 @@ export interface IUser extends Document<string> {
   role: Role;
   phone?: string;
   isActive: boolean;
+  // Optional shared fields (useful for ADMIN users who are also doctors)
+  specialite?: string;
+  grade?: Grade;
+  numeroOrdre?: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -46,6 +51,10 @@ const UserSchema = new Schema<IUser>(
     },
     phone: { type: String, trim: true },
     isActive: { type: Boolean, default: false },
+    // Optional shared profile fields (for ADMIN users who are also doctors)
+    specialite: { type: String, trim: true },
+    grade: { type: String, enum: [...Object.values(Grade), null] },
+    numeroOrdre: { type: String, trim: true },
   },
   {
     timestamps: true,
@@ -104,6 +113,14 @@ export const Infirmier = User.discriminator<IInfirmier>(
   new Schema({
     matricule: { type: String, required: true },
   })
+);
+
+// Informaticien Discriminator
+export interface IInformaticien extends IUser {}
+
+export const Informaticien = User.discriminator<IInformaticien>(
+  'Informaticien',
+  new Schema({})
 );
 
 export default User;

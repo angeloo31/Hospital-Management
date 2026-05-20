@@ -10,8 +10,8 @@ import { AuditAction } from '../models/AuditLog';
 const updateUserSchema = z.object({
     firstName: z.string().min(2).optional(),
     lastName: z.string().min(2).optional(),
-    phone: z.string().optional(),
-    grade: z.nativeEnum(Grade).optional(),
+    phone: z.string().regex(/^0(5|6|7|[234])[0-9]{8}$/, "Le numéro de téléphone doit être un numéro algérien valide (10 chiffres, ex: 05XXXXXXXX, 06XXXXXXXX, etc.)").optional().or(z.literal('')),
+    grade: z.union([z.nativeEnum(Grade), z.literal('')]).optional().transform(v => v || undefined),
     specialite: z.string().optional(),
     numeroOrdre: z.string().optional(),
     service: z.string().optional(),
@@ -26,7 +26,7 @@ const createUserSchema = z.object({
     firstName: z.string().min(2, 'Prénom trop court'),
     lastName: z.string().min(2, 'Nom trop court'),
     role: z.nativeEnum(Role),
-    phone: z.string().optional(),
+    phone: z.string().regex(/^0(5|6|7|[234])[0-9]{8}$/, "Le numéro de téléphone doit être un numéro algérien valide (10 chiffres, ex: 05XXXXXXXX, 06XXXXXXXX, etc.)").optional().or(z.literal('')),
     // Role specific fields
     grade: z.nativeEnum(Grade).optional(),
     specialite: z.string().optional(),
@@ -49,8 +49,10 @@ export const getPendingUsers = async (req: AuthRequest, res: Response): Promise<
 
 export const getAllUsers = async (req: AuthRequest, res: Response): Promise<void> => {
     try {
-        const users = await User.find().select('-password');
-        logger.info(`Fetching all users for Admin ${req.user?.email}. Found: ${users.length}`);
+        const isInformaticien = req.user?.role === Role.INFORMATICIEN;
+        const filter = isInformaticien ? { role: Role.INFIRMIER } : {};
+        const users = await User.find(filter).select('-password');
+        logger.info(`Fetching all users for ${req.user?.role} ${req.user?.email}. Found: ${users.length}`);
         res.json({ users });
     } catch (error) {
         logger.error('Get all users error:', error);
@@ -61,15 +63,26 @@ export const getAllUsers = async (req: AuthRequest, res: Response): Promise<void
 export const approveUser = async (req: AuthRequest, res: Response): Promise<void> => {
     try {
         const { id } = req.params;
-        const user = await User.findByIdAndUpdate(id, { $set: { isActive: true } }, { new: true }).select('-password');
+        const targetUser = await User.findById(id);
+        if (!targetUser) {
+            res.status(404).json({ message: 'Utilisateur introuvable' });
+            return;
+        }
 
+        const isInformaticien = req.user?.role === Role.INFORMATICIEN;
+        if (isInformaticien && targetUser.role !== Role.INFIRMIER) {
+            res.status(403).json({ message: 'Accès refusé. Vous pouvez uniquement gérer les comptes infirmiers.' });
+            return;
+        }
+
+        const user = await User.findByIdAndUpdate(id, { $set: { isActive: true } }, { new: true }).select('-password');
         if (!user) {
             res.status(404).json({ message: 'Utilisateur introuvable' });
             return;
         }
 
         res.json({ user, message: 'Compte validé avec succès' });
-        logger.info(`Admin ${req.user?.email} approved user ${user.email}`);
+        logger.info(`${req.user?.role} ${req.user?.email} approved user ${user.email}`);
 
         // Audit Log
         logAction({
@@ -140,15 +153,26 @@ export const updateUserRole = async (req: AuthRequest, res: Response): Promise<v
 export const terminateUser = async (req: AuthRequest, res: Response): Promise<void> => {
     try {
         const { id } = req.params;
-        const user = await User.findByIdAndUpdate(id, { $set: { isActive: false } }, { new: true }).select('-password');
+        const targetUser = await User.findById(id);
+        if (!targetUser) {
+            res.status(404).json({ message: 'Utilisateur introuvable' });
+            return;
+        }
 
+        const isInformaticien = req.user?.role === Role.INFORMATICIEN;
+        if (isInformaticien && targetUser.role !== Role.INFIRMIER) {
+            res.status(403).json({ message: 'Accès refusé. Vous pouvez uniquement gérer les comptes infirmiers.' });
+            return;
+        }
+
+        const user = await User.findByIdAndUpdate(id, { $set: { isActive: false } }, { new: true }).select('-password');
         if (!user) {
             res.status(404).json({ message: 'Utilisateur introuvable' });
             return;
         }
 
         res.json({ user, message: 'Compte désactivé' });
-        logger.info(`Admin ${req.user?.email} deactivated user ${user.email}`);
+        logger.info(`${req.user?.role} ${req.user?.email} deactivated user ${user.email}`);
 
         // Audit Log
         logAction({
@@ -173,6 +197,13 @@ export const getUserById = async (req: AuthRequest, res: Response): Promise<void
             res.status(404).json({ message: 'Utilisateur introuvable' });
             return;
         }
+
+        const isInformaticien = req.user?.role === Role.INFORMATICIEN;
+        if (isInformaticien && user.role !== Role.INFIRMIER) {
+            res.status(403).json({ message: 'Accès refusé. Vous pouvez uniquement gérer les comptes infirmiers.' });
+            return;
+        }
+
         res.json({ user });
     } catch (error) {
         logger.error('Get user by id error:', error);
@@ -185,7 +216,7 @@ export const updateUser = async (req: AuthRequest, res: Response): Promise<void>
         const { id } = req.params;
         const result = updateUserSchema.safeParse(req.body);
         if (!result.success) {
-            res.status(400).json({ message: result.error.errors[0].message, errors: result.error.errors });
+            res.status(400).json({ message: result.error.issues?.[0]?.message || 'Données invalides', errors: result.error.issues });
             return;
         }
 
@@ -231,7 +262,7 @@ export const createUser = async (req: AuthRequest, res: Response): Promise<void>
     try {
         const result = createUserSchema.safeParse(req.body);
         if (!result.success) {
-            res.status(400).json({ message: result.error.errors[0].message, errors: result.error.errors });
+            res.status(400).json({ message: result.error.issues?.[0]?.message || 'Données invalides', errors: result.error.issues });
             return;
         }
 

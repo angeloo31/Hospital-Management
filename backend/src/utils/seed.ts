@@ -1,10 +1,11 @@
 import 'dotenv/config';
 import mongoose from 'mongoose';
-import User, { Role, Grade, Medecin, Secretaire } from '../models/User';
+import User, { Role, Grade, Medecin, Secretaire, Informaticien } from '../models/User';
 import Patient from '../models/Patient';
 import RendezVous, { RdvStatus } from '../models/RendezVous';
 import Service from '../models/Service';
 import DossierMedical from '../models/DossierMedical';
+import Consultation from '../models/Consultation';
 import { hashPassword } from './password';
 import logger from '../config/logger';
 
@@ -20,6 +21,7 @@ const seed = async () => {
   await RendezVous.deleteMany({});
   await Service.deleteMany({});
   await DossierMedical.deleteMany({});
+  await Consultation.deleteMany({});
   logger.info('Cleared existing seed data');
 
   // Create Service
@@ -76,11 +78,20 @@ const seed = async () => {
   });
 
   const admin = await User.create({
-    email: 'admin@hospital.dz',
+    email: 'bourabainekhadidj@yahoo.fr',
     password: hashedPw,
-    firstName: 'Yassine',
-    lastName: 'Belkacem',
+    firstName: 'Khadidja',
+    lastName: 'BELKHARROUBI',
     role: Role.ADMIN,
+    isActive: true,
+  });
+
+  const informaticien = await Informaticien.create({
+    email: 'informaticien@hospital.dz',
+    password: hashedPw,
+    firstName: 'Nabil',
+    lastName: 'Brahimi',
+    role: Role.INFORMATICIEN,
     isActive: true,
   });
 
@@ -159,9 +170,73 @@ const seed = async () => {
   await RendezVous.create(rdvs);
   logger.info('✅ RendezVous created');
 
+  // Create some completed RendezVous and their corresponding consultations
+  const dossiers = await DossierMedical.find({});
+  const rdvConsulted1 = await RendezVous.create({
+    patient: patients[0]._id,
+    medecin: senior._id,
+    service: cardiologie._id,
+    dateTime: new Date(today.getTime() - 2 * 60 * 60 * 1000), // Today
+    duration: 30,
+    motif: 'Suivi post-opératoire',
+    status: RdvStatus.TERMINE,
+    createdBy: staff._id,
+  });
+
+  const consult1 = await Consultation.create({
+    rendezvous: rdvConsulted1._id,
+    patient: patients[0]._id,
+    medecin: senior._id,
+    dossierMedical: dossiers[0]._id,
+    dateConsultation: new Date(),
+    diagnosticPrincipal: 'Hypertension artérielle stabilisée',
+    examenClinique: 'Tension 12/8, rythme cardiaque régulier, pas de souffle suspect.',
+    conclusion: 'Patient stable. Poursuite du traitement actuel.',
+    traitementPrescrit: 'Amlodipine 5mg: 1 comprimé par jour le matin.',
+    recommendations: 'Régime hyposodé, activité physique modérée (marche 30 min/jour).',
+    isValidatedBySenior: true,
+    validatorId: senior._id,
+    createdBy: senior._id,
+  });
+
+  const rdvConsulted2 = await RendezVous.create({
+    patient: patients[1]._id,
+    medecin: junior._id,
+    service: cardiologie._id,
+    dateTime: new Date(today.getTime() - 5 * 24 * 60 * 60 * 1000), // 5 days ago (Last week)
+    duration: 30,
+    motif: 'Douleur thoracique atypique',
+    status: RdvStatus.TERMINE,
+    createdBy: staff._id,
+  });
+
+  const consult2 = await Consultation.create({
+    rendezvous: rdvConsulted2._id,
+    patient: patients[1]._id,
+    medecin: junior._id,
+    dossierMedical: dossiers[1]._id,
+    dateConsultation: new Date(today.getTime() - 5 * 24 * 60 * 60 * 1000),
+    diagnosticPrincipal: 'Douleur intercostale',
+    examenClinique: 'Examen cardio-vasculaire normal. ECG normal. Douleur provoquée par la palpation.',
+    conclusion: 'Pas d\'arguments pour une origine coronaire.',
+    traitementPrescrit: 'Paracétamol 1g: si douleur, max 3g/jour.',
+    recommendations: 'Repos, consulter si la douleur change de caractère.',
+    isValidatedBySenior: false,
+    createdBy: junior._id,
+  });
+
+  // Update DossierMedical
+  dossiers[0].derniereConsultationId = consult1._id;
+  await dossiers[0].save();
+  dossiers[1].derniereConsultationId = consult2._id;
+  await dossiers[1].save();
+
+  logger.info('✅ Seeded Completed RendezVous and Consultations');
+
   logger.info('\n🏥 ===== NEW ARCHITECTURE SEED COMPLETE =====');
   logger.info('Test credentials (all passwords: Password123!):');
-  logger.info('  ADMIN             → admin@hospital.dz');
+  logger.info('  ADMIN             → bourabainekhadidj@yahoo.fr');
+  logger.info('  INFORMATICIEN     → informaticien@hospital.dz');
   logger.info('  SENIOR (MEDECIN)  → senior@hospital.dz');
   logger.info('  JUNIOR (MEDECIN)  → junior@hospital.dz');
   logger.info('  SECRETAIRE        → secretaire@hospital.dz');

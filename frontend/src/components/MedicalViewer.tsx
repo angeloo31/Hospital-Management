@@ -216,8 +216,12 @@ const DicomViewer: React.FC<{
     .catch((e: any) => {
       console.error('DICOM load error:', e);
 
+      const errorMsg = e instanceof Error ? e.message 
+        : typeof e === 'object' ? (e.message || e.error || e.statusText || e.status || JSON.stringify(e))
+        : String(e);
+
       setError(
-        `Erreur chargement coupe ${idx + 1}: ${e?.message || e}`
+        `Erreur chargement coupe ${idx + 1}: ${errorMsg}`
       );
 
       setLoading(false);

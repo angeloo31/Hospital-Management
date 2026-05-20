@@ -34,11 +34,13 @@ const PrescriptionModal: React.FC<PrescriptionModalProps> = ({
   );
   const [notes, setNotes] = useState(initialNotes);
 
-  // Update states when initial values change
+  // Reset states when the modal is opened
   React.useEffect(() => {
-    if (initialMedications.length > 0) setMedications(initialMedications);
-    if (initialNotes) setNotes(initialNotes);
-  }, [initialMedications, initialNotes]);
+    if (isOpen) {
+      setMedications(initialMedications && initialMedications.length > 0 ? [...initialMedications] : [{ name: '', dosage: '', duration: '', instructions: '' }]);
+      setNotes(initialNotes || '');
+    }
+  }, [isOpen]);
 
   if (!isOpen) return null;
 

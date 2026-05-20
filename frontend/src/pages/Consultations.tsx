@@ -23,8 +23,9 @@ const ConsultationsPage: React.FC = () => {
   const [dateFrom,    setDateFrom]    = useState('');
   const [dateTo,      setDateTo]      = useState('');
   const [searchTerm,  setSearchTerm]  = useState('');
+  const [timeFilter,  setTimeFilter]  = useState<'all' | 'today' | 'week' | 'month'>('all');
 
-  const hasFilters = !!(dateFrom || dateTo || searchTerm);
+  const hasFilters = !!(dateFrom || dateTo || searchTerm || timeFilter !== 'all');
 
   const { data, isLoading } = useQuery({
     queryKey: ['consultations', dateFrom, dateTo],
@@ -41,7 +42,29 @@ const ConsultationsPage: React.FC = () => {
     const patient = c.patient as Patient;
     if (!patient?._id) return false;
     const name = `${patient.firstName} ${patient.lastName}`.toLowerCase();
-    return name.includes(searchTerm.toLowerCase());
+    
+    // Search Term Filter
+    if (!name.includes(searchTerm.toLowerCase())) return false;
+    
+    // Time Filter
+    if (timeFilter !== 'all') {
+      const createdDate = parseISO(c.createdAt || new Date().toISOString());
+      const now = new Date();
+      
+      if (timeFilter === 'today') {
+        if (createdDate.toDateString() !== now.toDateString()) return false;
+      } else if (timeFilter === 'week') {
+        const oneWeekAgo = new Date();
+        oneWeekAgo.setDate(now.getDate() - 7);
+        if (createdDate < oneWeekAgo) return false;
+      } else if (timeFilter === 'month') {
+        const oneMonthAgo = new Date();
+        oneMonthAgo.setMonth(now.getMonth() - 1);
+        if (createdDate < oneMonthAgo) return false;
+      }
+    }
+    
+    return true;
   });
 
   /* Access denied */
@@ -87,7 +110,7 @@ const ConsultationsPage: React.FC = () => {
       {/* ── Filter Bar ── */}
       <div className="card p-4 flex flex-col lg:flex-row gap-3 items-start lg:items-center">
         {/* Search */}
-        <div className="relative flex-1">
+        <div className="relative flex-1 w-full lg:w-auto">
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
           <input
             type="text"
@@ -98,19 +121,40 @@ const ConsultationsPage: React.FC = () => {
           />
         </div>
 
+        {/* Preset Time Filters */}
+        <div className="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl gap-1 flex-shrink-0 w-full lg:w-auto overflow-x-auto">
+          {(['all', 'today', 'week', 'month'] as const).map((filter) => (
+            <button
+              key={filter}
+              type="button"
+              onClick={() => setTimeFilter(filter)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex-1 lg:flex-none text-center ${
+                timeFilter === filter
+                  ? 'bg-white dark:bg-slate-700 shadow-sm text-primary-600 dark:text-primary-400'
+                  : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              {filter === 'all' && t('common.all', 'Toutes')}
+              {filter === 'today' && t('common.today', "Aujourd'hui")}
+              {filter === 'week' && t('common.week', 'Cette semaine')}
+              {filter === 'month' && t('common.month', 'Ce mois')}
+            </button>
+          ))}
+        </div>
+
         {/* Date range */}
-        <div className="flex items-center gap-2 flex-shrink-0">
+        <div className="flex items-center gap-2 flex-shrink-0 w-full lg:w-auto">
           <Calendar className="w-4 h-4 text-slate-400" />
           <input
             type="date"
-            className="input-field w-36 text-sm"
+            className="input-field w-full lg:w-36 text-sm"
             value={dateFrom}
             onChange={(e) => setDateFrom(e.target.value)}
           />
           <span className="text-slate-400">→</span>
           <input
             type="date"
-            className="input-field w-36 text-sm"
+            className="input-field w-full lg:w-36 text-sm"
             value={dateTo}
             onChange={(e) => setDateTo(e.target.value)}
           />
@@ -118,8 +162,8 @@ const ConsultationsPage: React.FC = () => {
 
         {hasFilters && (
           <button
-            onClick={() => { setSearchTerm(''); setDateFrom(''); setDateTo(''); }}
-            className="btn-ghost btn-sm gap-1.5 flex-shrink-0"
+            onClick={() => { setSearchTerm(''); setDateFrom(''); setDateTo(''); setTimeFilter('all'); }}
+            className="btn-ghost btn-sm gap-1.5 flex-shrink-0 w-full lg:w-auto justify-center"
           >
             <RefreshCw className="w-3 h-3" />
             Réinitialiser

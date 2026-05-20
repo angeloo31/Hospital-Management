@@ -59,6 +59,7 @@ interface AuthContextType extends AuthState {
   isSenior: boolean;
   isSecretaire: boolean;
   isInfirmier: boolean;
+  isInformaticien: boolean;
 }
 
 export const AuthContext = createContext<AuthContextType | null>(null);
@@ -129,6 +130,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     isSenior: state.user?.role === 'MEDECIN' && state.user?.grade === 'SENIOR',
     isSecretaire: state.user?.role === 'SECRETAIRE',
     isInfirmier: state.user?.role === 'INFIRMIER',
+    isInformaticien: state.user?.role === 'INFORMATICIEN',
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

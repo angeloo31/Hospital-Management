@@ -2,6 +2,7 @@ import { Response } from 'express';
 import { z } from 'zod';
 import { OnCallSchedule, DoctorAvailability } from '../models/OnCallSchedule';
 import RendezVous from '../models/RendezVous';
+import User from '../models/User';
 import { AuthRequest } from '../middlewares/authMiddleware';
 import {
   findAffectedAppointments,
@@ -22,7 +23,10 @@ const entrySchema = z.object({
 });
 
 const scheduleSchema = z.object({
-  date:        z.string(),
+  date:        z.string().optional(),
+  startDate:   z.string().optional(),
+  endDate:     z.string().optional(),
+  daysOfWeek:  z.array(z.number().int().min(0).max(6)).optional(),
   entries:     z.array(entrySchema).min(1),
   notes:       z.string().optional(),
   isPublished: z.boolean().default(false),
@@ -118,67 +122,97 @@ export const getDoctorsOnCall = async (req: AuthRequest, res: Response): Promise
 
 export const upsertSchedule = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    if ((req.user as any)?.role !== 'admin') {
-      res.status(403).json({ message: "Seul l'administrateur peut gerer le planning de garde" });
+    if ((req.user as any)?.role !== 'ADMIN' && (req.user as any)?.role !== 'INFORMATICIEN') {
+      res.status(403).json({ message: "Seul l'administrateur ou l'informaticien peut gerer le planning de garde" });
       return;
     }
 
     const result = scheduleSchema.safeParse(req.body);
     if (!result.success) {
-      res.status(400).json({ message: result.error.errors[0].message });
+      res.status(400).json({ message: result.error.issues?.[0]?.message || 'Données invalides' });
       return;
     }
 
-    const { date, entries, notes, isPublished } = result.data;
-    const normalDate = normalizeDate(new Date(date));
+    const { date, startDate, endDate, daysOfWeek, entries, notes, isPublished } = result.data;
+    const start = normalizeDate(new Date(startDate || date!));
+    const end = endDate ? normalizeDate(new Date(endDate)) : start;
 
-    // Calculate maxAppointments per entry
-    const processedEntries = entries.map(e => {
+    const diffTime = Math.abs(end.getTime() - start.getTime());
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)); 
+    if (diffDays > 100) {
+      res.status(400).json({ message: "La plage de dates ne peut dépasser 100 jours." });
+      return;
+    }
+
+    const targetDates: Date[] = [];
+    for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+      if (!daysOfWeek || daysOfWeek.length === 0 || daysOfWeek.includes(d.getDay())) {
+        targetDates.push(new Date(d));
+      }
+    }
+
+    if (targetDates.length === 0) {
+      res.status(400).json({ message: "Aucune date ne correspond aux critères." });
+      return;
+    }
+
+    // Calculate maxAppointments per entry and fetch doctorName
+    const processedEntries = [];
+    for (const e of entries) {
       const [sh, sm] = e.startTime.split(':').map(Number);
       const [eh, em] = e.endTime.split(':').map(Number);
       const totalMin = (eh * 60 + em) - (sh * 60 + sm);
-      return {
+      const doctor = await User.findById(e.doctorId);
+      const doctorName = doctor ? `Dr. ${doctor.firstName} ${doctor.lastName}` : '';
+      processedEntries.push({
         ...e,
+        doctorName,
         maxAppointments: e.maxAppointments ?? Math.floor(totalMin / e.slotDurationMinutes),
-      };
-    });
+      });
+    }
 
-    // Detect changes to existing schedule
-    const oldSchedule = await OnCallSchedule.findOne({ date: normalDate });
+    let affectedInfo: any = null;
+    const createdSchedules = [];
 
-    const schedule = await OnCallSchedule.findOneAndUpdate(
-      { date: normalDate },
-      {
-        $set: {
-          entries:     processedEntries,
-          notes,
-          isPublished,
-          updatedBy:   (req.user as any)._id,
+    for (const normalDate of targetDates) {
+      const oldSchedule = await OnCallSchedule.findOne({ date: normalDate });
+
+      const schedule = await OnCallSchedule.findOneAndUpdate(
+        { date: normalDate },
+        {
+          $set: {
+            entries:     processedEntries,
+            notes,
+            isPublished,
+            updatedBy:   (req.user as any)._id,
+          },
+          $setOnInsert: { createdBy: (req.user as any)._id },
         },
-        $setOnInsert: { createdBy: (req.user as any)._id },
-      },
-      { upsert: true, new: true }
-    );
+        { upsert: true, new: true }
+      );
+      createdSchedules.push(schedule);
 
-    // Detect affected appointments
-    let affectedInfo = null;
-    if (oldSchedule) {
-      for (const oldEntry of oldSchedule.entries as any[]) {
-        const newEntry = processedEntries.find(e => e.doctorId === oldEntry.doctorId);
-        if (!newEntry || oldEntry.startTime !== newEntry.startTime || oldEntry.endTime !== newEntry.endTime) {
-          const { affected, suggestions } = await findAffectedAppointments(
-            normalDate, oldEntry, newEntry || null,
-          );
-          if (affected.length > 0) {
-            affectedInfo = { affected, suggestions };
+      if (oldSchedule) {
+        for (const oldEntry of oldSchedule.entries as any[]) {
+          const newEntry = processedEntries.find(e => e.doctorId === oldEntry.doctorId);
+          if (!newEntry || oldEntry.startTime !== newEntry.startTime || oldEntry.endTime !== newEntry.endTime) {
+            const { affected, suggestions } = await findAffectedAppointments(
+              normalDate, oldEntry, newEntry || null,
+            );
+            if (affected.length > 0) {
+              if (!affectedInfo) affectedInfo = { affected: [], suggestions: [] };
+              affectedInfo.affected.push(...affected);
+              affectedInfo.suggestions.push(...suggestions);
+            }
           }
         }
       }
     }
 
     res.json({
-      schedule,
-      message: 'Planning de garde enregistre',
+      schedule: createdSchedules[0],
+      schedules: createdSchedules,
+      message: 'Planning de garde enregistré',
       affectedAppointments: affectedInfo,
     });
 
@@ -192,8 +226,8 @@ export const upsertSchedule = async (req: AuthRequest, res: Response): Promise<v
 
 export const publishSchedule = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    if ((req.user as any)?.role !== 'admin') {
-      res.status(403).json({ message: "Action reservee a l'administrateur" });
+    if ((req.user as any)?.role !== 'ADMIN' && (req.user as any)?.role !== 'INFORMATICIEN') {
+      res.status(403).json({ message: "Action reservee a l'administrateur ou a l'informaticien" });
       return;
     }
 
@@ -218,8 +252,8 @@ export const publishSchedule = async (req: AuthRequest, res: Response): Promise<
 
 export const deleteSchedule = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    if ((req.user as any)?.role !== 'admin') {
-      res.status(403).json({ message: "Action reservee a l'administrateur" });
+    if ((req.user as any)?.role !== 'ADMIN' && (req.user as any)?.role !== 'INFORMATICIEN') {
+      res.status(403).json({ message: "Action reservee a l'administrateur ou a l'informaticien" });
       return;
     }
 
@@ -269,8 +303,8 @@ export const getDoctorConstraints = async (req: AuthRequest, res: Response): Pro
 
 export const upsertDoctorConstraints = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    if ((req.user as any)?.role !== 'admin') {
-      res.status(403).json({ message: "Action reservee a l'administrateur" });
+    if ((req.user as any)?.role !== 'ADMIN' && (req.user as any)?.role !== 'INFORMATICIEN') {
+      res.status(403).json({ message: "Action reservee a l'administrateur ou a l'informaticien" });
       return;
     }
 

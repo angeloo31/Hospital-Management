@@ -31,7 +31,7 @@ const signupSchema = z.object({
   firstName: z.string().min(2, 'Prénom trop court'),
   lastName: z.string().min(2, 'Nom trop court'),
   role: z.nativeEnum(Role),
-  phone: z.string().optional(),
+  phone: z.string().regex(/^0(5|6|7|[234])[0-9]{8}$/, "Le numéro de téléphone doit être un numéro algérien valide (10 chiffres, ex: 05XXXXXXXX, 06XXXXXXXX, etc.)").optional().or(z.literal('')),
   // Role specific fields
   grade: z.nativeEnum(Grade).optional(),
   specialite: z.string().optional(),
@@ -44,7 +44,10 @@ const signupSchema = z.object({
 const updateProfileSchema = z.object({
   firstName: z.string().min(2, 'Prénom trop court').optional(),
   lastName: z.string().min(2, 'Nom trop court').optional(),
-  phone: z.string().optional(),
+  phone: z.string().regex(/^0(5|6|7|[234])[0-9]{8}$/, "Le numéro de téléphone doit être un numéro algérien valide (10 chiffres, ex: 05XXXXXXXX, 06XXXXXXXX, etc.)").optional().or(z.literal('')),
+  specialite: z.string().optional(),
+  grade: z.union([z.nativeEnum(Grade), z.literal('')]).optional().transform(v => v || undefined),
+  numeroOrdre: z.string().optional(),
 });
 
 const cookieOptions = {
@@ -228,7 +231,7 @@ export const changePassword = async (req: AuthRequest, res: Response): Promise<v
 export const getDoctors = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const doctors = await User.find({
-      role: Role.MEDECIN,
+      role: { $in: [Role.MEDECIN, Role.ADMIN] },
       isActive: true,
     }).select('-password');
     res.json({ doctors });
@@ -245,13 +248,16 @@ export const updateProfile = async (req: AuthRequest, res: Response): Promise<vo
       return;
     }
 
-    const { firstName, lastName, phone } = result.data;
+    const { firstName, lastName, phone, specialite, grade, numeroOrdre } = result.data;
 
     // Only update provided fields
     const updateData: Record<string, string> = {};
     if (firstName) updateData.firstName = firstName;
     if (lastName) updateData.lastName = lastName;
     if (phone !== undefined) updateData.phone = phone;
+    if (specialite !== undefined) updateData.specialite = specialite;
+    if (grade !== undefined) updateData.grade = grade;
+    if (numeroOrdre !== undefined) updateData.numeroOrdre = numeroOrdre;
 
     const user = await User.findByIdAndUpdate(
       req.user?._id,

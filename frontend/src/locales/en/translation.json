@@ -81,7 +81,8 @@
     "invalid_date": "Invalid date",
     "upload": "Upload",
     "view": "View",
-    "choose_file": "Choose File"
+    "choose_file": "Choose File",
+    "address": "Address"
   },
   "dashboard": {
     "system_operational": "System operational",

@@ -183,13 +183,14 @@ const EditUserModal: React.FC<EditUserModalProps> = ({ userId, isOpen, onClose, 
                                 </div>
 
                                 {/* Role-specific fields */}
-                                {role === Role.MEDECIN && (
+                                {(role === Role.MEDECIN || role === Role.ADMIN) && (
                                     <div className="p-4 bg-blue-50/60 dark:bg-blue-900/10 rounded-2xl border border-blue-100 dark:border-blue-800/30 space-y-4">
                                         <p className="text-xs font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider">Informations médicales</p>
                                         <div className="grid grid-cols-2 gap-4">
                                             <div>
                                                 <label className="label">Grade</label>
                                                 <select {...register('grade')} className="input-field">
+                                                    <option value="">-- Aucun --</option>
                                                     <option value={Grade.JUNIOR}>Junior</option>
                                                     <option value={Grade.SENIOR}>Senior</option>
                                                 </select>

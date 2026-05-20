@@ -120,7 +120,8 @@
     "invalid_date": "تاريخ غير صالح",
     "upload": "تحميل",
     "view": "عرض",
-    "choose_file": "اختر ملفاً"
+    "choose_file": "اختر ملفاً",
+    "address": "العنوان"
   },
   "dashboard": {
     "system_operational": "النظام يعمل",

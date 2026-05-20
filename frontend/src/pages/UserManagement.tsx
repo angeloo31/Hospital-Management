@@ -23,6 +23,7 @@ import EditUserModal from '../components/EditUserModal';
 import { User, Role, RoleColors } from '../types';
 import { format } from 'date-fns';
 import { fr, enUS, arSA } from 'date-fns/locale';
+import { useAuth } from '../hooks/useAuth';
 
 const dateLocales: Record<string, any> = { fr, en: enUS, ar: arSA };
 
@@ -33,6 +34,8 @@ const UserManagementPage: React.FC = () => {
     const [filterRole, setFilterRole] = useState<Role | 'ALL'>('ALL');
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [editUserId, setEditUserId] = useState<string | null>(null);
+    const { user: currentUser } = useAuth();
+    const isInformaticien = currentUser?.role === 'INFORMATICIEN';
 
     // Fetch users
     const { data, isLoading, isError, error, refetch } = useQuery({
@@ -106,12 +109,13 @@ const UserManagementPage: React.FC = () => {
     };
 
     const filteredUsers = data?.filter(u => {
+        if (isInformaticien && u.role !== Role.INFIRMIER) return false;
         const matchesSearch = `${u.firstName} ${u.lastName} ${u.email}`.toLowerCase().includes(searchTerm.toLowerCase());
         const matchesRole = filterRole === 'ALL' || u.role === filterRole;
         return matchesSearch && matchesRole;
     });
 
-    const pendingCount = data?.filter(u => !u.isActive).length || 0;
+    const pendingCount = data?.filter(u => !u.isActive && (!isInformaticien || u.role === Role.INFIRMIER)).length || 0;
 
     return (
         <div className="space-y-6">
@@ -124,22 +128,26 @@ const UserManagementPage: React.FC = () => {
                     <p className="text-gray-500 dark:text-slate-400 mt-1">{t('user_management.description')}</p>
                 </div>
                 <div className="flex items-center gap-2">
-                    <button
-                        onClick={() => setIsCreateModalOpen(true)}
-                        className="btn-primary"
-                    >
-                        <UserPlus className="w-5 h-5 mr-2" />
-                        <span className="hidden sm:inline">{t('user_management.add_user') || 'Ajouter'}</span>
-                        <span className="sm:hidden">{t('common.add') || 'Ajouter'}</span>
-                    </button>
-                    <button
-                        onClick={handleExport}
-                        className="btn-secondary flex items-center gap-2"
-                        title={t('admin.export_data', { defaultValue: 'Exporter toutes les données' })}
-                    >
-                        <Download className="w-5 h-5" />
-                        <span className="hidden lg:inline">{t('admin.export_data', { defaultValue: 'Exporter JSON' })}</span>
-                    </button>
+                    {!isInformaticien && (
+                        <button
+                            onClick={() => setIsCreateModalOpen(true)}
+                            className="btn-primary"
+                        >
+                            <UserPlus className="w-5 h-5 mr-2" />
+                            <span className="hidden sm:inline">{t('user_management.add_user') || 'Ajouter'}</span>
+                            <span className="sm:hidden">{t('common.add') || 'Ajouter'}</span>
+                        </button>
+                    )}
+                    {!isInformaticien && (
+                        <button
+                            onClick={handleExport}
+                            className="btn-secondary flex items-center gap-2"
+                            title={t('admin.export_data', { defaultValue: 'Exporter toutes les données' })}
+                        >
+                            <Download className="w-5 h-5" />
+                            <span className="hidden lg:inline">{t('admin.export_data', { defaultValue: 'Exporter JSON' })}</span>
+                        </button>
+                    )}
                     <button
                         onClick={() => refetch()}
                         className="p-2 text-gray-500 hover:text-primary-600 hover:bg-primary-50 rounded-lg transition-colors border border-gray-200 bg-white shadow-sm"
@@ -167,7 +175,9 @@ const UserManagementPage: React.FC = () => {
                     <div className="flex items-center justify-between">
                         <div>
                             <p className="text-sm text-gray-500 dark:text-slate-400 font-medium">{t('user_management.total_staff')}</p>
-                            <h3 className="text-2xl font-bold text-gray-900 dark:text-white">{data?.length || 0}</h3>
+                            <h3 className="text-2xl font-bold text-gray-900 dark:text-white">
+                                {data?.filter(u => !isInformaticien || u.role === Role.INFIRMIER).length || 0}
+                            </h3>
                         </div>
                         <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center text-blue-600">
                             <Users className="w-6 h-6" />
@@ -198,19 +208,21 @@ const UserManagementPage: React.FC = () => {
                             onChange={(e) => setSearchTerm(e.target.value)}
                         />
                     </div>
-                    <div className="flex items-center gap-2">
-                        <Filter className="w-4 h-4 text-gray-400 mr-1" />
-                        <select
-                            className="input-field h-10 py-0 text-sm w-40"
-                            value={filterRole}
-                            onChange={(e) => setFilterRole(e.target.value as any)}
-                        >
-                            <option value="ALL">{t('user_management.all_roles')}</option>
-                            {Object.values(Role).map((val) => (
-                                <option key={val} value={val}>{t(`roles.${val.toLowerCase()}`)}</option>
-                            ))}
-                        </select>
-                    </div>
+                    {!isInformaticien && (
+                        <div className="flex items-center gap-2">
+                            <Filter className="w-4 h-4 text-gray-400 mr-1" />
+                            <select
+                                className="input-field h-10 py-0 text-sm w-40"
+                                value={filterRole}
+                                onChange={(e) => setFilterRole(e.target.value as any)}
+                            >
+                                <option value="ALL">{t('user_management.all_roles')}</option>
+                                {Object.values(Role).map((val) => (
+                                    <option key={val} value={val}>{t(`roles.${val.toLowerCase()}`)}</option>
+                                ))}
+                            </select>
+                        </div>
+                    )}
                 </div>
 
                 <div className="overflow-x-auto">
@@ -282,13 +294,15 @@ const UserManagementPage: React.FC = () => {
                                         <td className="px-6 py-4 text-right">
                                             <div className="flex items-center justify-end gap-2">
                                                 {/* Edit info button */}
-                                                <button
-                                                    onClick={() => setEditUserId(user._id)}
-                                                    className="p-1.5 cursor-pointer text-primary-600 dark:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/30 rounded-lg transition-colors border border-primary-100 dark:border-primary-800/50"
-                                                    title="Modifier les informations"
-                                                >
-                                                    <Pencil className="w-4 h-4" />
-                                                </button>
+                                                {!isInformaticien && (
+                                                    <button
+                                                        onClick={() => setEditUserId(user._id)}
+                                                        className="p-1.5 cursor-pointer text-primary-600 dark:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/30 rounded-lg transition-colors border border-primary-100 dark:border-primary-800/50"
+                                                        title="Modifier les informations"
+                                                    >
+                                                        <Pencil className="w-4 h-4" />
+                                                    </button>
+                                                )}
                                                 {!user.isActive && (
                                                     <button
                                                         onClick={() => approveMutation.mutate(user._id)}
@@ -308,23 +322,25 @@ const UserManagementPage: React.FC = () => {
                                                     </button>
                                                 )}
 
-                                                <div className="relative group">
-                                                    <button className="p-2.5 cursor-pointer text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 rounded-xl hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-all border border-transparent hover:border-gray-200 dark:hover:border-slate-700">
-                                                        <MoreVertical className="w-5 h-5" />
-                                                    </button>
-                                                    <div className="absolute right-0 top-full mt-1 w-48 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl shadow-xl z-20 invisible group-hover:visible animate-in fade-in slide-in-from-top-2">
-                                                        <p className="px-4 py-2 text-[10px] font-bold text-gray-400 dark:text-slate-500 uppercase tracking-widest border-b border-gray-50 dark:border-slate-700">{t('user_management.change_role')}</p>
-                                                        {Object.values(Role).map((role) => (
-                                                            <button
-                                                                key={role}
-                                                                onClick={() => changeRoleMutation.mutate({ id: user._id, role: role as Role })}
-                                                                className="w-full cursor-pointer text-left px-4 py-2 text-xs text-gray-700 dark:text-slate-300 hover:bg-primary-50 dark:hover:bg-primary-900/20 hover:text-primary-700 dark:hover:text-primary-400 transition-colors first:rounded-t-none last:rounded-b-none"
-                                                            >
-                                                                {t(`roles.${role.toLowerCase()}`)}
-                                                            </button>
-                                                        ))}
+                                                {!isInformaticien && (
+                                                    <div className="relative group">
+                                                        <button className="p-2.5 cursor-pointer text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 rounded-xl hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-all border border-transparent hover:border-gray-200 dark:hover:border-slate-700">
+                                                            <MoreVertical className="w-5 h-5" />
+                                                        </button>
+                                                        <div className="absolute right-0 top-full mt-1 w-48 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl shadow-xl z-20 invisible group-hover:visible animate-in fade-in slide-in-from-top-2">
+                                                            <p className="px-4 py-2 text-[10px] font-bold text-gray-400 dark:text-slate-500 uppercase tracking-widest border-b border-gray-50 dark:border-slate-700">{t('user_management.change_role')}</p>
+                                                            {Object.values(Role).map((role) => (
+                                                                <button
+                                                                    key={role}
+                                                                    onClick={() => changeRoleMutation.mutate({ id: user._id, role: role as Role })}
+                                                                    className="w-full cursor-pointer text-left px-4 py-2 text-xs text-gray-700 dark:text-slate-300 hover:bg-primary-50 dark:hover:bg-primary-900/20 hover:text-primary-700 dark:hover:text-primary-400 transition-colors first:rounded-t-none last:rounded-b-none"
+                                                                >
+                                                                    {t(`roles.${role.toLowerCase()}`)}
+                                                                </button>
+                                                            ))}
+                                                        </div>
                                                     </div>
-                                                </div>
+                                                )}
                                             </div>
                                         </td>
                                     </tr>

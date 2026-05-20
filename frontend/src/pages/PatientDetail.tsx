@@ -26,7 +26,7 @@ const PatientDetailPage: React.FC = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { t, i18n } = useTranslation();
-  const { canViewConsultations, isAdmin, isDoctor } = usePermissions();
+  const { canViewConsultations, isAdmin, isDoctor, isSecretaire } = usePermissions();
   const [isEditing, setIsEditing] = useState(false);
   const [isPrescriptionModalOpen, setIsPrescriptionModalOpen] = useState(false);
   const [selectedConsultationId, setSelectedConsultationId] = useState<string | null>(null);
@@ -144,6 +144,7 @@ const PatientDetailPage: React.FC = () => {
       email: data.email,
       address: data.address,
       birthDate: data.birthDate,
+      bloodGroup: data.bloodGroup,
     });
   };
 
@@ -190,7 +191,7 @@ const PatientDetailPage: React.FC = () => {
                 <span className="text-xs font-mono text-teal-700 bg-teal-50 px-3 py-1.5 rounded-lg font-semibold">
                   {p.dossierNumber}
                 </span>
-                {!isEditing && (isDoctor || isAdmin) && (
+                {!isEditing && (isDoctor || isAdmin || isSecretaire) && (
                   <button onClick={() => setIsEditing(true)} className="btn-secondary text-sm py-2">
                     <Edit2 className="w-3.5 h-3.5" /> {t('common.edit')}
                   </button>
@@ -249,11 +250,25 @@ const PatientDetailPage: React.FC = () => {
               />
               {errors.birthDate && <p className="text-red-500 text-xs mt-1">{errors.birthDate.message}</p>}
             </div>
-            <div>
-              <label className="label">{t('common.address') || 'Adresse'}</label>
-              <input className="input-field" {...register('address')} />
-            </div>
-            <div className="sm:col-span-2 flex justify-end gap-3">
+             <div>
+               <label className="label">{t('common.address') || 'Adresse'}</label>
+               <input className="input-field" {...register('address')} />
+             </div>
+             <div>
+               <label className="label">Group Sanguin</label>
+               <select className="input-field" {...register('bloodGroup')}>
+                 <option value="">Sélectionner</option>
+                 <option value="A+">A+</option>
+                 <option value="A-">A-</option>
+                 <option value="B+">B+</option>
+                 <option value="B-">B-</option>
+                 <option value="AB+">AB+</option>
+                 <option value="AB-">AB-</option>
+                 <option value="O+">O+</option>
+                 <option value="O-">O-</option>
+               </select>
+             </div>
+             <div className="sm:col-span-2 flex justify-end gap-3">
               <button type="button" onClick={() => setIsEditing(false)} className="btn-secondary">
                 <X className="w-4 h-4" /> {t('common.cancel')}
               </button>

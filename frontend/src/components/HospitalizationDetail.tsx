@@ -8,6 +8,7 @@ import {
 import MedicalViewer from './MedicalViewer';
 import AIAnalysisPanel from './AIAnalysisPanel';
 import RapportMedical from "./RapportMedical";
+import { usePermissions } from '../hooks/usePermissions';
 
 const API_BASE = (import.meta as any).env.VITE_API_URL || 'http://localhost:5005';
 
@@ -282,6 +283,7 @@ const StudiesThumbs: React.FC<{ studies: IImagingStudy[]; hospitalizationId: str
 //  MAIN COMPONENT
 // ─────────────────────────────────────────────────────────────────────────────
 const HospitalizationDetail: React.FC<Props> = ({ hospitalization: h, patientData: pd, onClose, onEdit }) => {
+  const { isAdmin } = usePermissions();
   const [svOpen,  setSvOpen]  = useState(false);
   const [svFiles, setSvFiles] = useState<IImagingFile[]>([]);
   const [svIdx,   setSvIdx]   = useState(0);
@@ -532,12 +534,14 @@ const HospitalizationDetail: React.FC<Props> = ({ hospitalization: h, patientDat
                 </div>
 
                 {/* ══ PRINT BUTTON at the bottom of the document ══ */}
-                <div className="print-btn-bar screen-only">
-                  <button onClick={() => window.print()} className="btn-print-bottom">
-                    <Printer style={{ width: '17px', height: '17px' }} />
-                    Imprimer le dossier
-                  </button>
-                </div>
+                {isAdmin && (
+                  <div className="print-btn-bar screen-only">
+                    <button onClick={() => window.print()} className="btn-print-bottom">
+                      <Printer style={{ width: '17px', height: '17px' }} />
+                      Imprimer le dossier
+                    </button>
+                  </div>
+                )}
               </>
             )}
 

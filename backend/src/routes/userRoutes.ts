@@ -15,17 +15,16 @@ import { Role } from '../models/User';
 
 const router = Router();
 
-// All routes here require Admin (Super Senior)
+// All routes here require Admin or Informaticien
 router.use(authenticate);
-router.use(requireRoles(Role.ADMIN));
 
-router.post('/', createUser);
-router.get('/pending', getPendingUsers);
-router.get('/', getAllUsers);
-router.get('/:id', getUserById);
-router.put('/:id', updateUser);
-router.patch('/:id/approve', approveUser);
-router.patch('/:id/role', updateUserRole);
-router.patch('/:id/terminate', terminateUser);
+router.post('/', requireRoles(Role.ADMIN), createUser);
+router.get('/pending', requireRoles(Role.ADMIN), getPendingUsers);
+router.get('/', requireRoles(Role.ADMIN, Role.INFORMATICIEN), getAllUsers);
+router.get('/:id', requireRoles(Role.ADMIN, Role.INFORMATICIEN), getUserById);
+router.put('/:id', requireRoles(Role.ADMIN), updateUser);
+router.patch('/:id/approve', requireRoles(Role.ADMIN, Role.INFORMATICIEN), approveUser);
+router.patch('/:id/role', requireRoles(Role.ADMIN), updateUserRole);
+router.patch('/:id/terminate', requireRoles(Role.ADMIN, Role.INFORMATICIEN), terminateUser);
 
 export default router;

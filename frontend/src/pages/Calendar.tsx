@@ -9,7 +9,10 @@ import {
   Clock,
   User as UserIcon,
   LayoutGrid,
-  Columns
+  Columns,
+  X,
+  Eye,
+  ExternalLink,
 } from 'lucide-react';
 import {
   format,
@@ -49,6 +52,7 @@ const CalendarPage: React.FC = () => {
   const [view, setView] = useState<'month' | 'week'>('month');
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedDay, setSelectedDay] = useState<Date | null>(new Date());
+  const [selectedRdv, setSelectedRdv] = useState<RendezVous | null>(null);
 
   const locales: Record<string, Locale> = { fr, ar, en: enUS };
   const currentLocale = locales[i18n.language.substring(0, 2)] || enUS;
@@ -203,7 +207,7 @@ const CalendarPage: React.FC = () => {
                             className={`px-2 py-1 rounded-lg text-[10px] font-bold truncate transition-all hover:brightness-95 active:scale-95 border-l-2 ${STATUS_INDICATOR_COLORS[rdv.status]} ${RdvStatusColors[rdv.status]}`}
                             onClick={(e) => {
                               e.stopPropagation();
-                              navigate(`/appointments/${rdv._id}`);
+                              setSelectedRdv(rdv);
                             }}
                           >
                             {format(new Date(rdv.dateTime), 'HH:mm')} {(rdv.patient as Patient)?.lastName}
@@ -263,7 +267,10 @@ const CalendarPage: React.FC = () => {
                           return (
                             <div
                               key={rdv._id}
-                              onClick={() => navigate(`/appointments/${rdv._id}`)}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setSelectedRdv(rdv);
+                              }}
                               style={{
                                 top: `${top}px`,
                                 height: `${height}px`,
@@ -311,7 +318,7 @@ const CalendarPage: React.FC = () => {
                 getRdvsForDay(selectedDay).sort((a, b) => new Date(a.dateTime).getTime() - new Date(b.dateTime).getTime()).map(rdv => (
                   <div
                     key={rdv._id}
-                    onClick={() => navigate(`/appointments/${rdv._id}`)}
+                    onClick={() => setSelectedRdv(rdv)}
                     className="group bg-white hover:bg-primary-50/50 p-4 rounded-2xl border border-gray-100 hover:border-primary-200 transition-all cursor-pointer shadow-sm hover:shadow-md"
                   >
                     <div className="flex justify-between items-start mb-2">
@@ -357,6 +364,138 @@ const CalendarPage: React.FC = () => {
             </div>
           </div>
 
+            {/* ── APPOINTMENT DETAILS DIALOG ── */}
+            {selectedRdv && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-sm">
+                    <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 w-full max-w-md flex flex-col max-h-[92vh] sm:max-h-[88vh] animate-in fade-in zoom-in-95 duration-250">
+                        {/* Header */}
+                        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex-shrink-0">
+                            <div>
+                                <h3 className="text-sm font-bold text-slate-400 uppercase tracking-widest">
+                                    Détails du Rendez-vous
+                                </h3>
+                                <p className="text-xs text-slate-500 font-mono mt-0.5">ID: {selectedRdv._id}</p>
+                            </div>
+                            <button
+                                onClick={() => setSelectedRdv(null)}
+                                className="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                            >
+                                <X className="w-5 h-5 text-slate-500" />
+                            </button>
+                        </div>
+
+                        {/* Body */}
+                        <div className="overflow-y-auto flex-1 px-5 py-4 space-y-4 text-sm">
+                            {/* Patient Card */}
+                            <div className="bg-primary-50/30 dark:bg-slate-850 p-4 rounded-2xl border border-slate-100 dark:border-slate-800 flex items-center gap-3">
+                                <div className="w-10 h-10 rounded-xl bg-primary-100 dark:bg-primary-900/40 text-primary-600 dark:text-primary-400 flex items-center justify-center font-bold text-sm">
+                                    {(selectedRdv.patient as unknown as Patient)?.firstName?.charAt(0)}
+                                    {(selectedRdv.patient as unknown as Patient)?.lastName?.charAt(0)}
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                    <p className="font-bold text-slate-800 dark:text-slate-200 truncate">
+                                        {(selectedRdv.patient as unknown as Patient)?.firstName} {(selectedRdv.patient as unknown as Patient)?.lastName}
+                                    </p>
+                                    <p className="text-[10px] text-slate-400 font-mono mt-0.5">
+                                        {(selectedRdv.patient as unknown as Patient)?.dossierNumber || 'Sans Dossier'}
+                                    </p>
+                                </div>
+                                <button
+                                    onClick={() => {
+                                        const pId = (selectedRdv.patient as any)?._id || (selectedRdv.patient as any);
+                                        navigate(`/patients/${pId}`);
+                                    }}
+                                    className="p-1.5 bg-white dark:bg-slate-800 rounded-lg hover:text-primary-500 border border-slate-100 dark:border-slate-750 transition-colors"
+                                    title="Fiche Patient"
+                                >
+                                    <Eye className="w-4 h-4" />
+                                </button>
+                            </div>
+
+                            {/* Details Grid */}
+                            <div className="space-y-3">
+                                <div className="flex justify-between items-center py-2 border-b border-slate-100 dark:border-slate-850">
+                                    <span className="text-slate-400 font-medium">Statut</span>
+                                    <span className={`px-2.5 py-0.5 rounded-lg text-xs font-black uppercase tracking-wider ${RdvStatusColors[selectedRdv.status]}`}>
+                                        {RdvStatusLabels[selectedRdv.status]}
+                                    </span>
+                                </div>
+
+                                <div className="flex justify-between items-center py-2 border-b border-slate-100 dark:border-slate-850">
+                                    <span className="text-slate-400 font-medium">Date & Heure</span>
+                                    <span className="font-bold text-slate-800 dark:text-slate-200">
+                                        {format(new Date(selectedRdv.dateTime), 'dd MMMM yyyy à HH:mm', { locale: fr })}
+                                    </span>
+                                </div>
+
+                                <div className="flex justify-between items-center py-2 border-b border-slate-100 dark:border-slate-850">
+                                    <span className="text-slate-400 font-medium">Durée</span>
+                                    <span className="font-semibold text-slate-700 dark:text-slate-350">{selectedRdv.duration || 30} minutes</span>
+                                </div>
+
+                                <div className="flex justify-between items-center py-2 border-b border-slate-100 dark:border-slate-850">
+                                    <span className="text-slate-400 font-medium">Médecin</span>
+                                    <span className="font-semibold text-slate-700 dark:text-slate-350">
+                                        Dr. {(selectedRdv.medecin as unknown as User)?.firstName} {(selectedRdv.medecin as unknown as User)?.lastName}
+                                    </span>
+                                </div>
+
+                                <div className="flex justify-between items-center py-2 border-b border-slate-100 dark:border-slate-850">
+                                    <span className="text-slate-400 font-medium">Service</span>
+                                    <span className="font-semibold text-slate-700 dark:text-slate-350">
+                                        {(selectedRdv.service as any)?.name || 'Médecine / Spécialité'}
+                                    </span>
+                                </div>
+                            </div>
+
+                            {/* Motif & Notes */}
+                            <div className="space-y-2 pt-1">
+                                <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Motif de consultation</h4>
+                                <div className="p-3 bg-slate-50 dark:bg-slate-950/20 border border-slate-100 dark:border-slate-850 rounded-xl text-slate-700 dark:text-slate-300 font-medium">
+                                    {selectedRdv.motif}
+                                </div>
+                            </div>
+
+                            {selectedRdv.notes && (
+                                <div className="space-y-2">
+                                    <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Notes additionnelles</h4>
+                                    <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed pl-1">{selectedRdv.notes}</p>
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Footer */}
+                        <div className="flex items-center justify-end gap-2 px-5 py-4 border-t border-slate-100 dark:border-slate-800 flex-shrink-0 bg-slate-50/50 dark:bg-slate-800/50 rounded-b-3xl">
+                            <button
+                                onClick={() => setSelectedRdv(null)}
+                                className="btn-secondary btn-sm px-4"
+                            >
+                                Fermer
+                            </button>
+                            <button
+                                onClick={() => {
+                                    setSelectedRdv(null);
+                                    navigate(`/appointments/${selectedRdv._id}`);
+                                }}
+                                className="btn-primary btn-sm px-4 flex items-center gap-1.5 bg-amber-500 hover:bg-amber-600 border-none"
+                            >
+                                <ExternalLink className="w-3.5 h-3.5" /> Modifier
+                            </button>
+                            {['CONFIRME', 'PLANIFIE'].includes(selectedRdv.status) && (
+                                <button
+                                    onClick={() => {
+                                        setSelectedRdv(null);
+                                        navigate(`/consultations/new?rdvId=${selectedRdv._id}`);
+                                    }}
+                                    className="btn-primary btn-sm px-4 flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-600 border-none"
+                                >
+                                    + Consultation
+                                </button>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
       </div>
     </div>

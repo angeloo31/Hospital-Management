@@ -37,7 +37,7 @@ const Sidebar: React.FC<SidebarProps> = ({
   setMobileOpen,
 }) => {
   const { user, logout } = useAuth();
-  const { isDoctor, isSecretaire, isAdmin } = usePermissions();
+  const { isDoctor, isSecretaire, isAdmin, isInformaticien } = usePermissions();
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [loggingOut, setLoggingOut] = useState(false);
@@ -64,13 +64,12 @@ const Sidebar: React.FC<SidebarProps> = ({
         { to: '/planning',     icon: CalendarClock,   label: 'Planning de Garde',                                        always: true },
         { to: '/patients',     icon: Users,         label: t('nav.patients'),                                        always: true },
         { to: '/consultations',icon: FileText,      label: t('nav.consultations', { defaultValue: 'Consultations' }), show: !isSecretaire },
-        { to: '/prescriptions',icon: Pill,          label: t('ordonnance.title', { defaultValue: 'Ordonnances' }),   show: !isSecretaire },
       ],
     },
     {
       label: 'Administration',
       items: [
-        { to: '/admin/users',  icon: ShieldCheck, label: t('nav.users'),                                             show: isAdmin },
+        { to: '/admin/users',  icon: ShieldCheck, label: t('nav.users'),                                             show: isAdmin || isInformaticien },
         { to: '/admin/logs',   icon: Activity,    label: t('nav.activity_logs', { defaultValue: "Journal d'activité" }), show: isAdmin },
       ],
     },

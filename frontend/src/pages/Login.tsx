@@ -15,10 +15,11 @@ interface LoginForm {
 }
 
 const DEMO_ACCOUNTS = [
-  { role: 'Administrateur', email: 'admin@hospital.dz',      color: 'bg-red-50 text-red-700 border-red-200 hover:bg-red-100 dark:bg-red-900/20 dark:text-red-400 dark:border-red-800 dark:hover:bg-red-900/30' },
-  { role: 'Médecin Senior', email: 'senior@hospital.dz',     color: 'bg-primary-50 text-primary-700 border-primary-200 hover:bg-primary-100 dark:bg-primary-900/20 dark:text-primary-400 dark:border-primary-800 dark:hover:bg-primary-900/30' },
-  { role: 'Médecin Junior', email: 'junior@hospital.dz',     color: 'bg-cyan-50 text-cyan-700 border-cyan-200 hover:bg-cyan-100 dark:bg-cyan-900/20 dark:text-cyan-400 dark:border-cyan-800 dark:hover:bg-cyan-900/30' },
-  { role: 'Secrétaire',     email: 'secretaire@hospital.dz', color: 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100 dark:bg-amber-900/20 dark:text-amber-400 dark:border-amber-800 dark:hover:bg-amber-900/30' },
+  { role: 'Administrateur', email: 'bourabainekhadidj@yahoo.fr', color: 'bg-red-50 text-red-700 border-red-200 hover:bg-red-100 dark:bg-red-900/20 dark:text-red-400 dark:border-red-800 dark:hover:bg-red-900/30' },
+  { role: 'Informaticien',  email: 'informaticien@hospital.dz',  color: 'bg-purple-50 text-purple-700 border-purple-200 hover:bg-purple-100 dark:bg-purple-900/20 dark:text-purple-400 dark:border-purple-800 dark:hover:bg-purple-900/30' },
+  { role: 'Médecin Senior', email: 'senior@hospital.dz',        color: 'bg-primary-50 text-primary-700 border-primary-200 hover:bg-primary-100 dark:bg-primary-900/20 dark:text-primary-400 dark:border-primary-800 dark:hover:bg-primary-900/30' },
+  { role: 'Médecin Junior', email: 'junior@hospital.dz',        color: 'bg-cyan-50 text-cyan-700 border-cyan-200 hover:bg-cyan-100 dark:bg-cyan-900/20 dark:text-cyan-400 dark:border-cyan-800 dark:hover:bg-cyan-900/30' },
+  { role: 'Secrétaire',     email: 'secretaire@hospital.dz',    color: 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100 dark:bg-amber-900/20 dark:text-amber-400 dark:border-amber-800 dark:hover:bg-amber-900/30' },
 ];
 
 const FEATURES = [

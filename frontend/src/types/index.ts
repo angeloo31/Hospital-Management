@@ -4,6 +4,7 @@ export enum Role {
   MEDECIN = 'MEDECIN',
   SECRETAIRE = 'SECRETAIRE',
   INFIRMIER = 'INFIRMIER',
+  INFORMATICIEN = 'INFORMATICIEN',
 }
 
 export enum Grade {
@@ -417,6 +418,7 @@ export const RoleLabels: Record<Role, string> = {
   MEDECIN: 'Médecin',
   SECRETAIRE: 'Secrétaire',
   INFIRMIER: 'Infirmier',
+  INFORMATICIEN: 'Informaticien',
 };
 
 export const RoleColors: Record<Role, string> = {
@@ -424,4 +426,5 @@ export const RoleColors: Record<Role, string> = {
   MEDECIN: 'bg-blue-100 text-blue-700',
   SECRETAIRE: 'bg-orange-100 text-orange-700',
   INFIRMIER: 'bg-teal-100 text-teal-700',
+  INFORMATICIEN: 'bg-purple-100 text-purple-700',
 };

@@ -29,6 +29,7 @@ const ROLES = [
   { value: Role.MEDECIN,    label: 'Médecin',    desc: 'Consultation & prescriptions', color: 'border-primary-300 bg-primary-50 text-primary-700' },
   { value: Role.SECRETAIRE, label: 'Secrétaire', desc: 'Gestion des RDV',               color: 'border-amber-300 bg-amber-50 text-amber-700' },
   { value: Role.INFIRMIER,  label: 'Infirmier',  desc: 'Soins aux patients',            color: 'border-cyan-300 bg-cyan-50 text-cyan-700' },
+  { value: Role.INFORMATICIEN, label: 'Informaticien', desc: 'Gestion des comptes',     color: 'border-purple-300 bg-purple-50 text-purple-700' },
 ];
 
 const SignupPage: React.FC = () => {
@@ -210,11 +211,17 @@ const SignupPage: React.FC = () => {
                 <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
                 <input
                   type="tel"
-                  placeholder="+213 5XX XX XX XX"
-                  className="input-field pl-10"
-                  {...register('phone')}
+                  placeholder="05XXXXXXXX / 06XXXXXXXX..."
+                  className={`input-field pl-10 ${errors.phone ? 'input-error' : ''}`}
+                  {...register('phone', {
+                    pattern: {
+                      value: /^0(5|6|7|[234])[0-9]{8}$/,
+                      message: 'Numéro algérien valide requis (10 chiffres, ex: 05XXXXXXXX)'
+                    }
+                  })}
                 />
               </div>
+              {errors.phone && <p className="text-xs text-danger-500 mt-1">{errors.phone.message}</p>}
             </div>
 
             {/* Role selector */}
@@ -223,7 +230,7 @@ const SignupPage: React.FC = () => {
                 <Briefcase className="w-3 h-3 inline mr-1" />
                 {t('signup.choose_role', 'Rôle professionnel')}
               </label>
-              <div className="grid grid-cols-3 gap-3 mt-1">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-1">
                 {ROLES.map((r) => (
                   <label
                     key={r.value}

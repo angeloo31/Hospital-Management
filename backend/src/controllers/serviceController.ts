@@ -28,8 +28,8 @@ export const createService = async (req: any, res: Response): Promise<void> => {
     try {
         const { nomService, chefDeServiceId } = req.body;
         
-        if (!nomService || !chefDeServiceId) {
-            res.status(400).json({ message: 'Nom du service et Chef de service requis' });
+        if (!nomService) {
+            res.status(400).json({ message: 'Nom du service requis' });
             return;
         }
 

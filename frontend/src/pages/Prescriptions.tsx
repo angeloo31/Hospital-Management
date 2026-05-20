@@ -3,7 +3,6 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { 
     Search, 
-    Filter, 
     FileText, 
     User, 
     Printer, 
@@ -13,9 +12,12 @@ import {
     Calendar,
     ClipboardList,
     Plus,
-    Clock
+    Clock,
+    ChevronRight,
+    X,
+    AlertCircle,
 } from 'lucide-react';
-import { ordonnanceApi } from '../services/api';
+import { ordonnanceApi, patientApi, consultationApi } from '../services/api';
 import { Ordonnance, Patient, User as UserType } from '../types';
 import { format } from 'date-fns';
 import { fr, enUS, arSA } from 'date-fns/locale';
@@ -35,6 +37,42 @@ const PrescriptionsPage: React.FC = () => {
     const [searchTerm, setSearchTerm] = useState('');
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingOrdonnance, setEditingOrdonnance] = useState<Ordonnance | null>(null);
+
+    // ── New Prescription Wizard ──────────────────────────────────────────────
+    type WizardStep = 'patient' | 'consultation' | 'write';
+    const [wizardOpen, setWizardOpen] = useState(false);
+    const [wizardStep, setWizardStep] = useState<WizardStep>('patient');
+    const [wizardPatient, setWizardPatient] = useState<Patient | null>(null);
+    const [wizardConsultationId, setWizardConsultationId] = useState('');
+    const [wizardPatientSearch, setWizardPatientSearch] = useState('');
+
+    const { data: allPatients } = useQuery({
+        queryKey: ['patients-list'],
+        queryFn: () => patientApi.getAll().then(r => r.data.patients as Patient[]),
+        enabled: wizardOpen && wizardStep === 'patient',
+    });
+
+    const { data: patientConsultations, isLoading: consultLoading } = useQuery({
+        queryKey: ['consultations-for-patient', wizardPatient?._id],
+        queryFn: () => consultationApi.getByPatient(wizardPatient!._id).then(r => r.data.consultations as any[]),
+        enabled: !!wizardPatient && wizardStep === 'consultation',
+    });
+
+    const createMutation = useMutation({
+        mutationFn: (data: any) => ordonnanceApi.create(data),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['ordonnances-global'] });
+            closeWizard();
+        },
+    });
+
+    const closeWizard = () => {
+        setWizardOpen(false);
+        setWizardStep('patient');
+        setWizardPatient(null);
+        setWizardConsultationId('');
+        setWizardPatientSearch('');
+    };
 
     const { data, isLoading } = useQuery({
         queryKey: ['ordonnances-global'],
@@ -85,7 +123,7 @@ const PrescriptionsPage: React.FC = () => {
                 </div>
                 {(isDoctor || isAdmin) && (
                     <button 
-                        onClick={() => navigate('/consultations')} 
+                        onClick={() => { setWizardOpen(true); setWizardStep('patient'); }} 
                         className="btn-primary"
                     >
                         <Plus className="w-4 h-4" /> {t('ordonnance.add', { defaultValue: 'Nouvelle Prescription' })}
@@ -223,6 +261,195 @@ const PrescriptionsPage: React.FC = () => {
                 )}
             </div>
 
+            {/* ── NEW PRESCRIPTION WIZARD ── */}
+            {wizardOpen && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-sm">
+                    <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 w-full max-w-lg flex flex-col max-h-[92vh] sm:max-h-[88vh]">
+                        {/* Header */}
+                        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-700 flex-shrink-0">
+                            <div>
+                                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                                    Nouvelle Prescription : Étape {wizardStep === 'patient' ? '1/2' : '2/2'}
+                                </h3>
+                                <p className="text-xs text-slate-500 mt-0.5">
+                                    {wizardStep === 'patient' 
+                                        ? 'Sélectionnez le patient concerné' 
+                                        : `Sélectionnez la consultation de ${wizardPatient?.firstName} ${wizardPatient?.lastName}`
+                                    }
+                                </p>
+                            </div>
+                            <button
+                                onClick={closeWizard}
+                                className="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                            >
+                                <X className="w-5 h-5 text-slate-500" />
+                            </button>
+                        </div>
+
+                        {/* Body */}
+                        <div className="overflow-y-auto flex-1 px-5 py-4 space-y-4">
+                            {wizardStep === 'patient' && (
+                                <div className="space-y-4">
+                                    <div className="relative">
+                                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                                        <input
+                                            type="text"
+                                            className="input-field pl-9 py-2 text-sm"
+                                            placeholder="Rechercher un patient par nom..."
+                                            value={wizardPatientSearch}
+                                            onChange={(e) => setWizardPatientSearch(e.target.value)}
+                                            autoFocus
+                                        />
+                                    </div>
+
+                                    <div className="space-y-2 max-h-[40vh] overflow-y-auto pr-1">
+                                        {(allPatients ?? [])
+                                            .filter(p => `${p.firstName} ${p.lastName}`.toLowerCase().includes(wizardPatientSearch.toLowerCase()) || p.dossierNumber.toLowerCase().includes(wizardPatientSearch.toLowerCase()))
+                                            .slice(0, 15)
+                                            .map(p => (
+                                                <button
+                                                    key={p._id}
+                                                    onClick={() => {
+                                                        setWizardPatient(p);
+                                                        setWizardStep('consultation');
+                                                    }}
+                                                    className="w-full flex items-center justify-between p-3 rounded-xl border border-slate-100 dark:border-slate-850 hover:border-primary-300 hover:bg-primary-50/20 dark:hover:bg-primary-950/10 text-left transition-all group"
+                                                >
+                                                    <div className="flex items-center gap-3">
+                                                        <div className="w-9 h-9 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center font-bold text-slate-600 dark:text-slate-300">
+                                                            {p.firstName.charAt(0)}{p.lastName.charAt(0)}
+                                                        </div>
+                                                        <div>
+                                                            <p className="text-xs font-bold text-slate-800 dark:text-slate-200 group-hover:text-primary-600 dark:group-hover:text-primary-400">
+                                                                {p.firstName} {p.lastName}
+                                                            </p>
+                                                            <p className="text-[10px] text-slate-400 font-mono mt-0.5">{p.dossierNumber}</p>
+                                                        </div>
+                                                    </div>
+                                                    <ChevronRight className="w-4 h-4 text-slate-400 group-hover:translate-x-0.5 transition-transform" />
+                                                </button>
+                                            ))}
+                                        {(allPatients ?? []).length === 0 && (
+                                            <p className="text-center py-6 text-xs text-slate-400">Aucun patient trouvé.</p>
+                                        )}
+                                    </div>
+                                </div>
+                            )}
+
+                            {wizardStep === 'consultation' && (
+                                <div className="space-y-4">
+                                    <div className="bg-slate-50 dark:bg-slate-800/40 p-3 rounded-xl border border-slate-100 dark:border-slate-800 flex items-center gap-3">
+                                        <div className="w-8 h-8 rounded-full bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center text-primary-600 font-bold text-xs">
+                                            {wizardPatient?.firstName.charAt(0)}{wizardPatient?.lastName.charAt(0)}
+                                        </div>
+                                        <div>
+                                            <p className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                                                Patient : {wizardPatient?.firstName} {wizardPatient?.lastName}
+                                            </p>
+                                            <p className="text-[10px] text-slate-400">Dossier : {wizardPatient?.dossierNumber}</p>
+                                        </div>
+                                        <button
+                                            onClick={() => {
+                                                setWizardPatient(null);
+                                                setWizardStep('patient');
+                                            }}
+                                            className="ml-auto text-[10px] font-bold text-primary-500 hover:underline"
+                                        >
+                                            Modifier
+                                        </button>
+                                    </div>
+
+                                    {consultLoading ? (
+                                        <div className="flex justify-center py-8">
+                                            <Loader2 className="w-6 h-6 animate-spin text-primary-500" />
+                                        </div>
+                                    ) : (patientConsultations ?? []).length === 0 ? (
+                                        <div className="p-6 text-center border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-2xl">
+                                            <AlertCircle className="w-8 h-8 text-amber-500 mx-auto mb-3" />
+                                            <h4 className="text-xs font-bold text-slate-700 dark:text-slate-350 mb-1">
+                                                Aucune consultation trouvée
+                                            </h4>
+                                            <p className="text-[10px] text-slate-500 dark:text-slate-400 mb-4 max-w-xs mx-auto">
+                                                Une ordonnance doit être liée à une consultation. Veuillez d'abord enregistrer une consultation pour ce patient.
+                                            </p>
+                                            <button
+                                                onClick={() => {
+                                                    closeWizard();
+                                                    navigate('/consultations/new');
+                                                }}
+                                                className="btn-primary btn-sm mx-auto"
+                                            >
+                                                Créer une consultation
+                                            </button>
+                                        </div>
+                                    ) : (
+                                        <div className="space-y-2 max-h-[40vh] overflow-y-auto pr-1">
+                                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">
+                                                Sélectionnez la consultation :
+                                            </p>
+                                            {(patientConsultations ?? []).map(c => (
+                                                <button
+                                                    key={c._id}
+                                                    onClick={() => {
+                                                        setWizardConsultationId(c._id);
+                                                        setWizardStep('write');
+                                                    }}
+                                                    className="w-full text-left p-3 rounded-xl border border-slate-100 dark:border-slate-800 hover:border-primary-300 hover:bg-primary-50/10 dark:hover:bg-primary-950/10 transition-all flex justify-between items-center group"
+                                                >
+                                                    <div>
+                                                        <p className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                                                            {format(new Date(c.createdAt || c.date), 'dd MMMM yyyy HH:mm', { locale: fr })}
+                                                        </p>
+                                                        <p className="text-[10px] text-slate-400 mt-1 line-clamp-1">
+                                                            {c.reason || 'Consultation générale'}
+                                                        </p>
+                                                    </div>
+                                                    <ChevronRight className="w-4 h-4 text-slate-400 group-hover:translate-x-0.5 transition-transform" />
+                                                </button>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Footer */}
+                        <div className="flex items-center justify-end gap-2 px-5 py-4 border-t border-slate-100 dark:border-slate-700 flex-shrink-0 bg-slate-50/50 dark:bg-slate-800/50 rounded-b-2xl">
+                            <button onClick={closeWizard} className="btn-secondary btn-sm px-4">
+                                Annuler
+                            </button>
+                            {wizardStep === 'consultation' && (
+                                <button
+                                    onClick={() => setWizardStep('patient')}
+                                    className="btn-primary btn-sm px-4"
+                                >
+                                    Retour
+                                </button>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* ── PRESCRIPTION MODAL (WRITE STEP) ── */}
+            {wizardOpen && wizardStep === 'write' && wizardPatient && wizardConsultationId && (
+                <PrescriptionModal
+                    isOpen={true}
+                    onClose={closeWizard}
+                    onSubmit={(data) => {
+                        createMutation.mutate(data);
+                    }}
+                    isSubmitting={createMutation.isPending}
+                    patientId={wizardPatient._id}
+                    consultationId={wizardConsultationId}
+                    patientName={`${wizardPatient.firstName} ${wizardPatient.lastName}`}
+                    initialMedications={[]}
+                    initialNotes=""
+                    isEdit={false}
+                />
+            )}
+
+            {/* ── EDIT ORDONNANCE MODAL ── */}
             {isModalOpen && editingOrdonnance && (
                 <PrescriptionModal
                     isOpen={isModalOpen}

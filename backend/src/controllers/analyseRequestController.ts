@@ -19,7 +19,7 @@ export const createAnalyseRequest = async (req: AuthRequest, res: Response): Pro
   try {
     const result = analyseRequestSchema.safeParse(req.body);
     if (!result.success) {
-      res.status(400).json({ message: result.error.issues[0].message, errors: result.error.issues });
+      res.status(400).json({ message: result.error.issues?.[0]?.message || 'Données invalides', errors: result.error.issues });
       return;
     }
 
@@ -74,7 +74,7 @@ export const updateAnalyseRequest = async (req: AuthRequest, res: Response): Pro
   try {
     const result = analyseRequestSchema.partial().safeParse(req.body);
     if (!result.success) {
-      res.status(400).json({ message: result.error.issues[0].message, errors: result.error.issues });
+      res.status(400).json({ message: result.error.issues?.[0]?.message || 'Données invalides', errors: result.error.issues });
       return;
     }
 

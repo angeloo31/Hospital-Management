@@ -1,9 +1,14 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Bell, Moon, Sun, Globe, Menu, Search, ChevronDown } from 'lucide-react';
+import { Bell, Moon, Sun, Globe, Menu, Search, ChevronDown, Clock, User, Calendar } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useTranslation } from 'react-i18next';
+import { useQuery } from '@tanstack/react-query';
+import { rdvApi } from '../../services/api';
+import { RendezVous, Patient } from '../../types';
+import { format } from 'date-fns';
+import { fr } from 'date-fns/locale';
 
 interface HeaderProps {
   setMobileOpen: (open: boolean) => void;
@@ -38,6 +43,27 @@ const Header: React.FC<HeaderProps> = ({ setMobileOpen }) => {
 
   const [notifOpen, setNotifOpen] = useState(false);
   const [langOpen,  setLangOpen]  = useState(false);
+
+  // Fetch today's appointments
+  const { data: todayRdvs } = useQuery({
+    queryKey: ['rdvs-today'],
+    queryFn: () => rdvApi.getToday().then(res => res.data.rdvs as RendezVous[]),
+    refetchInterval: 30_000, // Refetch every 30s
+    enabled: !!user,
+  });
+
+  // Filter for close/upcoming appointments within next 4 hours
+  const closeAppointments = React.useMemo(() => {
+    if (!todayRdvs) return [];
+    const now = new Date();
+    return todayRdvs.filter(rdv => {
+      if (rdv.status !== 'PLANIFIE' && rdv.status !== 'CONFIRME') return false;
+      const rdvTime = new Date(rdv.dateTime);
+      const diffMs = rdvTime.getTime() - now.getTime();
+      const diffHrs = diffMs / (1000 * 60 * 60);
+      return diffHrs >= -0.5 && diffHrs <= 4; // Happen within 30 min ago to 4 hours in future
+    });
+  }, [todayRdvs]);
 
   const notifRef = useRef<HTMLDivElement>(null);
   const langRef  = useRef<HTMLDivElement>(null);
@@ -156,8 +182,8 @@ const Header: React.FC<HeaderProps> = ({ setMobileOpen }) => {
           >
             <Bell className="w-4.5 h-4.5 text-slate-500 dark:text-slate-400" />
             {/* Unread dot */}
-            {0 > 0 && (
-              <span className="absolute top-2 right-2 w-2 h-2 bg-danger-500 rounded-full ring-2 ring-white dark:ring-slate-900" />
+            {closeAppointments.length > 0 && (
+              <span className="absolute top-2 right-2 w-2 h-2 bg-danger-500 rounded-full ring-2 ring-white dark:ring-slate-900 animate-pulse" />
             )}
           </button>
 
@@ -167,18 +193,58 @@ const Header: React.FC<HeaderProps> = ({ setMobileOpen }) => {
                 <p className="text-sm font-bold text-slate-900 dark:text-white">
                   {t('header.notifications', 'Notifications')}
                 </p>
-                <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
-                  0 nouveau
+                <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-danger-50 text-danger-600 dark:bg-danger-900/20 dark:text-danger-400">
+                  {closeAppointments.length} proche{closeAppointments.length !== 1 ? 's' : ''}
                 </span>
               </div>
-              <div className="empty-state py-12">
-                <div className="empty-state-icon w-12 h-12 rounded-xl">
-                  <Bell className="w-5 h-5 text-slate-400" />
-                </div>
-                <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
-                  {t('header.no_notifications', 'Aucune notification')}
-                </p>
-                <p className="text-xs text-slate-400 mt-1">Vous êtes à jour !</p>
+              <div className="max-h-[320px] overflow-y-auto divide-y divide-slate-100 dark:divide-slate-850">
+                {closeAppointments.length === 0 ? (
+                  <div className="empty-state py-12">
+                    <div className="empty-state-icon w-12 h-12 rounded-xl">
+                      <Bell className="w-5 h-5 text-slate-400" />
+                    </div>
+                    <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
+                      {t('header.no_notifications', 'Aucune notification')}
+                    </p>
+                    <p className="text-xs text-slate-400 mt-1">Aucun rendez-vous proche prévu.</p>
+                  </div>
+                ) : (
+                  closeAppointments.map((rdv) => {
+                    const pat = rdv.patient as unknown as Patient;
+                    const rdvTime = new Date(rdv.dateTime);
+                    return (
+                      <button
+                        key={rdv._id}
+                        onClick={() => {
+                          setNotifOpen(false);
+                          navigate('/calendar');
+                        }}
+                        className="w-full text-left p-4 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors flex gap-3 group"
+                      >
+                        <div className="w-8 h-8 rounded-lg bg-primary-50 dark:bg-primary-950/20 flex items-center justify-center text-primary-600 dark:text-primary-400 flex-shrink-0">
+                          <Clock className="w-4 h-4" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center justify-between">
+                            <p className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate group-hover:text-primary-600">
+                              {pat?.firstName} {pat?.lastName}
+                            </p>
+                            <span className="text-[10px] font-bold text-primary-500 font-mono">
+                              {format(rdvTime, 'HH:mm')}
+                            </span>
+                          </div>
+                          <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                            Motif : {rdv.motif}
+                          </p>
+                          <p className="text-[9px] text-slate-400 dark:text-slate-500 mt-1 flex items-center gap-1">
+                            <Calendar className="w-3.5 h-3.5" />
+                            Aujourd'hui, le {format(rdvTime, 'dd MMMM', { locale: fr })}
+                          </p>
+                        </div>
+                      </button>
+                    );
+                  })
+                )}
               </div>
             </div>
           )}

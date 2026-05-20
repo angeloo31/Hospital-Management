@@ -3,7 +3,7 @@ import { useAuth } from './useAuth';
 import { Role } from '../types';
 
 export const usePermissions = () => {
-  const { user, hasRole, isDoctor, isSenior, isSecretaire, isAdmin } = useAuth();
+  const { user, hasRole, isDoctor, isSenior, isSecretaire, isAdmin, isInformaticien } = useAuth();
 
   const canCreateRdv = useCallback(() => hasRole(Role.MEDECIN, Role.SECRETAIRE, Role.ADMIN), [hasRole]);
   const canDeleteRdv = useCallback(() => isSenior || isAdmin, [isSenior, isAdmin]);
@@ -39,6 +39,7 @@ export const usePermissions = () => {
       MEDECIN: 'Médecin',
       SECRETAIRE: 'Secrétaire',
       INFIRMIER: 'Infirmier',
+      INFORMATICIEN: 'Informaticien',
     };
     return labels[role] || role;
   }, []);
@@ -50,6 +51,7 @@ export const usePermissions = () => {
     isSenior,
     isSecretaire,
     isAdmin,
+    isInformaticien,
     hasRole,
     canCreateRdv,
     canDeleteRdv,

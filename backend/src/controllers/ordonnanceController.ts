@@ -78,8 +78,8 @@ export const getOrdonnanceById = async (req: AuthRequest, res: Response): Promis
   try {
     const { id } = req.params;
     const ordonnance = await Ordonnance.findById(id)
-      .populate('patient', 'firstName lastName dossierNumber')
-      .populate('medecin', 'firstName lastName specialite numeroOrdre');
+      .populate('patient', 'firstName lastName dossierNumber birthDate')
+      .populate('medecin', 'firstName lastName specialite numeroOrdre grade');
     
     if (!ordonnance) {
       res.status(404).json({ message: 'Ordonnance introuvable' });

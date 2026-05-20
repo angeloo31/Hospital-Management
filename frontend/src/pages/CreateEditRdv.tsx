@@ -222,10 +222,13 @@ export const CreateEditRdvPage: React.FC = () => {
                 </select>
                 <button
                   type="button"
-                  disabled={!newServiceName || !newServiceChef}
+                  disabled={!newServiceName}
                   onClick={async () => {
                     try {
-                      const res = await serviceApi.create({ nomService: newServiceName, chefDeServiceId: newServiceChef });
+                      const res = await serviceApi.create({ 
+                        nomService: newServiceName, 
+                        chefDeServiceId: newServiceChef || undefined 
+                      });
                       queryClient.invalidateQueries({ queryKey: ['services'] });
                       setValue('service', res.data.service._id);
                       setIsAddingService(false);
@@ -380,6 +383,7 @@ export const ConsultationCreatePage: React.FC = () => {
   const { canCreateConsultations } = usePermissions();
   const { t } = useTranslation();
   const [error, setError] = useState('');
+  const [rdvSearch, setRdvSearch] = useState('');
   const location = useLocation();
   const queryParams = new URLSearchParams(location.search);
   const patientId = queryParams.get('patientId');
@@ -411,11 +415,25 @@ export const ConsultationCreatePage: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ['rdv'] });
       queryClient.invalidateQueries({ queryKey: ['consultations'] });
       queryClient.invalidateQueries({ queryKey: ['patient-consultations'] });
-      navigate('/appointments');
+      navigate('/consultations');
     },
     onError: (err: AxiosError<{ message: string }>) => {
       setError(err.response?.data?.message || 'Erreur lors de la sauvegarde de la consultation');
     },
+  });
+
+  const todayStr = new Date().toDateString();
+  const filteredRdvs = rdvsData?.filter(rdv => {
+    if (rdv._id === rdvIdFromUrl) return true;
+    if (existingConsultation && (typeof existingConsultation.rendezvous === 'string' ? existingConsultation.rendezvous : (existingConsultation.rendezvous as any)?._id) === rdv._id) return true;
+    const rdvDateStr = new Date(rdv.dateTime).toDateString();
+    return rdvDateStr === todayStr;
+  });
+
+  const searchedRdvs = filteredRdvs?.filter(rdv => {
+    const p = rdv.patient as Patient;
+    const searchString = `${p?.firstName} ${p?.lastName} ${p?.dossierNumber || ''} ${rdv.motif || ''}`.toLowerCase();
+    return searchString.includes(rdvSearch.toLowerCase());
   });
 
   const { register, handleSubmit, reset, setValue, formState: { errors } } = useForm<CreateConsultationDto>({
@@ -460,7 +478,7 @@ export const ConsultationCreatePage: React.FC = () => {
 
   return (
     <div className="max-w-2xl mx-auto space-y-5">
-      <button onClick={() => navigate('/appointments')} className="btn-ghost px-0 text-gray-500">
+      <button onClick={() => navigate('/consultations')} className="btn-ghost px-0 text-gray-500">
         <ChevronLeft className="w-4 h-4" /> {t('common.back')}
       </button>
 
@@ -481,24 +499,31 @@ export const ConsultationCreatePage: React.FC = () => {
           className="space-y-5"
         >
           {/* RDV selection */}
-          <div>
+          <div className="space-y-2">
             <label className="label">{t('common.rdv', { defaultValue: 'Appointment' })} *</label>
+            <input
+              type="text"
+              placeholder="Rechercher par nom de patient, numéro de dossier..."
+              className="input-field text-sm mb-2"
+              value={rdvSearch}
+              onChange={(e) => setRdvSearch(e.target.value)}
+            />
             <select
               className={`input-field ${errors.rendezvous ? 'input-error' : ''}`}
               {...register('rendezvous', { required: t('consultations.select_rdv') })}
               disabled={rdvsLoading}
             >
               <option value="">{t('consultations.select_rdv')}</option>
-              {rdvsData?.map((rdv) => {
+              {searchedRdvs?.map((rdv) => {
                 const p = rdv.patient as Patient;
                 return (
                   <option key={rdv._id} value={rdv._id}>
-                    {p?.firstName} {p?.lastName} — {rdv.motif} ({format(new Date(rdv.dateTime), 'dd/MM HH:mm')})
+                    {p?.firstName} {p?.lastName} {p?.dossierNumber ? `(${p.dossierNumber})` : ''} — {rdv.motif} ({format(new Date(rdv.dateTime), 'dd/MM HH:mm')})
                   </option>
                 );
               })}
             </select>
-            {rdvsData?.length === 0 && !rdvsLoading && (
+            {searchedRdvs?.length === 0 && !rdvsLoading && (
               <p className="text-amber-600 text-xs mt-1 bg-amber-50 p-2 rounded-lg border border-amber-100 flex items-center gap-2">
                 <AlertCircle className="w-3 h-3" />
                 {patientId 
@@ -578,7 +603,7 @@ export const ConsultationCreatePage: React.FC = () => {
           </div>
 
           <div className="flex gap-3 pt-2">
-            <button type="button" onClick={() => navigate('/appointments')} className="btn-secondary flex-1">
+            <button type="button" onClick={() => navigate('/consultations')} className="btn-secondary flex-1">
               {t('common.cancel')}
             </button>
             <button type="submit" className="btn-primary flex-1" disabled={mutation.isPending}>

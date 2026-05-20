@@ -13,7 +13,7 @@ import { fr } from 'date-fns/locale';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery as useRQ, useMutation as useRM } from '@tanstack/react-query';
-import { onCallApi, authApi } from '../services/api';
+import { onCallApi, authApi, rdvApi } from '../services/api';
 import { User as UserType, Role } from '../types';
 import { useAuth } from '../hooks/useAuth';
 import { usePermissions } from '../hooks/usePermissions';
@@ -188,7 +188,8 @@ const CancelledSlotCard: React.FC<{ slot: CancelledSlot; onBook: (slot: Cancelle
 // ─── MAIN COMPONENT ────────────────────────────────────────────────────────────
 const OnCallSchedulePage: React.FC = () => {
   const { user }     = useAuth();
-  const { isAdmin }  = usePermissions();
+  const { isAdmin, isInformaticien }  = usePermissions();
+  const canManage    = isAdmin || isInformaticien;
   const navigate     = useNavigate();
   const queryClient  = useQueryClient();
   const { t }        = useTranslation();
@@ -210,6 +211,11 @@ const OnCallSchedulePage: React.FC = () => {
   const [entryNotes,       setEntryNotes]      = useState('');
   const [formError,        setFormError]       = useState('');
 
+  // Recurrence state
+  const [isRecurring, setIsRecurring] = useState(false);
+  const [recurrenceEndDate, setRecurrenceEndDate] = useState<string>('');
+  const [selectedDaysOfWeek, setSelectedDaysOfWeek] = useState<number[]>([]);
+
   // Constraints modal
   const [constraintsDoctor, setConstraintsDoctor] = useState<UserType | null>(null);
   const [constraintSlots,   setConstraintSlots]   = useState<TimeSlot[]>([{ start: '14:00', end: '15:00' }]);
@@ -221,7 +227,23 @@ const OnCallSchedulePage: React.FC = () => {
 
   const { data: scheduleData, isLoading: schedLoading } = useQuery({
     queryKey: ['on-call-range', fromStr, toStr],
-    queryFn: () => onCallApi.getRange(fromStr, toStr).then(r => r.data.schedule as OnCallEntry[]),
+    queryFn: () => onCallApi.getRange(fromStr, toStr).then(r => {
+      const schedules = r.data.schedules || [];
+      return schedules.map((s: any) => {
+        const timeSlot = s.entries && s.entries.length > 0
+          ? { start: s.entries[0].startTime, end: s.entries[0].endTime }
+          : { start: '08:00', end: '17:00' };
+        return {
+          _id: s._id,
+          date: String(s.date).substring(0, 10),
+          doctors: s.entries ? s.entries.map((e: any) => e.doctorId._id || e.doctorId) : [],
+          timeSlot,
+          isPublished: s.isPublished,
+          notes: s.notes,
+          updatedAt: s.updatedAt,
+        };
+      }) as OnCallEntry[];
+    }),
     staleTime: 10_000,
   });
 
@@ -231,9 +253,25 @@ const OnCallSchedulePage: React.FC = () => {
   });
 
   const { data: cancelledData, refetch: refetchCancelled } = useQuery({
-    queryKey: ['cancelled-slots'],
-    queryFn: () => onCallApi.getRange(fromStr, toStr)  // reuse range endpoint for now
-      .then(() => [] as CancelledSlot[]),              // placeholder — real endpoint returns slots
+    queryKey: ['cancelled-slots', fromStr, toStr],
+    queryFn: async () => {
+      const res = await rdvApi.getAll({ status: 'ANNULE', dateFrom: fromStr, dateTo: toStr });
+      return (res.data.rdvs || []).map((rdv: any) => {
+        const d = new Date(rdv.dateTime);
+        const endD = new Date(d.getTime() + rdv.duration * 60000);
+        return {
+          rdvId: rdv._id,
+          patientName: rdv.patient ? `${rdv.patient.firstName} ${rdv.patient.lastName}` : 'Inconnu',
+          doctorId: rdv.medecin?._id || '',
+          doctorName: rdv.medecin ? `${rdv.medecin.firstName} ${rdv.medecin.lastName}` : 'Inconnu',
+          date: dateKey(d),
+          from: toTime(d),
+          to: toTime(endD),
+          motif: rdv.motif || 'Non précisé',
+          cancelledAt: rdv.updatedAt || rdv.createdAt,
+        } as CancelledSlot;
+      });
+    },
     enabled: isAdmin,
     staleTime: 30_000,
   });
@@ -289,6 +327,9 @@ const OnCallSchedulePage: React.FC = () => {
     setSlotEnd(entry?.timeSlot.end   ?? DEFAULT_END);
     setEntryNotes(entry?.notes ?? '');
     setFormError('');
+    setIsRecurring(false);
+    setRecurrenceEndDate(dateKey(day));
+    setSelectedDaysOfWeek([day.getDay()]);
   }, []);
 
   const saveEntry = () => {
@@ -302,14 +343,22 @@ const OnCallSchedulePage: React.FC = () => {
       return;
     }
 
-    upsertMutation.mutate({
+    const payload = {
       ...(editEntry?._id && { _id: editEntry._id }),
-      date:       dateKey(editDay),
-      doctors:    selectedDoctors,
-      timeSlot:   { start: slotStart, end: slotEnd },
+      startDate:  dateKey(editDay),
+      endDate:    isRecurring ? recurrenceEndDate : dateKey(editDay),
+      daysOfWeek: isRecurring ? selectedDaysOfWeek : undefined,
+      entries:    selectedDoctors.map(doctorId => ({
+        doctorId,
+        startTime: slotStart,
+        endTime: slotEnd,
+        slotDurationMinutes: 30
+      })),
       notes:      entryNotes,
       isPublished: editEntry?.isPublished ?? false,
-    });
+    };
+
+    upsertMutation.mutate(payload);
   };
 
   const toggleDoctor = (id: string) =>
@@ -375,11 +424,11 @@ const OnCallSchedulePage: React.FC = () => {
       </div>
 
       {/* ── Info banner for non-admin ── */}
-      {!isAdmin && (
+      {!canManage && (
         <div className="alert alert-info">
           <Info className="w-4 h-4 flex-shrink-0" />
           <span>
-            Seul l'administrateur peut modifier le planning de garde.
+            Seul l'administrateur ou l'informaticien peut modifier le planning de garde.
             Vous êtes en mode <strong>lecture seule</strong>.
           </span>
         </div>
@@ -395,7 +444,7 @@ const OnCallSchedulePage: React.FC = () => {
             <span className="section-title">Planning hebdomadaire</span>
           </div>
 
-          {isAdmin && (
+          {canManage && (
             <div className="flex items-center gap-2">
               {/* Publish all drafts */}
               <button
@@ -427,7 +476,7 @@ const OnCallSchedulePage: React.FC = () => {
                   day={day}
                   entry={scheduleMap[dateKey(day)]}
                   doctors={doctorsData ?? []}
-                  isAdmin={isAdmin}
+                  isAdmin={canManage}
                   onEdit={openEdit}
                 />
               ))}
@@ -437,7 +486,7 @@ const OnCallSchedulePage: React.FC = () => {
       </div>
 
       {/* ── Doctor Constraints (Admin only) ── */}
-      {isAdmin && (
+      {canManage && (
         <div className="card-flat overflow-hidden">
           <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800">
             <div className="flex items-center gap-2.5">
@@ -522,11 +571,11 @@ const OnCallSchedulePage: React.FC = () => {
       {/* ═══════════════════════════════════════════════════════════════
           EDIT DAY MODAL
           ═══════════════════════════════════════════════════════════ */}
-      {editDay && isAdmin && (
-        <div className="modal-overlay">
-          <div className="modal-box max-w-lg">
-            {/* Header */}
-            <div className="modal-header">
+      {editDay && canManage && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-sm">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 w-full max-w-lg flex flex-col max-h-[92vh] sm:max-h-[88vh]">
+            {/* Header — sticky */}
+            <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-700 flex-shrink-0">
               <div>
                 <h3 className="text-base font-bold text-slate-900 dark:text-white">
                   {editEntry ? 'Modifier la garde' : 'Affecter un médecin de garde'}
@@ -543,7 +592,8 @@ const OnCallSchedulePage: React.FC = () => {
               </button>
             </div>
 
-            <div className="modal-body space-y-5">
+            {/* Body — scrollable */}
+            <div className="overflow-y-auto flex-1 px-5 py-4 space-y-5">
               {formError && (
                 <div className="alert alert-error animate-slide-up">
                   <AlertCircle className="w-4 h-4 flex-shrink-0" />
@@ -554,7 +604,7 @@ const OnCallSchedulePage: React.FC = () => {
               {/* Doctor selector */}
               <div className="form-group">
                 <label className="label">Médecins de garde</label>
-                <div className="grid grid-cols-2 gap-2 mt-1">
+                <div className="grid grid-cols-2 gap-2 mt-1 max-h-[30vh] overflow-y-auto pr-1">
                   {(doctorsData ?? []).map(doctor => {
                     const active = selectedDoctors.includes(doctor._id);
                     return (
@@ -586,6 +636,60 @@ const OnCallSchedulePage: React.FC = () => {
                     );
                   })}
                 </div>
+              </div>
+
+              {/* Recurrence Toggle */}
+              <div className="form-group border-t border-slate-100 dark:border-slate-800 pt-4 mt-2">
+                <label className="flex items-center gap-2 cursor-pointer mb-3">
+                  <input
+                    type="checkbox"
+                    className="checkbox"
+                    checked={isRecurring}
+                    onChange={(e) => setIsRecurring(e.target.checked)}
+                  />
+                  <span className="text-sm font-medium">Appliquer sur plusieurs jours (Récurrence)</span>
+                </label>
+
+                {isRecurring && (
+                  <div className="pl-6 space-y-4">
+                    <div>
+                      <p className="text-[10px] text-slate-400 mb-1">Jusqu'au</p>
+                      <input
+                        type="date"
+                        className="input-field text-sm"
+                        value={recurrenceEndDate}
+                        onChange={(e) => setRecurrenceEndDate(e.target.value)}
+                        min={dateKey(editDay!)}
+                      />
+                    </div>
+                    <div>
+                      <p className="text-[10px] text-slate-400 mb-2">Jours concernés</p>
+                      <div className="flex flex-wrap gap-2">
+                        {['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'].map((dayName, idx) => {
+                          const active = selectedDaysOfWeek.includes(idx);
+                          return (
+                            <button
+                              key={idx}
+                              type="button"
+                              onClick={() => {
+                                setSelectedDaysOfWeek(prev => 
+                                  prev.includes(idx) ? prev.filter(d => d !== idx) : [...prev, idx]
+                                );
+                              }}
+                              className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
+                                active
+                                  ? 'bg-primary-500 text-white shadow-sm'
+                                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-400'
+                              }`}
+                            >
+                              {dayName}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* Time slot */}
@@ -650,8 +754,8 @@ const OnCallSchedulePage: React.FC = () => {
               )}
             </div>
 
-            {/* Footer */}
-            <div className="modal-footer">
+            {/* Footer — sticky */}
+            <div className="flex items-center gap-2 px-5 py-4 border-t border-slate-100 dark:border-slate-700 flex-shrink-0 bg-slate-50/50 dark:bg-slate-800/50">
               {editEntry?._id && (
                 <button
                   onClick={() => deleteMutation.mutate(editEntry._id!)}

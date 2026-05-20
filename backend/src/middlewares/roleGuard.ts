@@ -34,7 +34,7 @@ export const isSenior = (req: AuthRequest, res: Response, next: NextFunction): v
 // Shorthand guards
 export const isDoctor = requireRoles(Role.MEDECIN);
 export const isSecretaire = requireRoles(Role.SECRETAIRE);
-export const isAnyRole = requireRoles(Role.MEDECIN, Role.SECRETAIRE, Role.ADMIN, Role.INFIRMIER);
+export const isAnyRole = requireRoles(Role.MEDECIN, Role.SECRETAIRE, Role.ADMIN, Role.INFIRMIER, Role.INFORMATICIEN);
 
 // Block medical data access for SECRETAIRE
 export const blockSecretaire = (req: AuthRequest, res: Response, next: NextFunction): void => {

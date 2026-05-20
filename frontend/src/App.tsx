@@ -61,6 +61,12 @@ const App: React.FC = () => {
 
               {/* Protected routes with layout */}
               <Route element={<ProtectedRoute />}>
+
+                {/* ── Print pages (no layout/sidebar) ── */}
+                <Route path="/ordonnance/:id/print" element={<PrescriptionPrintPage />} />
+                <Route path="/analyses/:id/print" element={<AnalysisRequestPrintPage />} />
+
+                {/* ── Main app with sidebar + header ── */}
                 <Route element={<MainLayout />}>
                   <Route path="/dashboard" element={<Dashboard />} />
                   <Route path="/calendar" element={<CalendarPage />} />
@@ -74,14 +80,18 @@ const App: React.FC = () => {
                   <Route path="/prescriptions" element={<PrescriptionsPage />} />
                   <Route path="/planning" element={<OnCallSchedulePage />} />
                   <Route path="/profile" element={<ProfilePage />} />
-                  <Route path="/ordonnance/:id/print" element={<PrescriptionPrintPage />} />
-                  <Route path="/analyses/:id/print" element={<AnalysisRequestPrintPage />} />
+
+                  {/* Admin and Informaticien routes */}
+                  <Route
+                    element={<ProtectedRoute allowedRoles={[Role.ADMIN, Role.INFORMATICIEN]} />}
+                  >
+                    <Route path="/admin/users" element={<UserManagementPage />} />
+                  </Route>
 
                   {/* Admin-only routes */}
                   <Route
                     element={<ProtectedRoute allowedRoles={[Role.ADMIN]} />}
                   >
-                    <Route path="/admin/users" element={<UserManagementPage />} />
                     <Route path="/admin/logs" element={<ActivityLogsPage />} />
                   </Route>
 

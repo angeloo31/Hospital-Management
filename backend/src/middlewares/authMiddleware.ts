@@ -15,13 +15,18 @@ export const authenticate = async (
 ): Promise<void> => {
   try {
     const authHeader = req.headers.authorization;
+    let token = '';
 
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    if (authHeader && authHeader.startsWith('Bearer ')) {
+      token = authHeader.split(' ')[1];
+    } else if (req.query.token) {
+      token = req.query.token as string;
+    }
+
+    if (!token) {
       res.status(401).json({ message: 'Token d\'accès manquant' });
       return;
     }
-
-    const token = authHeader.split(' ')[1];
 
     const decoded = jwt.verify(token, jwtConfig.accessSecret) as {
       userId: string;
